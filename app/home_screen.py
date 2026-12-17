@@ -13,7 +13,7 @@ from progress import ProgressStore
 
 from .theme import theme
 
-ROLE = Qt.UserRole  # stores ("pack", id) / ("lesson", key, unlocked)
+ROLE = Qt.UserRole  # stores ("pack", id, builtin) / ("lesson", key)
 KIND_ICONS = {"fix": "🐞", "predict": "🔮", "order": "🧩", "quiz": "❓"}
 
 
@@ -71,7 +71,7 @@ class HomeScreen(QWidget):
         self.tree.setContextMenuPolicy(Qt.CustomContextMenu)
         self.tree.customContextMenuRequested.connect(self._context_menu)
 
-        self.hint = QLabel("Double-click a lesson to open it. Lessons unlock one after another.")
+        self.hint = QLabel("Double-click a lesson to open it. You can do the lessons in any order.")
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(24, 18, 24, 18)
@@ -162,25 +162,20 @@ class HomeScreen(QWidget):
                 unit_item = QTreeWidgetItem(pack_item, [unit.name, ""])
                 unit_item.setData(0, ROLE, ("unit",))
                 for lesson in unit.lessons:
-                    unlocked = library.is_unlocked(lesson, passed)
                     if lesson.key in helped:
                         status, color = "✓ Done (with help)", theme.color("muted")
                     elif lesson.key in passed:
                         status, color = "✓ Done", theme.color("done")
-                    elif unlocked:
-                        status, color = "Ready", None
                     else:
-                        status, color = "🔒 Locked", theme.color("locked")
+                        status, color = "Ready", None
                     icon = KIND_ICONS.get(lesson.kind, "")
                     item = QTreeWidgetItem(unit_item, [f"{lesson.title}  {icon}".rstrip(), status])
                     if icon:
                         item.setToolTip(1, lesson.kind_label)
-                    item.setData(0, ROLE, ("lesson", lesson.key, unlocked))
+                    item.setData(0, ROLE, ("lesson", lesson.key))
                     if color is not None:
                         for col in (0, 1):
                             item.setForeground(col, QBrush(color))
-                    if not unlocked:
-                        item.setToolTip(0, "Finish the lesson before this one to unlock it.")
                 unit_done = all(l.key in passed for l in unit.lessons)
                 unit_item.setText(1, "✓ Done" if unit_done else "")
                 if unit_done:
@@ -195,7 +190,7 @@ class HomeScreen(QWidget):
 
     def _open_item(self, item: QTreeWidgetItem, _column: int = 0) -> None:
         data = item.data(0, ROLE)
-        if data and data[0] == "lesson" and data[2]:
+        if data and data[0] == "lesson":
             self.open_lesson.emit(data[1])
 
     def _context_menu(self, pos) -> None:

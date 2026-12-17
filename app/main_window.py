@@ -191,9 +191,6 @@ class MainWindow(QMainWindow):
         lesson = self.library.find(key)
         if lesson is None:
             return
-        if not self.library.is_unlocked(lesson, self.progress.passed_keys()):
-            QMessageBox.information(self, APP_NAME, "Finish the lesson before this one to unlock it.")
-            return
         self.progress.set_last_lesson(key)
         self.lesson_screen.show_lesson(lesson)
         self.stack.setCurrentWidget(self.lesson_screen)

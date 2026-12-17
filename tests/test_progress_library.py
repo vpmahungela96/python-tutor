@@ -50,12 +50,11 @@ class LibraryTests(unittest.TestCase):
     def tearDown(self):
         self._tmp.cleanup()
 
-    def test_unlocking(self):
-        first, second, third = self.seq[:3]
-        self.assertTrue(self.lib.is_unlocked(first, set()))
-        self.assertFalse(self.lib.is_unlocked(second, set()))
-        self.assertTrue(self.lib.is_unlocked(second, {first.key}))
-        self.assertFalse(self.lib.is_unlocked(third, {first.key}))
+    def test_continue_skips_done_lessons_in_any_order(self):
+        # Lessons can be done in any order: Continue goes to the first one not done yet.
+        self.assertIs(self.lib.continue_lesson(None, {self.seq[1].key}), self.seq[0])
+        done = {self.seq[0].key, self.seq[2].key}
+        self.assertIs(self.lib.continue_lesson(self.seq[2].key, done), self.seq[1])
 
     def test_continue(self):
         self.assertIs(self.lib.continue_lesson(None, set()), self.seq[0])

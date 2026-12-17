@@ -547,7 +547,7 @@ class LessonScreen(QWidget):
             out.write("\n🎉 You finished every lesson in this pack!\n", "success")
         elif first_pass:
             end = "" if nxt.title[-1:] in ".?!" else "."
-            out.write(f"\nNext lesson unlocked: {nxt.title}{end} Click Next → to continue.\n", "info")
+            out.write(f"\nNext lesson: {nxt.title}{end} Click Next → to continue.\n", "info")
         if lesson.variant_count > 1:
             out.write("\nWant more practice? Click 🔀 New version.\n", "info")
         if first_pass:

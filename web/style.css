@@ -130,8 +130,6 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .lesson-status { font-size: 0.87em; white-space: nowrap; color: var(--muted); }
 .lesson-row.done .lesson-status { color: var(--done); }
 .lesson-row.helped .lesson-status { color: var(--muted); }
-.lesson-row.locked { color: var(--locked); opacity: 1; }
-.lesson-row.locked .lesson-status { color: var(--locked); }
 .warning { color: var(--warning-fg); background: var(--warning-bg); padding: 8px; white-space: pre-wrap; border-radius: 4px; }
 
 /* ----- lesson screen ----- */

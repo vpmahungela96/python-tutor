@@ -73,7 +73,7 @@ function route() {
   const hash = decodeURIComponent(location.hash.slice(1));
   const [, page, arg] = hash.match(/^\/?([^/]*)\/?(.*)$/) || [];
   $("#home-btn").hidden = !page;
-  if (page === "lesson" && lessons.has(arg) && isUnlocked(arg)) screen = new LessonScreen(arg);
+  if (page === "lesson" && lessons.has(arg)) screen = new LessonScreen(arg);
   else if (page === "playground") screen = new PlaygroundScreen();
   else if (page === "reference") screen = new ReferenceScreen();
   else screen = new HomeScreen();
@@ -82,13 +82,6 @@ function route() {
 const go = (hash) => { location.hash = hash; };
 
 // ----- course helpers -------------------------------------------------------------
-
-function isUnlocked(key, passed = store.passedKeys()) {
-  const info = lessons.get(key);
-  if (!info || passed.has(key)) return Boolean(info);
-  const prev = info.seq[info.index - 1];
-  return !prev || passed.has(prev.key);
-}
 
 function nextLesson(key) {
   const info = lessons.get(key);
@@ -100,7 +93,7 @@ function continueLesson(passed) {
   const packs = last ? [last.pack, ...course.packs.filter((p) => p !== last.pack)] : course.packs;
   for (const pack of packs) {
     for (const lesson of pack.units.flatMap((u) => u.lessons)) {
-      if (!passed.has(lesson.key) && isUnlocked(lesson.key, passed)) return lesson;
+      if (!passed.has(lesson.key)) return lesson;
     }
   }
   return last ? last.lesson : null;
@@ -297,11 +290,10 @@ class HomeScreen {
       for (const unit of pack.units) {
         const unitDone = unit.lessons.every((l) => passed.has(l.key));
         const rows = unit.lessons.map((l) => {
-          const unlocked = isUnlocked(l.key, passed);
           const status = helped.has(l.key) ? ["✓ Done (with help)", "helped"] : passed.has(l.key) ? ["✓ Done", "done"]
-            : unlocked ? ["Ready", "ready"] : ["🔒 Locked", "locked"];
+            : ["Ready", "ready"];
           const icon = KIND_ICONS[l.kind] ? ` <span title="${escapeHtml(l.kind_label)}">${KIND_ICONS[l.kind]}</span>` : "";
-          return `<li><button class="lesson-row ${status[1]}" data-key="${escapeHtml(l.key)}" ${unlocked ? "" : "disabled title=\"Finish the lesson before this one to unlock it.\""}>
+          return `<li><button class="lesson-row ${status[1]}" data-key="${escapeHtml(l.key)}">
               <span class="lesson-title">${escapeHtml(l.title)}${icon}</span><span class="lesson-status">${status[0]}</span></button></li>`;
         }).join("");
         units += `<details class="unit" ${unitDone ? "" : "open"}>
@@ -328,7 +320,7 @@ class HomeScreen {
           <button id="install" ${installPrompt ? "" : "hidden"}>📲 Install app</button>
           <input type="file" id="import-file" accept=".pypack,.toml" hidden>
         </div>
-        <p class="muted small hint">Tap a lesson to open it. Lessons unlock one after another.</p>
+        <p class="muted small hint">Tap a lesson to open it. You can do the lessons in any order.</p>
         ${units}
       </section>`;
     $("#continue")?.addEventListener("click", () => go(`/lesson/${target.key}`));
@@ -825,7 +817,7 @@ class LessonScreen {
     if (!next) out.write("\n🎉 You finished every lesson in this pack!\n", "success");
     else if (firstPass) {
       const end = /[.?!]$/.test(next.title) ? "" : ".";
-      out.write(`\nNext lesson unlocked: ${next.title}${end} Tap Next → to continue.\n`, "info");
+      out.write(`\nNext lesson: ${next.title}${end} Tap Next → to continue.\n`, "info");
     }
     if (this.base.variants.length > 1) out.write("\nWant more practice? Tap 🔀 New version.\n", "info");
     if (firstPass) {

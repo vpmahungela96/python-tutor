@@ -69,15 +69,8 @@ class Library:
         seq = self._packs[lesson.pack_id].lessons
         return [l.key for l in seq].index(lesson.key) + 1, len(seq)
 
-    # ----- unlocking --------------------------------------------------
-
-    def is_unlocked(self, lesson: Lesson, passed: set[str]) -> bool:
-        """The first lesson of a pack is open; each next one opens when the
-        one before it is passed."""
-        if lesson.key in passed:
-            return True
-        prev = self.previous_lesson(lesson)
-        return prev is None or prev.key in passed
+    # ----- where to go next -------------------------------------------
+    # Every lesson is open: learners can do them in any order.
 
     def continue_lesson(self, last_key: str | None, passed: set[str]) -> Lesson | None:
         """Where the Continue button goes: the next unfinished lesson in the
@@ -89,6 +82,6 @@ class Library:
             packs = [current] + [p for p in self.packs if p is not current]
         for pack in packs:
             for lesson in pack.lessons:
-                if lesson.key not in passed and self.is_unlocked(lesson, passed):
+                if lesson.key not in passed:
                     return lesson
         return last
