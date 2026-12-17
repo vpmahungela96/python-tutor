@@ -7,12 +7,15 @@ It reuses the desktop app's own modules, unchanged:
     friendly_errors    plain-language error explanations
     explain_code       "what each line does" for the solution view
     course/packs       importing .pypack / .toml lessons, like the desktop app's Import
+    tracer/script      👣 Step: the program that records each line and the variables
+    completion         the live check that underlines syntax mistakes while typing
 
 Imported packs live in /packs, which worker.js keeps in the browser's IndexedDB.
 
 worker.js calls the functions at the bottom. Results go back to JavaScript as JSON text.
 """
 
+import builtins
 import contextlib
 import io
 import json
@@ -27,9 +30,11 @@ from course.answers import check_prediction
 from course.compare import render as render_comparison
 from course.library import Library
 from course.packs import PackImportError, install, preview_import, remove_pack
+from completion import find_syntax_error
 from course.reference import load_reference
 from explain_code import explain_lines
-from friendly_errors import parse_traceback, reading_guide, user_traceback
+from friendly_errors import ErrorInfo, explain, guide_text, parse_traceback, reading_guide, user_traceback
+from tracer.script import build_trace_script
 
 ROOT = Path("/tutor")
 PACKS = Path("/packs")
@@ -149,6 +154,60 @@ def solution_lines(key: str, variant: int) -> str:
     lesson = _lesson(key, variant)
     code = lesson.starter_code if lesson.kind == "predict" else (lesson.solution or "")
     return json.dumps([[line, note] for _, line, note in explain_lines(code.strip("\n"))])
+
+
+# ----- 👣 step through, and the live underline ------------------------------------
+
+MAX_STEPS = 1000        # the same as the desktop app (tracer/tracer.py)
+
+
+def trace(code: str, inputs: list) -> str:
+    """Run the code under the desktop app's trace script: every line, with the variables."""
+    token = new_token()
+    script = build_trace_script(code, [str(i) for i in inputs], token, MAX_STEPS)
+    out = io.StringIO()
+    real_stdout, real_stdin, real_input = sys.__stdout__, sys.stdin, builtins.input
+    sys.__stdout__ = out                      # the script writes its result line here
+    sys.stdin = io.StringIO("")
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            exec(compile(script, "<trace>", "exec"), {"__name__": "__main__"})
+    except KeyboardInterrupt:
+        return json.dumps({"failed": "Stopped."})
+    finally:
+        sys.settrace(None)
+        sys.__stdout__, sys.stdin, builtins.input = real_stdout, real_stdin, real_input
+    text = out.getvalue()
+    pos = text.rfind(token)
+    if pos < 0:
+        return json.dumps({"failed": "The program couldn't be traced."})
+    data = json.loads(text[pos + len(token):].strip().splitlines()[0])
+    error = data["error"]
+    if error:
+        error["tip"] = explain(error["type"], error["message"], code)
+        if error.get("traceback"):
+            info = ErrorInfo(error["type"], error["message"], error.get("line"))
+            error["guide"] = guide_text(info, code, error["traceback"])
+    data["max_steps"] = MAX_STEPS
+    return json.dumps(data)
+
+
+def live_check(code: str) -> str:
+    """Compile (never run) the code; the first syntax mistake, explained, or null."""
+    e = find_syntax_error(code)
+    if e is None:
+        return "null"
+    try:
+        compile(code, FILENAME, "exec", dont_inherit=True)
+        python_says = f"{e.type}: {e.message}"
+    except SyntaxError as exc:
+        python_says = user_traceback(exc, code).rstrip()
+    except (ValueError, OverflowError, RecursionError, MemoryError):
+        python_says = f"{e.type}: {e.message}"
+    guide = guide_text(ErrorInfo(e.type, e.message, e.line), code, python_says)
+    guide = guide.replace(" (highlighted in your code)", " (underlined in your code)")
+    return json.dumps({"line": e.line, "start": e.start, "end": e.end, "type": e.type,
+                       "message": e.message, "python_says": python_says, "guide": guide})
 
 
 # ----- running ------------------------------------------------------------------

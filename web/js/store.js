@@ -5,7 +5,7 @@
 const PROGRESS_KEY = "pytutor.progress.v1";
 const SETTINGS_KEY = "pytutor.settings.v1";
 
-export const DEFAULT_SETTINGS = { theme: "system", codeSize: 14, textSize: 16, suggestions: true };
+export const DEFAULT_SETTINGS = { theme: "system", codeSize: 14, textSize: 16, suggestions: true, liveChecks: true };
 
 function load(key, fallback) {
   try {

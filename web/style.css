@@ -253,6 +253,20 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .error-mark { background: var(--error-line); }
 .read-only .code-input { caret-color: transparent; }
 
+/* A syntax mistake, underlined while typing (wavy red, like VS Code). */
+.squiggle {
+  position: absolute; height: 4px; z-index: 3; pointer-events: none;
+  background: linear-gradient(135deg, transparent 35%, var(--out-fail) 35%, var(--out-fail) 55%, transparent 55%) 0 0 / 4px 4px repeat-x,
+              linear-gradient(45deg, transparent 35%, var(--out-fail) 35%, var(--out-fail) 55%, transparent 55%) 2px 0 / 4px 4px repeat-x;
+}
+.live-tip {
+  position: absolute; z-index: 21; max-height: 60%; overflow-y: auto; padding: 8px 10px;
+  background: var(--tooltip-bg); color: var(--editor-fg); border: 1px solid var(--tooltip-border); border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); font-family: var(--ui-font); font-size: 0.85em; line-height: 1.45;
+}
+.live-tip pre { margin: 4px 0 6px; font-family: var(--code-font); white-space: pre-wrap; color: var(--out-fail); }
+.live-guide { white-space: pre-wrap; }
+
 /* Suggestions while typing, like VS Code's list. */
 .suggest {
   position: absolute; z-index: 20; display: flex; flex-direction: column;
@@ -353,6 +367,45 @@ body.keybar-open .lesson-screen { padding-bottom: calc(50px + var(--keyboard-off
 .modal-head h2 { margin: 0; font-size: 1.1em; }
 .modal-body { padding: 12px 16px; overflow-y: auto; }
 .modal-buttons { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--panel-border); }
+/* 👣 Step through */
+.modal.step-modal { width: min(1200px, 100%); height: calc(100dvh - 24px); }
+.step-modal .modal-body { display: flex; flex-direction: column; gap: 8px; min-height: 0; flex: 1; overflow: hidden; }
+.step-info { margin: 0; white-space: pre-wrap; min-height: 1.5em; }
+.step-body { flex: 1; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.step-body h3 { margin: 0 0 4px; font-size: 0.95em; }
+.step-code-box, .step-side { display: flex; flex-direction: column; min-height: 0; }
+.step-code {
+  flex: 1; overflow: auto; border: 1px solid var(--panel-border); border-radius: 4px; padding: 4px 0;
+  font-family: var(--code-font); font-size: var(--code-size); line-height: 1.5;
+}
+.step-line { display: flex; white-space: pre; padding-right: 12px; width: max-content; min-width: 100%; }
+.step-line .no { color: var(--gutter-fg); min-width: 3em; padding-right: 10px; text-align: right; user-select: none; flex-shrink: 0; }
+.step-line.next { background: color-mix(in srgb, var(--accent) 43%, transparent); }
+.step-line.ran { background: color-mix(in srgb, var(--done) 24%, transparent); }
+.step-line.error { background: var(--error-line); }
+.key { display: inline-block; width: 0.8em; height: 0.8em; vertical-align: -0.05em; border-radius: 2px; }
+.key.next { background: var(--accent); }
+.key.ran { background: var(--done); }
+.step-side { gap: 4px; }
+.step-vars { flex: 3; min-height: 0; overflow: auto; border: 1px solid var(--panel-border); border-radius: 4px; font-family: var(--code-font); font-size: 0.9em; }
+.step-vars table { border-collapse: collapse; width: 100%; }
+.step-vars th { text-align: left; font-family: var(--ui-font); font-weight: 600; padding: 3px 8px; position: sticky; top: 0; background: var(--editor-bg); border-bottom: 1px solid var(--panel-border); }
+.step-vars td { padding: 2px 8px; white-space: pre; vertical-align: top; }
+.step-vars td:nth-child(2) { white-space: pre-wrap; word-break: break-word; }
+.step-vars tr.frame td { font-weight: 600; font-family: var(--ui-font); }
+.step-vars tr.empty td { color: var(--muted); }
+.step-vars tr.changed td:nth-child(-n+2) { color: var(--out-success); font-weight: 700; }
+.step-output {
+  flex: 2; min-height: 0; overflow: auto; margin: 0; padding: 6px 8px; white-space: pre-wrap;
+  border: 1px solid var(--panel-border); border-radius: 4px; font-family: var(--code-font); font-size: 0.9em;
+}
+.step-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.step-slider { flex: 1; min-width: 120px; }
+@media (max-width: 700px) {
+  .step-body { grid-template-columns: 1fr; grid-template-rows: minmax(0, 1fr) minmax(0, 1.2fr); }
+  .step-controls button[data-go="first"], .step-controls button[data-go="last"] { display: none; }
+}
+
 .modal .field { display: flex; flex-direction: column; gap: 6px; margin: 0 0 14px; }
 .modal h3 { margin: 18px 0 4px; font-size: 1em; }
 .modal textarea.answers { width: 100%; font-family: var(--code-font); }

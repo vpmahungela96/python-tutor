@@ -80,12 +80,14 @@ plain files, hosted free on GitHub Pages. After the first visit it works offline
 ```
 python tools/build_web.py --serve     # build into site/ and open http://localhost:8000
 node web/tests/bridge.test.mjs        # check every lesson's solution passes in the browser's Python
+node web/tests/pairs.test.mjs         # auto-closing brackets and quotes in the web editor
 ```
 
 - `web/` holds the page: `js/app.js` (screens), `js/editor.js`, `js/highlight.js`
   (a port of `app/highlighter.py`: keep them in step), `js/themes.js` (the six VS Code
   themes, same values as `app/theme.py`), `worker.js` + `js/python.js` (runs Python in
-  the background), `sw.js` (offline + live `input()`), `py/web_bridge.py`.
+  the background), `sw.js` (offline + live `input()`), `py/web_bridge.py`, `js/step.js` (👣 Step),
+  `js/pairs.js` (auto-closing brackets and quotes).
 - The lesson loader, checker, friendly errors and line explanations are the desktop
   app's own modules, unchanged (`checker/evaluate.py` holds the Qt-free part of checking).
 - Progress is kept in the browser on each device; Settings has backup and restore.
@@ -93,8 +95,10 @@ node web/tests/bridge.test.mjs        # check every lesson's solution passes in 
   `course/packs.py`; imported packs are kept in the browser (IndexedDB, mounted at `/packs`).
 - Publishing: `.github/workflows/pages.yml` builds and publishes on every push to `main`.
   One-time setup on GitHub: Settings → Pages → Source: **GitHub Actions**.
-- Not in the web version yet: step-through, AI helper, autocomplete and hover help,
-  spaced practice.
+- 👣 Step and the live mistake underline run the desktop app's own `tracer/script.py` and
+  `completion.find_syntax_error` in the browser (`js/step.js`, `js/editor.js`).
+- Not in the web version yet: AI helper, hover help, find/replace, spaced practice,
+  opening and saving `.py` files.
 
 ## Build stages
 

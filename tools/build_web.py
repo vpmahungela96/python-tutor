@@ -31,7 +31,8 @@ PYODIDE_VERSION = "314.0.8"       # Python 3.14, the same as the desktop app
 PYODIDE_FILES = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
 
 # The desktop app's modules that also run in the browser (no Qt in any of them).
-PYTHON_MODULES = ["course", "checker/harness.py", "checker/evaluate.py", "friendly_errors.py", "explain_code.py"]
+PYTHON_MODULES = ["course", "checker/harness.py", "checker/evaluate.py", "friendly_errors.py", "explain_code.py",
+                  "completion.py", "tracer/script.py"]
 
 
 def fetch(url: str) -> bytes:
@@ -69,6 +70,8 @@ def build_python_zip(dest: Path) -> None:
         z.write(WEB / "py" / "web_bridge.py", "web_bridge.py")
         # checker/__init__.py imports the Qt-based checker: the browser gets an empty one.
         z.writestr("checker/__init__.py", '"""Web build: only harness and evaluate."""\n')
+        # Same for tracer/__init__.py (it runs traces in a Qt process): the browser only needs script.py.
+        z.writestr("tracer/__init__.py", '"""Web build: only the trace script."""\n')
         for item in PYTHON_MODULES:
             path = ROOT / item
             files = sorted(path.rglob("*.py")) if path.is_dir() else [path]

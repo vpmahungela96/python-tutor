@@ -7,6 +7,7 @@ import { renderMarkdown } from "./markdown.js";
 import { escapeHtml, highlightLines } from "./highlight.js";
 import { THEMES, applyTheme } from "./themes.js";
 import { store, today, DEFAULT_SETTINGS } from "./store.js";
+import { openStepView } from "./step.js";
 
 const SOLUTION_AFTER = 3;        // failed checks (after all hints) before the solution can be seen
 const KIND_ICONS = { fix: "🐞", predict: "🔮", order: "🧩", quiz: "❓" };
@@ -37,6 +38,14 @@ function applySettings() {
   applyTheme(s.theme);
   document.documentElement.style.setProperty("--text-size", `${s.textSize}px`);
   screen?.setCodeSize?.(s.codeSize);
+  screen?.editor?.runLiveCheck?.();
+}
+
+// The live underline: compile (never run) the code in Python, if the setting is on.
+const liveCheck = (code) => (store.settings.liveChecks ? python.quickCall("live_check", code) : null);
+
+function stepThrough(code, inputs) {
+  return openStepView(code, inputs, { openModal, askForInputs, codeSize: store.settings.codeSize });
 }
 
 async function main() {
@@ -107,17 +116,22 @@ function el(html) {
 
 // ----- modals ---------------------------------------------------------------------
 
-function openModal(title, bodyHtml, buttons = [{ label: "Close" }]) {
+function openModal(title, bodyHtml, buttons = [{ label: "Close" }], { className = "", onClose = null } = {}) {
   const modal = el(`
     <div class="modal-backdrop">
-      <div class="modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+      <div class="modal ${className}" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
         <div class="modal-head"><h2>${escapeHtml(title)}</h2>
           <button class="icon-btn modal-x" aria-label="Close">✕</button></div>
         <div class="modal-body">${bodyHtml}</div>
         <div class="modal-buttons"></div>
       </div>
     </div>`);
-  const close = () => { modal.remove(); document.removeEventListener("keydown", onKey); };
+  const close = () => {
+    if (!modal.isConnected) return;
+    modal.remove();
+    document.removeEventListener("keydown", onKey);
+    onClose?.();
+  };
   const onKey = (e) => { if (e.key === "Escape") close(); };
   document.addEventListener("keydown", onKey);
   modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
@@ -186,20 +200,23 @@ class Output {
 }
 
 // Ask for a program's answers in advance (only when live input isn't possible).
-function askForInputs(defaults) {
+function askForInputs(defaults, {
+  title = "This program asks for input", button = "▶ Run",
+  note = "This browser can't pause a program while you type, so the answers are given in advance.",
+} = {}) {
   return new Promise((resolve) => {
     let answered = false;
-    const { modal } = openModal("This program asks for input",
-      `<p>Type the answers it should get, one per line:</p>
+    const { modal } = openModal(title,
+      `<p>This program asks for input. Type the answers it should get, one per line:</p>
        <textarea class="answers" rows="5" spellcheck="false" autocapitalize="off">${escapeHtml(defaults.join("\n"))}</textarea>
-       <p class="muted small">This browser can't pause a program while you type, so the answers are given in advance.</p>`,
-      [{ label: "Cancel" }, { label: "▶ Run", primary: true, action: () => {
+       <p class="muted small">${escapeHtml(note)}</p>`,
+      [{ label: "Cancel" }, { label: button, primary: true, action: () => {
         answered = true;
-        resolve($(".answers", modal).value.split("\n"));
-      } }]);
-    new MutationObserver((_, obs) => {
-      if (!modal.isConnected) { obs.disconnect(); if (!answered) resolve(null); }
-    }).observe($("#modal-root"), { childList: true });
+        const lines = $(".answers", modal).value.split("\n");
+        while (lines.length && lines[lines.length - 1] === "") lines.pop();
+        resolve(lines);
+      } }], { onClose: () => { if (!answered) resolve(null); } });
+    $(".answers", modal).focus();
   });
 }
 
@@ -420,6 +437,7 @@ const TOOLBAR = `
     <button data-act="run" title="Run the code (F5)"><span class="ic">▶</span><span class="lbl">Run</span></button>
     <button data-act="stop" title="Stop the program" hidden><span class="ic">■</span><span class="lbl">Stop</span></button>
     <button data-act="check" class="primary" title="Check your answer (Ctrl+Enter)"><span class="ic">✓</span><span class="lbl">Check</span></button>
+    <button data-act="step" title="Run the code one line at a time and watch the variables (F10)"><span class="ic">👣</span><span class="lbl">Step</span></button>
     <button data-act="hint"><span class="ic">💡</span><span class="lbl">Hint</span></button>
     <button data-act="solution"><span class="ic">🆘</span><span class="lbl">Solution</span></button>
     <button data-act="reset"><span class="ic">↺</span><span class="lbl">Reset</span></button>
@@ -476,7 +494,7 @@ class LessonScreen {
     this.lessonPane = $(".lesson-pane", this.root);
     this.output = new Output($(".output-pane", this.root));
     this.editor = new CodeEditor($(".editor-host", this.root), {
-      onChange: () => this._changed(), canSuggest: () => store.settings.suggestions });
+      onChange: () => this._changed(), canSuggest: () => store.settings.suggestions, liveCheck });
     this.editor.setFontSize(store.settings.codeSize);
     setupKeybar(this.editor);
     this.prediction = $("#prediction");
@@ -489,6 +507,7 @@ class LessonScreen {
     this._keys = (e) => {
       if (e.key === "F5") { e.preventDefault(); this.act("run"); }
       else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); this.act("check"); }
+      else if (e.key === "F10") { e.preventDefault(); this.act("step"); }
     };
     document.addEventListener("keydown", this._keys);
 
@@ -656,6 +675,8 @@ class LessonScreen {
     btn("run").disabled = busy || !canRun;
     btn("run").title = canRun ? "Run the code (F5)" : "Make your prediction first, then you can run it";
     btn("stop").hidden = this.busy !== "run";
+    btn("step").hidden = kind === "quiz";
+    btn("step").disabled = busy || !canRun;
     btn("check").disabled = busy;
     btn("reset").disabled = busy;
     btn("version").hidden = this.base.variants.length < 2;
@@ -672,6 +693,8 @@ class LessonScreen {
     btn("next").disabled = !(this.passed && nextLesson(this.key)) || busy;
     this.prediction.readOnly = busy;
     this.root.classList.toggle("busy", busy);
+    if (this._wasBusy && !busy) this.editor.runLiveCheck();   // skipped while Python was busy
+    this._wasBusy = busy;
   }
 
   _hasSolution() {
@@ -689,6 +712,7 @@ class LessonScreen {
   act(action) {
     const handler = {
       run: () => this.run(), stop: () => python.stop(), check: () => this.check(), hint: () => this.hint(),
+      step: () => { if (this.kind !== "quiz") stepThrough(this.code(), this.v.inputs); },
       solution: () => this.solution(), reset: () => this.reset(), version: () => this.newVersion(),
       reference: () => go("/reference"),
       next: () => { const n = nextLesson(this.key); if (n && this.passed) go(`/lesson/${n.key}`); },
@@ -961,6 +985,7 @@ class PlaygroundScreen {
         <div class="toolbar" role="toolbar">
           <button data-act="run" title="Run the code (F5)"><span class="ic">▶</span><span class="lbl">Run</span></button>
           <button data-act="stop" hidden><span class="ic">■</span><span class="lbl">Stop</span></button>
+          <button data-act="step" title="Run the code one line at a time and watch the variables (F10)"><span class="ic">👣</span><span class="lbl">Step</span></button>
           <button data-act="clear"><span class="ic">🧹</span><span class="lbl">Clear output</span></button>
           <span class="spacer"></span>
           <button data-act="reference"><span class="ic">📖</span><span class="lbl">Reference</span></button>
@@ -979,6 +1004,7 @@ class PlaygroundScreen {
     this.editor = new CodeEditor($(".editor-host", this.root), {
       canSuggest: () => store.settings.suggestions,
       onChange: (text) => localStorage.setItem(PLAYGROUND_KEY, text),
+      liveCheck,
     });
     this.editor.setFontSize(store.settings.codeSize);
     this.editor.value = localStorage.getItem(PLAYGROUND_KEY) ??
@@ -990,10 +1016,14 @@ class PlaygroundScreen {
       const act = e.target.closest("button")?.dataset.act;
       if (act === "run") this.run();
       else if (act === "stop") python.stop();
+      else if (act === "step") this.step();
       else if (act === "clear") this.output.clear();
       else if (act === "reference") go("/reference");
     };
-    this._keys = (e) => { if (e.key === "F5") { e.preventDefault(); this.run(); } };
+    this._keys = (e) => {
+      if (e.key === "F5") { e.preventDefault(); this.run(); }
+      else if (e.key === "F10") { e.preventDefault(); this.step(); }
+    };
     document.addEventListener("keydown", this._keys);
     this.showTab("code");
   }
@@ -1005,16 +1035,23 @@ class PlaygroundScreen {
     this.root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   }
 
+  step() {
+    if (!python.isBusy()) stepThrough(this.editor.value, []);
+  }
+
   async run() {
     if (python.isBusy()) return;
-    const [run, stop] = ["run", "stop"].map((a) => $(`[data-act="${a}"]`, this.root));
+    const [run, stop, step] = ["run", "stop", "step"].map((a) => $(`[data-act="${a}"]`, this.root));
     run.hidden = true;
     stop.hidden = false;
+    step.disabled = true;
     this.showTab("output");
     this.editor.clearErrorLine();
     await runCode(this.editor.value, this.output, { onLine: (line) => this.editor.markErrorLine(line) });
     run.hidden = false;
     stop.hidden = true;
+    step.disabled = false;
+    this.editor.runLiveCheck();
   }
 
   leave() {
@@ -1097,6 +1134,10 @@ function openSettings() {
       Suggest words while typing</label>
     <p class="muted small">A list of matching names (your variables and functions, Python's built-in
       functions and keywords) appears as you type. Enter or Tab (or a tap) puts it in. Ctrl+Space opens it any time.</p>
+    <label class="check"><input type="checkbox" class="live-checks" ${s.liveChecks ? "checked" : ""}>
+      Underline mistakes while typing</label>
+    <p class="muted small">After a pause in typing, a mistake Python would stop at gets a wavy red line.
+      Point at it (or put the cursor on it) to see what Python says and what it means.</p>
     <h3>Your progress</h3>
     <p class="muted small">Progress is saved on this device only. Download a backup to move it to another device.</p>
     <div class="row-buttons">
@@ -1114,6 +1155,7 @@ function openSettings() {
   $(".theme", modal).onchange = (e) => set("theme", e.target.value);
   $(".code-size", modal).oninput = (e) => { set("codeSize", Number(e.target.value)); $(".code-size-val", modal).textContent = `${e.target.value}px`; };
   $(".suggestions", modal).onchange = (e) => set("suggestions", e.target.checked);
+  $(".live-checks", modal).onchange = (e) => set("liveChecks", e.target.checked);
   $(".text-size", modal).oninput = (e) => { set("textSize", Number(e.target.value)); $(".text-size-val", modal).textContent = `${e.target.value}px`; };
   $(".export", modal).onclick = () => {
     const a = document.createElement("a");

@@ -3,14 +3,19 @@
 //
 // Like VS Code: line numbers, an outline around the current line, selected
 // text keeps its colours, Enter keeps the indent (and adds one after ":"),
-// Tab / Shift+Tab indent, Backspace removes a whole indent, Ctrl+/ comments lines.
+// Tab / Shift+Tab indent, Backspace removes a whole indent, Ctrl+/ comments lines,
+// brackets and quotes close themselves with the cursor in the middle (pairs.js).
+// Like the desktop app: a list of suggested words while typing (complete.js), and
+// syntax mistakes underlined after a pause in typing (the check itself runs in Python).
 // Like the desktop app: a list of suggested words while typing (complete.js).
 
 import { suggest, insertion, wordBefore } from "./complete.js";
 import { CONTROL, escapeHtml, highlightLines, nameKind } from "./highlight.js";
+import { typePair, isEmptyPair } from "./pairs.js";
 
 const INDENT = "    ";
 const VISIBLE_ROWS = 8;
+const LIVE_CHECK_DELAY_MS = 800;   // wait for a pause in typing, like the desktop app
 
 // The syntax colour a suggested name would have in the code (as on the desktop).
 function kindColour(s) {
@@ -22,9 +27,10 @@ function kindColour(s) {
 }
 
 export class CodeEditor {
-  constructor(host, { onChange = () => {}, readOnly = false, canSuggest = () => true } = {}) {
+  constructor(host, { onChange = () => {}, readOnly = false, canSuggest = () => true, liveCheck = null } = {}) {
     this.onChange = onChange;
     this.canSuggest = canSuggest;
+    this.liveCheck = liveCheck;   // async (code) -> {line, start, end, python_says, guide} or null
     host.classList.add("editor");
     host.innerHTML = `
       <div class="editor-scroll">
@@ -33,6 +39,7 @@ export class CodeEditor {
           <div class="code-area">
             <div class="line-mark error-mark" hidden></div>
             <div class="line-mark current-mark" hidden></div>
+            <div class="squiggle" hidden></div>
             <textarea class="code-input" spellcheck="false" autocapitalize="off" autocomplete="off"
               autocorrect="off" wrap="off" aria-label="Code editor"></textarea>
             <pre class="code-layer" aria-hidden="true"></pre>
@@ -43,6 +50,7 @@ export class CodeEditor {
         <ul class="suggest-list"></ul>
         <div class="suggest-detail"></div>
       </div>
+      <div class="live-tip" hidden role="status"></div>
       <span class="measure" aria-hidden="true">0000000000</span>`;
     this.host = host;
     this.scroll = host.querySelector(".editor-scroll");
@@ -61,14 +69,24 @@ export class CodeEditor {
     this.items = [];
     this.selected = 0;
     this.forced = false;          // opened with Ctrl+Space: keep it open while typing
+    this.squiggle = host.querySelector(".squiggle");
+    this.liveTip = host.querySelector(".live-tip");
+    this.liveError = null;        // the underlined mistake
+    this._liveTimer = 0;
+    this._liveRun = 0;
+    this._tipFromMouse = false;
 
     this.input.addEventListener("input", (e) => {
       this.clearErrorLine();
       this._schedule();
       this._revealCaret();
       this._afterInput(e);
+      this._scheduleLiveCheck();
       this.onChange(this.value);
     });
+    this.input.addEventListener("mousemove", (e) => this._hoverTip(e));
+    this.input.addEventListener("mouseleave", () => { if (this._tipFromMouse) this._showTip(false); });
+    this.input.addEventListener("blur", () => { this._showTip(false); this._scheduleLiveCheck(0); });
     // Tapping or clicking a suggestion must not take the focus from the code.
     this.popup.addEventListener("pointerdown", (e) => e.preventDefault());
     this.popupList.addEventListener("click", (e) => {
@@ -81,6 +99,7 @@ export class CodeEditor {
     this.input.addEventListener("pointerdown", () => this.hideSuggestions());
     this.scroll.addEventListener("scroll", () => {
       if (this.suggestionsVisible() && performance.now() - this._shownAt > 150) this.hideSuggestions();
+      if (!this.liveTip.hidden) this._showTip(false);
     });
     this.input.addEventListener("beforeinput", (e) => this._beforeInput(e));
     this.input.addEventListener("keydown", (e) => this._keyDown(e));
@@ -88,7 +107,7 @@ export class CodeEditor {
       this.input.addEventListener(type, () => this._updateCurrentLine());
     }
     document.addEventListener("selectionchange", () => {
-      if (document.activeElement === this.input) this._updateCurrentLine();
+      if (document.activeElement === this.input) { this._updateCurrentLine(); this._caretTip(); }
     });
     this.setFontSize(14);
     this._render();
@@ -103,6 +122,7 @@ export class CodeEditor {
     this.input.value = text;
     this.clearErrorLine();
     this._render();
+    this._scheduleLiveCheck(0);
   }
 
   // Replace everything, undoable with Ctrl+Z (Reset code, Solution).
@@ -119,6 +139,8 @@ export class CodeEditor {
 
   setReadOnly(readOnly) {
     if (readOnly) this.hideSuggestions();
+    if (readOnly) this.setLiveError(null);
+    else if (this.readOnly) this._scheduleLiveCheck(0);
     this.readOnly = readOnly;
     this.input.readOnly = readOnly;
     this.host.classList.toggle("read-only", readOnly);
@@ -129,6 +151,113 @@ export class CodeEditor {
     this.host.style.setProperty("--code-line", `${Math.round(px * 1.5)}px`);
     this.lineHeight = Math.round(px * 1.5);
     this._render();
+    this._placeSquiggle();
+  }
+
+  // ----- mistakes underlined while typing (like the desktop app) ----------------
+
+  // Check again after a pause in typing (delay 0: as soon as possible).
+  _scheduleLiveCheck(delay = LIVE_CHECK_DELAY_MS) {
+    clearTimeout(this._liveTimer);
+    if (!this.liveCheck) return;
+    if (delay) this.setLiveError(null);     // typing: the old underline may no longer fit
+    this._liveTimer = setTimeout(() => this.runLiveCheck(), delay);
+  }
+
+  async runLiveCheck() {
+    if (!this.liveCheck || this.readOnly) { this.setLiveError(null); return; }
+    const run = ++this._liveRun;
+    const code = this.value;
+    let error = null;
+    try { error = await this.liveCheck(code); } catch { error = null; }
+    if (run !== this._liveRun || code !== this.value) return;     // typed again meanwhile
+    // "if x > 3" isn't wrong yet while it's being typed: the colon may be on its way.
+    if (error && document.activeElement === this.input && this._caretLine() === error.line
+        && !this.value.slice(this.input.selectionStart).split("\n")[0].trim()) error = null;
+    this.setLiveError(error);
+  }
+
+  setLiveError(error) {
+    this.liveError = error || null;
+    if (!error) this._showTip(false);
+    this._placeSquiggle();
+    this._caretTip();
+  }
+
+  // The column on screen of a position in a line (a tab counts up to the next multiple of 4).
+  _screenColumn(text, upTo) {
+    let column = 0;
+    for (const ch of text.slice(0, upTo)) column = ch === "\t" ? column + 4 - (column % 4) : column + 1;
+    return column;
+  }
+
+  _charWidth() {
+    return this.host.querySelector(".measure").getBoundingClientRect().width / 10;
+  }
+
+  _placeSquiggle() {
+    const e = this.liveError;
+    this.squiggle.hidden = !e;
+    if (!e) return;
+    const text = this.value.split("\n")[e.line - 1] ?? "";
+    const cw = this._charWidth();
+    const from = this._screenColumn(text, e.start), to = Math.max(from + 1, this._screenColumn(text, e.end));
+    this.squiggle.style.left = `${4 + from * cw}px`;
+    this.squiggle.style.width = `${(to - from) * cw}px`;
+    this.squiggle.style.top = `calc(var(--code-pad) + ${e.line * this.lineHeight - 4}px)`;
+  }
+
+  _inError(line, column) {
+    const e = this.liveError;
+    return Boolean(e) && line === e.line && column >= e.start && column <= e.end;
+  }
+
+  // On a phone there's no mouse: the tip shows while the cursor is on the mistake.
+  _caretTip() {
+    if (this._tipFromMouse && !this.liveTip.hidden) return;
+    const pos = this.input.selectionStart;
+    const focused = document.activeElement === this.input;
+    const on = focused && pos === this.input.selectionEnd && !this.suggestionsVisible()
+      && this._inError(this._caretLine(), pos - this._lineStart(pos));
+    this._showTip(on, false);
+  }
+
+  _hoverTip(event) {
+    if (!this.liveError) return;
+    const pad = parseFloat(getComputedStyle(this.host).getPropertyValue("--code-pad")) || 6;
+    const line = Math.floor((event.offsetY - pad) / this.lineHeight) + 1;
+    const text = this.value.split("\n")[line - 1] ?? "";
+    const screenColumn = Math.floor((event.offsetX - 4) / this._charWidth());
+    let column = 0;
+    while (column < text.length && this._screenColumn(text, column + 1) <= screenColumn) column++;
+    const over = this._inError(line, column) && screenColumn <= this._screenColumn(text, text.length);
+    if (over) this._showTip(true, true);
+    else if (this._tipFromMouse) { this._showTip(false); this._caretTip(); }
+  }
+
+  _showTip(on, fromMouse = false) {
+    const e = this.liveError;
+    if (!on || !e) {
+      this.liveTip.hidden = true;
+      this._tipFromMouse = false;
+      return;
+    }
+    if (!this.liveTip.hidden && this._tipFromMouse === fromMouse) return;
+    this._tipFromMouse = fromMouse;
+    this.liveTip.innerHTML = `<b>Python says:</b><pre>${escapeHtml(e.python_says)}</pre>`
+      + `<div class="live-guide">${escapeHtml(e.guide)}</div>`;
+    this.liveTip.hidden = false;
+    // Under the underlined line (or above it when there's no room below).
+    const text = this.value.split("\n")[e.line - 1] ?? "";
+    const x = this.gutter.offsetWidth + 4 + this._screenColumn(text, e.start) * this._charWidth() - this.scroll.scrollLeft;
+    const pad = parseFloat(getComputedStyle(this.host).getPropertyValue("--code-pad")) || 6;
+    const lineTop = pad + (e.line - 1) * this.lineHeight - this.scroll.scrollTop;
+    const width = Math.min(480, this.host.clientWidth - 8);
+    this.liveTip.style.width = `${width}px`;
+    this.liveTip.style.left = `${Math.max(4, Math.min(x, this.host.clientWidth - width - 4))}px`;
+    const below = lineTop + this.lineHeight + 4;
+    const height = this.liveTip.offsetHeight;
+    this.liveTip.style.top = `${below + height > this.host.clientHeight && lineTop - height - 4 > 0 ? lineTop - height - 4 : below}px`;
   }
 
   focus() {
@@ -140,7 +269,22 @@ export class CodeEditor {
     if (this.readOnly) return;
     this.input.focus();
     if (text === "\t") { this._indent(false); return; }
+    if (text.length === 1 && this._typePair(text)) return;
     this._insert(text);
+  }
+
+  // Brackets and quotes: add the closing one, step over it, or wrap the selection.
+  _typePair(ch) {
+    const { selectionStart: start, selectionEnd: end } = this.input;
+    const action = typePair(this.value, start, end, ch);
+    if (!action) return false;
+    if (action.text || action.from !== action.to) {
+      this.input.setSelectionRange(action.from, action.to);
+      this._insert(action.text);
+    }
+    this.input.setSelectionRange(action.caret, action.caret);
+    this._updateCurrentLine();
+    return true;
   }
 
   markErrorLine(line) {
@@ -223,6 +367,12 @@ export class CodeEditor {
       let indent = before.match(/^[ \t]*/)[0];
       if (/:\s*(#.*)?$/.test(before)) indent += INDENT;
       this._insert("\n" + indent);
+    } else if (e.inputType === "insertText" && e.data && e.data.length === 1) {
+      if (this._typePair(e.data)) e.preventDefault();
+    } else if (e.inputType === "deleteContentBackward" && start === end && isEmptyPair(this.value, start)) {
+      e.preventDefault();
+      this.input.setSelectionRange(start - 1, start + 1);         // ( | )  ->  delete both
+      this._insert("");
     } else if (e.inputType === "deleteContentBackward" && start === end && start > 0) {
       const before = this.value.slice(this._lineStart(start), start);
       if (before.length >= 1 && /^ +$/.test(before)) {
@@ -314,6 +464,7 @@ export class CodeEditor {
       <li data-index="${i}" role="option"><span class="tk-${kindColour(s)}">${escapeHtml(s.text)}${s.call ? "()" : ""}</span>
         <span class="suggest-kind">${s.kind}</span></li>`).join("");
     this.popup.hidden = false;
+    this._showTip(false);
     this._shownAt = performance.now();
     this._select(0);
     this._placePopup();

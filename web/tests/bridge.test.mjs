@@ -67,6 +67,28 @@ if (status !== "error" || !out.some(([k]) => k === "explain") || !out.some(([k, 
 const sol = JSON.parse(bridge.solution_lines(first.key, 0));
 console.log("solution lines:", JSON.stringify(sol));
 
+// 👣 Step: every line, the variables, a function call, output and an error at the end.
+const tr = JSON.parse(bridge.trace('def double(n):\n    return n * 2\n\nname = input()\nx = double(3)\nprint(name, x)\nprint(1/0)\n', ["Ana"]));
+console.log("trace:", tr.steps.length, "steps; lines", tr.steps.map((s) => s.line ?? s.event).join(","),
+  "| output", JSON.stringify(tr.output), "| error", tr.error?.type, "line", tr.error?.line);
+const lastVars = tr.steps[tr.steps.length - 1].stack[0].vars;
+if (!tr.steps.some((s) => s.event === "call") || !tr.steps.some((s) => s.event === "return" && s.value === "6")) fail("trace: no call/return");
+if (lastVars.x?.[0] !== "6" || lastVars.name?.[0] !== "'Ana'" || tr.output !== "Ana\nAna 6\n") fail("trace: variables/output " + JSON.stringify(lastVars));
+if (tr.error?.type !== "ZeroDivisionError" || tr.error.line !== 7 || !tr.error.guide || !tr.error.tip) fail("trace: error not explained");
+const endless = JSON.parse(bridge.trace("while True:\n    pass\n", []));
+if (!endless.truncated || endless.steps.length !== endless.max_steps) fail("trace: endless loop not stopped");
+const badTrace = JSON.parse(bridge.trace("print('hi'\n", []));
+if (badTrace.steps.length || badTrace.error?.type !== "SyntaxError") fail("trace: syntax error");
+if (JSON.parse(bridge.trace("x = input()\n", [])).needs_input !== true) fail("trace: missing input not noticed");
+pyodide.runPython("import builtins, sys; assert builtins.input is not None and sys.gettrace() is None");
+
+// The live underline: compiles, never runs.
+if (bridge.live_check('print("hi")\nx = 1\n') !== "null") fail("live check: good code underlined");
+const live = JSON.parse(bridge.live_check('x = 1\nif x > 3\n    print("big")\n'));
+console.log("live check:", JSON.stringify({ ...live, guide: live.guide.slice(0, 60) + "…" }));
+if (live.line !== 2 || live.end <= live.start || !live.python_says.includes("SyntaxError") || !live.guide.includes("underlined")) fail("live check: missing colon");
+if (bridge.live_check('import os\nos.remove("x")\nprint(1/0)\n') !== "null") fail("live check ran the code?");
+
 // Importing and removing a lesson pack, and a single lesson, like the desktop app.
 pyodide.FS.mkdirTree("/tmp/import");
 pyodide.FS.writeFile("/tmp/import/loops_extra.pypack", new Uint8Array(readFileSync(path.join(site, "../examples/loops_extra.pypack"))));

@@ -188,6 +188,8 @@ class TracerTests(unittest.TestCase):
         self.assertTrue(endless.truncated)
         self.assertEqual(len(endless.steps), 200)
         self.assertTrue(trace_sync("a = input()\nb = input()\n", ["1"]).needs_input)
+        # Only comments: no "line 0" step, just the end.
+        self.assertEqual([(s.line, s.event) for s in trace_sync("# hi\n").steps], [(None, "end")])
 
 
 class EditorHelperTests(unittest.TestCase):
@@ -224,6 +226,22 @@ class EditorHelperTests(unittest.TestCase):
         self.type("(")
         self.key(Qt.Key_Backspace)
         self.assertEqual(self.ed.toPlainText(), "")
+
+    def test_every_opener_closes_with_cursor_in_middle(self):
+        for opener, closer in [("(", ")"), ("[", "]"), ("{", "}"), ('"', '"'), ("'", "'")]:
+            self.ed.setPlainText("")
+            self.type(opener)
+            self.assertEqual(self.ed.toPlainText(), opener + closer)
+            self.assertEqual(self.ed.textCursor().position(), 1)
+
+    def test_string_prefixes_get_a_closing_quote(self):
+        for typed, expected in [('print(f"', 'print(f"")'), ("x = r'", "x = r''"), ('rb"', 'rb""')]:
+            self.ed.setPlainText("")
+            self.type(typed)
+            self.assertEqual(self.ed.toPlainText(), expected)
+        self.ed.setPlainText("")
+        self.type('"""')
+        self.assertEqual(self.ed.toPlainText(), '"""')
 
     def test_wrap_selection(self):
         self.ed.setPlainText("hello")

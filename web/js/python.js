@@ -2,6 +2,7 @@
 //
 //   await python.start(onProgress)    -> course data (packs, reference)
 //   await python.call("check", key, variant, code)
+//   await python.quickCall("live_check", code)   -> null while Python is busy; never interrupts anything
 //   await python.run(code, {onOutput, onNeedInput, inputs, timeLimit})  -> "done" | "error" | "stopped" | "timeout"
 //   await python.previewImport(name, bytes)  -> what's in a .pypack/.toml file (then call "install_pending")
 //   python.sendInput(text)            answer an input() the program is waiting on
@@ -14,6 +15,7 @@
 const encoder = new TextEncoder();
 const RUN_TIME_LIMIT_S = 30;     // like the desktop app: restarts whenever the learner types input
 const CHECK_TIME_LIMIT_S = 20;
+const TRACE_TIME_LIMIT_S = 20;   // like the desktop app's 👣 Step
 
 class PythonWorker {
   constructor() {
@@ -67,8 +69,13 @@ class PythonWorker {
       case "result":
       case "failed": {
         if (!this.pending.has(msg.id)) { if (msg.type === "failed") rejectReady(new Error(msg.message)); break; }
-        const { resolve, reject } = this.pending.get(msg.id);
+        const { resolve, reject, quick } = this.pending.get(msg.id);
         this.pending.delete(msg.id);
+        if (quick) {                       // a quick call never owns the busy state
+          if (msg.type === "failed") reject(new Error(msg.message));
+          else resolve({ reason: null, value: msg.value });
+          break;
+        }
         const reason = this.busy && this.busy.id === msg.id ? this.busy.reason : null;
         this._finish();
         if (msg.type === "failed") reject(new Error(msg.message));
@@ -108,9 +115,23 @@ class PythonWorker {
 
   async call(fn, ...args) {
     await this.ready;
-    const limit = fn === "check" ? CHECK_TIME_LIMIT_S : 0;
+    const limit = fn === "check" ? CHECK_TIME_LIMIT_S : fn === "trace" ? TRACE_TIME_LIMIT_S : 0;
     const { reason, value } = await this._send({ type: "call", fn, args }, limit);
     if (reason) return { interrupted: reason };
+    return value;
+  }
+
+  // For small, fast calls (the live underline): skipped while a program runs, and
+  // not counted as busy, so Run and Check are never held up or confused by it.
+  async quickCall(fn, ...args) {
+    if (!this.data || this.busy) return null;
+    await this.ready;
+    if (this.busy) return null;
+    const id = this.nextId++;
+    const { value } = await new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject, quick: true });
+      this.worker.postMessage({ type: "call", fn, args, id });
+    });
     return value;
   }
 

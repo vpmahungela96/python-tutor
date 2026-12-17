@@ -47,6 +47,9 @@ jobs:
       - name: Check the web app suggests the same words as the desktop app
         run: node web/tests/complete.test.mjs
 
+      - name: Check brackets and quotes close themselves in the web editor
+        run: node web/tests/pairs.test.mjs
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5

@@ -2,6 +2,7 @@
 word suggestions, mistakes underlined while typing, and help on hover."""
 
 import html
+import re
 
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QFont, QPainter, QPalette, QPen, QTextCharFormat, QTextCursor, QTextFormat
@@ -18,6 +19,7 @@ INDENT = "    "  # 4 spaces, the Python standard
 LIVE_CHECK_DELAY_MS = 800   # wait for a pause in typing before underlining mistakes
 PAIRS = {"(": ")", "[": "]", "{": "}", '"': '"', "'": "'"}
 CLOSERS = {")", "]", "}", '"', "'"}
+STRING_PREFIX = re.compile(r"(?:^|\W)(?:[fFrRbBuU]|[rR][bBfF]|[bBfF][rR])$")
 
 
 def code_font(size: int = 12) -> QFont:
@@ -233,6 +235,12 @@ class CodeEditor(QPlainTextEdit):
             return ""
         return self.document().characterAt(pos)
 
+    def _after_string_prefix(self) -> bool:
+        """True when the cursor is just after f, r, b, u, rb, fr ... starting a string."""
+        cursor = self.textCursor()
+        line = cursor.block().text()[:cursor.positionInBlock()]
+        return STRING_PREFIX.search(line) is not None
+
     def _type_pair_char(self, ch: str) -> bool:
         """Auto-close brackets and quotes. Returns True if handled."""
         cursor = self.textCursor()
@@ -250,8 +258,10 @@ class CodeEditor(QPlainTextEdit):
             return True
         if ch in "\"'":
             before = self._char_at(-1)
-            if before.isalnum() or before == "_" or before == ch:
-                return False                            # don't, it's, or a """triple quote"""
+            if before == ch:
+                return False                            # a """triple quote"""
+            if (before.isalnum() or before == "_") and not self._after_string_prefix():
+                return False                            # don't, it's (but f"...", r'...' do pair)
         if after and not (after.isspace() or after in CLOSERS or after in ",:;"):
             return False                                # typing in front of a word: no pair
         cursor.insertText(ch + close)

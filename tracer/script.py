@@ -87,7 +87,7 @@ def record(frame, event, extra=None):
 
 
 def local_trace(frame, event, arg):
-    if event == "line":
+    if event == "line" and frame.f_lineno:     # line 0: Python starting up (code with only comments)
         record(frame, "line")
     elif event == "return" and frame.f_code.co_name != "<module>":
         record(frame, "return", {"value": describe(arg)[0]})
