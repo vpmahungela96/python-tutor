@@ -3,6 +3,7 @@
 //   await python.start(onProgress)    -> course data (packs, reference)
 //   await python.call("check", key, variant, code)
 //   await python.run(code, {onOutput, onNeedInput, inputs, timeLimit})  -> "done" | "error" | "stopped" | "timeout"
+//   await python.previewImport(name, bytes)  -> what's in a .pypack/.toml file (then call "install_pending")
 //   python.sendInput(text)            answer an input() the program is waiting on
 //   python.stop()                     stop the running program
 //
@@ -119,6 +120,12 @@ class PythonWorker {
     const { reason, value } = await this._send(
       { type: "run", code, inputs: handlers.inputs || [] }, handlers.timeLimit ?? RUN_TIME_LIMIT_S);
     return reason || value;
+  }
+
+  async previewImport(name, bytes) {
+    await this.ready;
+    const { value } = await this._send({ type: "import", name, bytes }, 0);
+    return value;
   }
 
   sendInput(text) {

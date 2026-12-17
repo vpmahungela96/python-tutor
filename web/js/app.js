@@ -49,15 +49,21 @@ async function main() {
     $("#loading-tip").textContent = "Check your internet connection for the first visit, then reload the page.";
     return;
   }
+  setCourse(course);
+  $("#loading").hidden = true;
+  window.addEventListener("hashchange", route);
+  route();
+}
+
+function setCourse(data) {
+  course = data;
+  lessons.clear();
   for (const pack of course.packs) {
     const seq = pack.units.flatMap((u) => u.lessons);
     pack.units.forEach((unit) => unit.lessons.forEach((lesson) => {
       lessons.set(lesson.key, { lesson, pack, unit, index: seq.indexOf(lesson), seq });
     }));
   }
-  $("#loading").hidden = true;
-  window.addEventListener("hashchange", route);
-  route();
 }
 
 function route() {
@@ -285,7 +291,9 @@ class HomeScreen {
     for (const pack of course.packs) {
       const packDone = pack.units.flatMap((u) => u.lessons).filter((l) => passed.has(l.key)).length;
       const packTotal = pack.units.reduce((n, u) => n + u.lessons.length, 0);
-      units += `<h2 class="pack-name">${escapeHtml(pack.name)} <span class="muted small">${packDone}/${packTotal} done</span></h2>`;
+      const remove = pack.builtin ? "" : `<button class="small remove-pack" data-pack="${escapeHtml(pack.id)}"
+          title="Remove this lesson pack">Remove</button>`;
+      units += `<h2 class="pack-name"><span>${escapeHtml(pack.name)} <span class="muted small">${packDone}/${packTotal} done</span></span>${remove}</h2>`;
       for (const unit of pack.units) {
         const unitDone = unit.lessons.every((l) => passed.has(l.key));
         const rows = unit.lessons.map((l) => {
@@ -316,7 +324,9 @@ class HomeScreen {
           ${target ? `<button class="primary big" id="continue">${done === 0 ? "Start" : "Continue"}: ${escapeHtml(target.title)}</button>` : ""}
           <button id="playground">🧪 Playground</button>
           <button id="reference">📖 Reference</button>
+          <button id="import" title="Add a lesson pack (.pypack) or a single lesson (.toml)">📥 Import lessons</button>
           <button id="install" ${installPrompt ? "" : "hidden"}>📲 Install app</button>
+          <input type="file" id="import-file" accept=".pypack,.toml" hidden>
         </div>
         <p class="muted small hint">Tap a lesson to open it. Lessons unlock one after another.</p>
         ${units}
@@ -331,8 +341,84 @@ class HomeScreen {
       installPrompt = null;
       $("#install").hidden = true;
     };
+    $("#import").onclick = () => $("#import-file").click();
+    $("#import-file").onchange = (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) importLessons(file); };
+    view.querySelectorAll(".remove-pack").forEach((b) => { b.onclick = () => removePack(b.dataset.pack); });
     view.querySelectorAll(".lesson-row").forEach((b) => { b.onclick = () => go(`/lesson/${b.dataset.key}`); });
   }
+}
+
+// ----- importing and removing lesson packs (like the desktop app's Import lessons…) ----------
+
+const MAX_PROBLEMS_SHOWN = 8;
+
+async function importLessons(file) {
+  if (!/\.(pypack|toml)$/i.test(file.name)) {
+    openModal("Can't import", `<p>${escapeHtml(file.name)}: choose a .pypack lesson pack or a .toml lesson file.</p>`);
+    return;
+  }
+  let preview;
+  try {
+    preview = await python.previewImport(file.name, await file.arrayBuffer());
+  } catch (err) {
+    openModal("Can't import", `<p>${escapeHtml(file.name)} can't be imported.</p><pre class="warning">${escapeHtml(err.message)}</pre>`);
+    return;
+  }
+  if (!preview.ok) {
+    const shown = preview.problems.slice(0, MAX_PROBLEMS_SHOWN);
+    const more = preview.problems.length - shown.length;
+    openModal("Can't import", `<p>${escapeHtml(file.name)} can't be imported.</p>
+      <ul>${shown.map((p) => `<li>${escapeHtml(p)}</li>`).join("")}</ul>
+      ${more > 0 ? `<p class="muted">…and ${more} more.</p>` : ""}`);
+    return;
+  }
+  let body;
+  if (preview.kind === "pack") {
+    body = `<p>Import <b>“${escapeHtml(preview.name)}”</b> by ${escapeHtml(preview.author)} (version ${escapeHtml(preview.version)})?</p>
+      <p>${preview.lessons} lesson(s) in ${preview.units} unit(s).</p>
+      ${preview.description ? `<p class="muted">${escapeHtml(preview.description)}</p>` : ""}
+      ${preview.installed_version ? `<p>This replaces the installed version ${escapeHtml(preview.installed_version)}. Your progress is kept.</p>` : ""}`;
+  } else {
+    body = `<p>Import the lesson <b>“${escapeHtml(preview.lesson_title)}”</b> into “My lessons”?</p>
+      ${preview.installed_version ? "<p>This replaces a lesson with the same id.</p>" : ""}`;
+  }
+  body += `<p class="muted small">Lessons include test code that runs when you check an answer.
+    Only import lessons from people you trust. Imported lessons are saved in this browser only.</p>`;
+  const label = preview.kind === "pack" ? preview.name : preview.lesson_title;
+  openModal("Import lessons", body, [
+    { label: "Cancel" },
+    { label: "Import", primary: true, action: () => { finishImport(label); } },
+  ]);
+}
+
+async function finishImport(label) {
+  try {
+    const data = await python.call("install_pending");
+    if (data.ok === false) throw new Error(data.problems.join("\n"));
+    setCourse(data);
+    if (location.hash && location.hash !== "#/") go("/"); else route();
+    toast(`Imported “${label}”.`);
+  } catch (err) {
+    openModal("Import lessons", `<p>Could not install the lessons:</p><pre class="warning">${escapeHtml(err.message)}</pre>`);
+  }
+}
+
+async function removePack(packId) {
+  const pack = course.packs.find((p) => p.id === packId);
+  if (!pack || pack.builtin) return;
+  if (!confirm(`Remove “${pack.name}”?\n\nIf you import it again later, your progress will still be there.`)) return;
+  try {
+    setCourse(await python.call("remove", packId));
+    route();
+  } catch (err) {
+    alert(`Could not remove the pack:\n${err.message}`);
+  }
+}
+
+function toast(text) {
+  const t = el(`<div class="toast" role="status">${escapeHtml(text)}</div>`);
+  document.body.append(t);
+  setTimeout(() => t.remove(), 4000);
 }
 
 // ----- lesson screen ----------------------------------------------------------------------------

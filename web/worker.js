@@ -5,6 +5,8 @@
 //   {type: "init", shared}                    shared = {control, data, interrupt} SharedArrayBuffers, or null
 //   {type: "call", id, fn, args}              call a function in web_bridge.py, reply {type: "result"}
 //   {type: "run", id, code, inputs}           run learner code; output arrives as {type: "out"}
+//   {type: "import", id, name, bytes}         check a .pypack/.toml file, reply with what's in it
+// Imported packs live in /packs, saved in IndexedDB so they survive reloads.
 // While a program waits on input() the worker posts {type: "need-input"} and
 // sleeps until the page writes the typed line into the shared buffer.
 
@@ -66,8 +68,44 @@ import tutor_js
 time.sleep = lambda seconds: tutor_js.sleep(max(0, seconds) * 1000)
 import web_bridge
 `);
+  await mountPacks();
   bridge = pyodide.pyimport("web_bridge");
   return JSON.parse(bridge.load());
+}
+
+// ----- imported packs: /packs, kept in IndexedDB ---------------------------------
+
+let packsSaved = false;     // false: IndexedDB not available, imports last for this visit only
+
+function syncPacks(populate) {
+  if (!packsSaved) return Promise.resolve();
+  return new Promise((resolve) => pyodide.FS.syncfs(populate, (err) => {
+    if (err) console.warn("Could not sync imported lessons:", err);
+    resolve();
+  }));
+}
+
+async function mountPacks() {
+  pyodide.FS.mkdirTree("/packs");
+  try {
+    pyodide.FS.mount(pyodide.FS.filesystems.IDBFS, {}, "/packs");
+    packsSaved = true;
+    await syncPacks(true);
+  } catch (err) {
+    console.warn("Imported lessons can't be saved in this browser:", err);
+  }
+}
+
+function previewFile(name, bytes) {
+  const dir = "/tmp/import";
+  pyodide.FS.mkdirTree(dir);
+  for (const old of pyodide.FS.readdir(dir)) {
+    if (old !== "." && old !== "..") pyodide.FS.unlink(`${dir}/${old}`);
+  }
+  const safe = String(name).replace(/[^\w.\- ]/g, "_").slice(-100) || "lessons";
+  const path = `${dir}/${safe}`;
+  pyodide.FS.writeFile(path, new Uint8Array(bytes));
+  return bridge.preview(path);
 }
 
 function send(text, kind) {
@@ -83,7 +121,10 @@ self.onmessage = async (event) => {
     } else if (msg.type === "call") {
       if (shared) shared.interrupt[0] = 0;
       const value = bridge[msg.fn](...msg.args);
+      if (msg.fn === "install_pending" || msg.fn === "remove") await syncPacks(false);
       postMessage({ type: "result", id: msg.id, value: JSON.parse(value) });
+    } else if (msg.type === "import") {
+      postMessage({ type: "result", id: msg.id, value: JSON.parse(previewFile(msg.name, msg.bytes)) });
     } else if (msg.type === "run") {
       if (shared) shared.interrupt[0] = 0;
       queuedInputs = [...(msg.inputs || [])];

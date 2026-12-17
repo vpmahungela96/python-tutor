@@ -102,7 +102,14 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 .home-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0; }
 .home-actions .primary { flex-basis: 100%; }
 @media (min-width: 640px) { .home-actions .primary { flex-basis: auto; } }
-.pack-name { font-size: 1.2em; margin: 24px 0 8px; }
+.pack-name { font-size: 1.2em; margin: 24px 0 8px; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.pack-name .remove-pack { font-size: 0.7em; font-weight: normal; flex-shrink: 0; }
+.toast {
+  position: fixed; left: 50%; bottom: calc(24px + var(--safe-bottom)); transform: translateX(-50%);
+  max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 6px; z-index: 50;
+  background: var(--window); color: var(--editor-fg); border: 1px solid var(--panel-border);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.3);
+}
 .unit { border: 1px solid var(--panel-border); border-radius: 6px; margin: 8px 0; background: var(--editor-bg); }
 .unit summary {
   display: flex; justify-content: space-between; gap: 8px;

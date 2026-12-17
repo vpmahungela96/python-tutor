@@ -89,10 +89,12 @@ node web/tests/bridge.test.mjs        # check every lesson's solution passes in 
 - The lesson loader, checker, friendly errors and line explanations are the desktop
   app's own modules, unchanged (`checker/evaluate.py` holds the Qt-free part of checking).
 - Progress is kept in the browser on each device; Settings has backup and restore.
+- Home → **Import lessons** takes a `.pypack` or `.toml`, checked by the desktop app's own
+  `course/packs.py`; imported packs are kept in the browser (IndexedDB, mounted at `/packs`).
 - Publishing: `.github/workflows/pages.yml` builds and publishes on every push to `main`.
   One-time setup on GitHub: Settings → Pages → Source: **GitHub Actions**.
 - Not in the web version yet: step-through, AI helper, autocomplete and hover help,
-  spaced practice, importing lesson packs.
+  spaced practice.
 
 ## Build stages
 

@@ -10,6 +10,7 @@ const { loadPyodide } = await import(path.join(site, "pyodide/pyodide.mjs").repl
 const pyodide = await loadPyodide({ indexURL: path.join(site, "pyodide") + path.sep });
 pyodide.FS.mkdirTree("/tutor");
 pyodide.unpackArchive(new Uint8Array(readFileSync(path.join(site, "python.zip"))), "zip", { extractDir: "/tutor" });
+pyodide.FS.mkdirTree("/packs");          // the page keeps this in IndexedDB
 pyodide.registerJsModule("tutor_js", { sleep: () => {} });
 pyodide.runPython(`import sys; sys.path.insert(0, "/tutor"); import web_bridge`);
 const bridge = pyodide.pyimport("web_bridge");
@@ -65,5 +66,34 @@ console.log(out.map(([k, t]) => `[${k}] ${JSON.stringify(t)}`).join("\n"));
 if (status !== "error" || !out.some(([k]) => k === "explain") || !out.some(([k, t]) => k === "line:3")) fail("run output");
 const sol = JSON.parse(bridge.solution_lines(first.key, 0));
 console.log("solution lines:", JSON.stringify(sol));
+
+// Importing and removing a lesson pack, and a single lesson, like the desktop app.
+pyodide.FS.mkdirTree("/tmp/import");
+pyodide.FS.writeFile("/tmp/import/loops_extra.pypack", new Uint8Array(readFileSync(path.join(site, "../examples/loops_extra.pypack"))));
+const pv = JSON.parse(bridge.preview("/tmp/import/loops_extra.pypack"));
+console.log("preview:", JSON.stringify(pv));
+if (!pv.ok || pv.kind !== "pack" || pv.lessons < 1) fail("pack preview");
+const afterImport = JSON.parse(bridge.install_pending());
+const imported = afterImport.packs.find((p) => !p.builtin);
+if (!imported || afterImport.packs.length !== course.packs.length + 1) fail("pack not installed");
+else {
+  const l = imported.units[0].lessons[0];
+  const r = JSON.parse(bridge.check(l.key, 0, l.variants[0].solution));
+  if (!r.passed) fail("imported lesson's solution fails");
+  console.log("imported:", imported.name, imported.units.flatMap((u) => u.lessons).length, "lesson(s); first solution passes");
+}
+pyodide.FS.writeFile("/tmp/import/one.toml", readFileSync(path.join(site, "../examples/loops_extra/lessons/01_count.toml")));
+const one = JSON.parse(bridge.preview("/tmp/import/one.toml"));
+if (!one.ok || one.kind !== "lesson") fail("single lesson preview " + JSON.stringify(one));
+const withMine = JSON.parse(bridge.install_pending());
+if (!withMine.packs.some((p) => p.id === "my-lessons")) fail("My lessons not created");
+pyodide.FS.writeFile("/tmp/import/bad.toml", "title = 3\n");
+const bad = JSON.parse(bridge.preview("/tmp/import/bad.toml"));
+console.log("bad file problems:", JSON.stringify(bad.problems));
+if (bad.ok || !bad.problems.length) fail("bad lesson accepted");
+const afterRemove = JSON.parse(bridge.remove(imported.id));
+if (afterRemove.packs.some((p) => p.id === imported.id)) fail("pack not removed");
+if (JSON.parse(bridge.remove("core")).packs[0].id !== "core") fail("built-in course removed");
+
 console.log(failures ? `${failures} FAILURE(S)` : "ALL OK");
 process.exit(failures ? 1 : 0);

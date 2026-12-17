@@ -6,6 +6,9 @@ It reuses the desktop app's own modules, unchanged:
     checker/evaluate   turning test results into friendly feedback
     friendly_errors    plain-language error explanations
     explain_code       "what each line does" for the solution view
+    course/packs       importing .pypack / .toml lessons, like the desktop app's Import
+
+Imported packs live in /packs, which worker.js keeps in the browser's IndexedDB.
 
 worker.js calls the functions at the bottom. Results go back to JavaScript as JSON text.
 """
@@ -22,14 +25,17 @@ from checker.evaluate import evaluate
 from checker.harness import build_harness, new_token
 from course.answers import check_prediction
 from course.compare import render as render_comparison
-from course.loader import LessonFormatError, load_pack_dir
+from course.library import Library
+from course.packs import PackImportError, install, preview_import, remove_pack
 from course.reference import load_reference
 from explain_code import explain_lines
 from friendly_errors import parse_traceback, reading_guide, user_traceback
 
 ROOT = Path("/tutor")
+PACKS = Path("/packs")
 FILENAME = "<your code>"
 _lessons = {}           # key -> Lesson (variant 0)
+_pending = None         # the import the learner is being asked about
 
 
 # ----- loading ----------------------------------------------------------------
@@ -52,22 +58,53 @@ def _lesson_json(lesson) -> dict:
 
 
 def load() -> str:
-    packs, errors = [], []
-    for folder in sorted((ROOT / "lessons").iterdir()):
-        if not (folder / "pack.toml").exists():
-            continue
-        try:
-            pack = load_pack_dir(folder, builtin=True)
-        except LessonFormatError as e:
-            errors.append(f'"{folder.name}" could not be loaded:\n' + "\n".join(e.problems[:5]))
-            continue
+    """Every pack (built-in course first, then imports), the reference, and load problems."""
+    library = Library(ROOT / "lessons", PACKS)
+    library.reload()
+    _lessons.clear()
+    packs = []
+    for pack in library.packs:
         for lesson in pack.lessons:
             _lessons[lesson.key] = lesson
         packs.append({"id": pack.id, "name": pack.name, "description": pack.description,
+                      "author": pack.author, "version": pack.version, "builtin": pack.builtin,
                       "units": [{"name": u.name, "lessons": [_lesson_json(l) for l in u.lessons]}
                                 for u in pack.units]})
     reference = [asdict(e) for e in load_reference(ROOT / "lessons" / "reference.toml")]
-    return json.dumps({"packs": packs, "reference": reference, "errors": errors})
+    return json.dumps({"packs": packs, "reference": reference, "errors": library.errors})
+
+
+# ----- importing and removing packs (same rules as the desktop app) -------------
+
+def preview(path: str) -> str:
+    """Check a .pypack or .toml file; describe it so the learner can say yes or no."""
+    global _pending
+    _pending = None
+    try:
+        result = preview_import(Path(path), PACKS)
+    except PackImportError as e:
+        return json.dumps({"ok": False, "problems": e.problems})
+    _pending = result
+    pack = result.pack
+    return json.dumps({"ok": True, "kind": result.kind, "name": pack.name, "author": pack.author,
+                       "version": pack.version, "description": pack.description,
+                       "lessons": len(pack.lessons), "units": len(pack.units),
+                       "lesson_title": pack.lessons[0].title,
+                       "installed_version": result.installed_version})
+
+
+def install_pending() -> str:
+    global _pending
+    if _pending is None:
+        return json.dumps({"ok": False, "problems": ["Nothing to import."]})
+    install(_pending, PACKS)
+    _pending = None
+    return load()
+
+
+def remove(pack_id: str) -> str:
+    remove_pack(pack_id, PACKS)
+    return load()
 
 
 def _lesson(key: str, variant: int):
