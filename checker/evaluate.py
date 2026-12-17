@@ -9,7 +9,7 @@ from dataclasses import dataclass, field
 from course.compare import Comparison, compare_outputs, plain_text
 from course.models import Tests
 from course.requirements import missing_requirements
-from friendly_errors import explain, parse_described
+from friendly_errors import explain, parse_described, reading_guide
 
 
 @dataclass
@@ -21,6 +21,10 @@ class CheckResult:
     error_line: int | None = None   # line to highlight in the editor
     tip: str | None = None          # plain-language explanation of the error
     comparison: Comparison | None = None   # expected vs actual output, when they differ
+    traceback: str | None = None    # Python's own error message, exactly as Python prints it
+    # What to show about the error: Python's message, how to read it, then the
+    # plain-English explanation. (text, kind) pieces for the output panel.
+    error_parts: list = field(default_factory=list)
 
 
 # ----- turning raw results into feedback ---------------------------------
@@ -30,9 +34,12 @@ def evaluate(tests: Tests, stdout: str, stderr: str, reason: str, token: str,
     result = _evaluate_run(tests, stdout, stderr, reason, token)
     if result.error:
         info = parse_described(result.error)
+        python_says = (result.traceback or result.error).rstrip("\n") + "\n"
+        result.error_parts = [("\n" + python_says, "error")]
         if info:
             result.error_line = info.line
             result.tip = explain(info.type, info.message, code)
+            result.error_parts += reading_guide(info, code, result.traceback or "")
     if result.passed:
         missing = missing_requirements(code, tests.must_use)
         if missing:
@@ -71,9 +78,8 @@ def _evaluate_output(tests: Tests, data: dict) -> CheckResult:
         if run.inputs:
             details.append("Test input: " + ", ".join(run.inputs))
         if got["error"]:
-            details.append(got["error"])
             return CheckResult(False, f"Your program stopped with an error{which}.", details,
-                               error=got["error"])
+                               error=got["error"], traceback=got.get("traceback"))
         comparison = compare_outputs(run.expected, got["stdout"])
         if comparison.first is not None:
             details.append(plain_text(comparison))
@@ -86,8 +92,8 @@ def _evaluate_output(tests: Tests, data: dict) -> CheckResult:
 def _evaluate_function(tests: Tests, data: dict) -> CheckResult:
     name = tests.function
     if data["error"]:
-        return CheckResult(False, "Your program stopped with an error.", [data["error"]],
-                           error=data["error"])
+        return CheckResult(False, "Your program stopped with an error.",
+                           error=data["error"], traceback=data.get("traceback"))
     if data["missing_function"]:
         return CheckResult(False, f'Couldn\'t find a function called "{name}".',
                            [f"Make sure your code has a line like:  def {name}(...):"])
@@ -102,5 +108,6 @@ def _evaluate_function(tests: Tests, data: dict) -> CheckResult:
         else:
             details.append(f"{c['call']} should return {c['expected']}, but it returned {c['got']}.")
     details.append(f"Passed {total - len(failed)} of {total} checks.")
-    first_error = next((c["error"] for c in failed if "error" in c), None)
-    return CheckResult(False, "Not quite: some checks failed.", details, error=first_error)
+    first = next((c for c in failed if "error" in c), None)
+    return CheckResult(False, "Not quite: some checks failed.", details,
+                       error=first and first["error"], traceback=first and first.get("traceback"))

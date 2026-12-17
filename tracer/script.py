@@ -6,7 +6,10 @@ variables of every active function and how much output exists so far.
 The result is written as JSON after a secret marker.
 """
 
+import inspect
 import json
+
+from friendly_errors import user_traceback
 
 TRACE_BODY = r'''
 import builtins, io, json, reprlib, sys, types
@@ -107,7 +110,8 @@ def main():
     try:
         code = compile(CODE, FILENAME, "exec")
     except SyntaxError as exc:
-        result["error"] = {"type": type(exc).__name__, "message": exc.msg, "line": exc.lineno}
+        result["error"] = {"type": type(exc).__name__, "message": exc.msg, "line": exc.lineno,
+                           "traceback": user_traceback(exc, CODE)}
         code = None
     if code is not None:
         sys.settrace(global_trace)
@@ -122,7 +126,8 @@ def main():
                 if tb.tb_frame.f_code.co_filename == FILENAME:
                     line = tb.tb_lineno
                 tb = tb.tb_next
-            result["error"] = {"type": type(exc).__name__, "message": str(exc), "line": line}
+            result["error"] = {"type": type(exc).__name__, "message": str(exc), "line": line,
+                               "traceback": user_traceback(exc, CODE)}
         finally:
             sys.settrace(None)
         if result["error"] is None and not result["truncated"]:
@@ -146,4 +151,4 @@ def build_trace_script(code: str, inputs: list[str], token: str, max_steps: int)
               f"INPUTS = {json.dumps(list(inputs))}\n"
               f"TOKEN = {json.dumps(token)}\n"
               f"MAX_STEPS = {int(max_steps)}\n")
-    return header + TRACE_BODY
+    return header + inspect.getsource(user_traceback) + TRACE_BODY

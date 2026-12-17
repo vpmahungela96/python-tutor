@@ -6,7 +6,7 @@ from PySide6.QtWidgets import (QDialog, QHBoxLayout, QHeaderView, QInputDialog, 
                                QPlainTextEdit, QPushButton, QSlider, QSplitter, QTreeWidget,
                                QTreeWidgetItem, QVBoxLayout, QWidget)
 
-from friendly_errors import explain
+from friendly_errors import ErrorInfo, explain, guide_text
 from tracer import MAX_STEPS, Step, Trace, Tracer
 
 from .editor import CodeEditor, code_font
@@ -185,8 +185,24 @@ class StepView(QDialog):
 
         self._show_lines(step, previous)
         self._show_vars(step, previous)
-        self.output.setPlainText(self.trace.output[:step.out])
-        self.output.verticalScrollBar().setValue(self.output.verticalScrollBar().maximum())
+        output = self.trace.output[:step.out]
+        error_at = -1
+        if last and self.trace.error and self.trace.error.get("traceback"):
+            # Python's own error message, then how to read it and what it means.
+            error = self.trace.error
+            info = ErrorInfo(error["type"], error["message"], error.get("line"))
+            output += "\n"
+            error_at = len(output)
+            output += error["traceback"].rstrip("\n") + "\n\n" + guide_text(info, self.code, error["traceback"])
+        self.output.setPlainText(output)
+        bar = self.output.verticalScrollBar()
+        bar.setValue(bar.maximum())
+        if error_at >= 0:                      # start the view at Python's message
+            cursor = self.output.textCursor()
+            cursor.setPosition(error_at)
+            self.output.setTextCursor(cursor)
+            bar.setValue(bar.maximum())
+            self.output.ensureCursorVisible()
         self.info.setText(self._describe(step, last))
 
     def _describe(self, step: Step, last: bool) -> str:

@@ -4,7 +4,7 @@ from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
 from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
 
-from friendly_errors import ErrorInfo, explain, parse_traceback
+from friendly_errors import parse_traceback, reading_guide
 from runner import CodeRunner
 
 from .editor import CodeEditor
@@ -130,16 +130,18 @@ class CodeWorkspace(QWidget):
             self.output.write("\n— Program finished —\n", "info")
         else:
             self.output.write("\n— Program ended with an error —\n", "info")
-            self.show_error_help(parse_traceback("".join(self._stderr)))
+            self.show_error_help("".join(self._stderr))
         self.running_changed.emit(False)
 
-    def show_error_help(self, info: ErrorInfo | None) -> None:
-        """Explain an error in plain words and highlight its line."""
+    def show_error_help(self, traceback_text: str) -> None:
+        """Under Python's error message: how to read it, what it means, and highlight its line."""
+        info = parse_traceback(traceback_text)
         if info is None:
             return
-        tip = explain(info.type, info.message, self.code())
-        where = f" (line {info.line} is highlighted)" if info.line else ""
-        if tip:
-            self.output.write(f"\n💡 {tip}{where}\n", "explain")
+        for text, kind in reading_guide(info, self.code(), traceback_text):
+            self.output.write(text, kind)
+        # Start the view at Python's own message, not at the end of the explanation.
+        first_line = traceback_text.strip().splitlines()[0]
+        self.output.show_from(first_line)
         if info.line:
             self.editor.mark_error_line(info.line)

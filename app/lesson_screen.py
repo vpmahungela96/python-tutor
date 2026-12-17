@@ -502,9 +502,10 @@ class LessonScreen(QWidget):
         if result.comparison:
             for text, kind in render_comparison(result.comparison):
                 out.write(text, kind)
-        if result.tip:
-            where = f" (line {result.error_line} is highlighted)" if result.error_line else ""
-            out.write(f"\n💡 {result.tip}{where}\n", "explain")
+        # Python's own error message, how to read it, then what it means in simple English.
+        for text, kind in result.error_parts:
+            out.write(text, kind)
+        out.show_from()                         # the result starts at the top
         if result.error_line:
             if lesson.kind == "order":
                 self.order_panel.list.setCurrentRow(result.error_line - 1)

@@ -163,6 +163,13 @@ class Output {
 
   clear() { this.pre.textContent = ""; }
 
+  // Scroll so the last text starting with `start` is at the top of the panel.
+  showFrom(start) {
+    const spans = [...this.pre.querySelectorAll("span")].reverse();
+    const span = spans.find((s) => s.textContent.trimStart().startsWith(start));
+    if (span) this.pre.scrollTop += span.getBoundingClientRect().top - this.pre.getBoundingClientRect().top - 8;
+  }
+
   write(text, kind = "output") {
     if (!text) return;
     const span = document.createElement("span");
@@ -208,7 +215,11 @@ async function runCode(code, output, { inputs = [], onLine = () => {} } = {}) {
   const status = await python.run(code, {
     inputs: queued,
     onOutput: (text, kind) => {
-      if (kind.startsWith("line:")) onLine(Number(kind.slice(5)));
+      if (kind.startsWith("line:")) {
+        onLine(Number(kind.slice(5)));
+        // Start the view at Python's own message, not at the end of the explanation.
+        output.showFrom(/Traceback/.test(output.pre.textContent) ? "Traceback" : "File \"your code\"");
+      }
       else output.write(text, kind);
     },
     onNeedInput: () => output.setInputEnabled(true),
@@ -695,10 +706,8 @@ class LessonScreen {
     out.write((result.passed ? "✓ " : "✗ ") + result.summary + "\n", result.passed ? "success" : "fail");
     for (const d of result.details || []) out.write("\n" + d + "\n", "output");
     for (const [text, kind] of result.comparison_parts || []) out.write(text, kind);
-    if (result.tip) {
-      const where = result.error_line ? ` (line ${result.error_line} is highlighted)` : "";
-      out.write(`\n💡 ${result.tip}${where}\n`, "explain");
-    }
+    // Python's own error message, how to read it, then what it means in simple English.
+    for (const [text, kind] of result.error_parts || []) out.write(text, kind);
     if (result.error_line) {
       if (this.kind === "order") this._renderOrder(result.error_line - 1);
       else this.editor.markErrorLine(result.error_line);

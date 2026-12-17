@@ -80,6 +80,20 @@ class OutputPanel(QWidget):
         for text, kind in self._log:
             self._insert(text, kind)
 
+    def show_from(self, text: str = "") -> None:
+        """Scroll so the last place where `text` starts is at the top (no text: the very top)."""
+        doc = self.view.toPlainText()
+        index = doc.rfind(text) if text else 0
+        if index < 0:
+            return
+        cursor = self.view.textCursor()
+        cursor.movePosition(QTextCursor.End)
+        self.view.setTextCursor(cursor)
+        self.view.ensureCursorVisible()           # scroll down first, so the target lands at the top
+        cursor.setPosition(index)
+        self.view.setTextCursor(cursor)
+        self.view.ensureCursorVisible()
+
     def clear(self) -> None:
         self.view.clear()
         self._log, self._log_chars = [], 0

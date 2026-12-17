@@ -5,10 +5,12 @@ learner's code with prepared input, captures what it prints, calls their
 function if needed, and writes one JSON result line after a secret marker.
 """
 
+import inspect
 import json
 import secrets
 
 from course.models import Tests
+from friendly_errors import user_traceback
 
 # Plain string (not an f-string): it is appended after the generated header.
 _BODY = r'''
@@ -40,7 +42,7 @@ def run_code(inputs):
         return line
 
     namespace = {"__name__": "__main__", "input": fake_input}
-    error = None
+    error = tb = None
     try:
         with contextlib.redirect_stdout(out):
             exec(compile(CODE, FILENAME, "exec"), namespace)
@@ -50,7 +52,8 @@ def run_code(inputs):
         error = "Your program asked for more input than this test gives."
     except BaseException as exc:
         error = describe_error(exc)
-    return out.getvalue(), error, namespace
+        tb = user_traceback(exc, CODE)          # Python's own words
+    return out.getvalue(), error, tb, namespace
 
 def same(got, expected):
     if isinstance(got, bool) or isinstance(expected, bool):
@@ -67,14 +70,15 @@ def main():
     result = {"runs": [], "cases": [], "error": None, "missing_function": False}
     if SPEC["mode"] == "output":
         for inputs in SPEC["runs"]:
-            out, error, _ = run_code(inputs)
-            result["runs"].append({"stdout": out, "error": error})
+            out, error, tb, _ = run_code(inputs)
+            result["runs"].append({"stdout": out, "error": error, "traceback": tb})
     else:
         name = SPEC["function"]
-        _, error, namespace = run_code([])
+        _, error, tb, namespace = run_code([])
         fn = namespace.get(name)
         if error:
             result["error"] = error
+            result["traceback"] = tb
         elif not callable(fn):
             result["missing_function"] = True
         else:
@@ -90,6 +94,7 @@ def main():
                 except BaseException as exc:
                     entry["ok"] = False
                     entry["error"] = describe_error(exc)
+                    entry["traceback"] = user_traceback(exc, CODE)
                 result["cases"].append(entry)
     sys.__stdout__.write("\n" + TOKEN + json.dumps(result) + "\n")
     sys.__stdout__.flush()
@@ -111,4 +116,5 @@ def build_harness(code: str, tests: Tests, token: str) -> str:
     header = (f"CODE = {code!r}\n"
               f"SPEC = __import__('json').loads({json.dumps(spec, default=str)!r})\n"
               f"TOKEN = {token!r}\n")
-    return header + _BODY
+    # The harness runs on its own, so it gets its own copy of user_traceback().
+    return header + inspect.getsource(user_traceback) + _BODY

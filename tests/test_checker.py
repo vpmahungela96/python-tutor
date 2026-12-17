@@ -16,6 +16,11 @@ ADD = Tests("function", function="add",
             cases=[FunctionCase([2, 3], 5), FunctionCase([0.1, 0.2], 0.3)])
 
 
+
+def shown(result) -> str:
+    """Everything the output panel shows about the error."""
+    return "".join(text for text, _ in result.error_parts)
+
 class OutputCheckTests(unittest.TestCase):
     def test_pass(self):
         self.assertTrue(check_sync('print("hi")', output_tests("hi")).passed)
@@ -35,18 +40,18 @@ class OutputCheckTests(unittest.TestCase):
     def test_too_few_inputs(self):
         r = check_sync('input()\ninput()', output_tests("", ["only one"]))
         self.assertFalse(r.passed)
-        self.assertIn("more input", r.details[-1])
+        self.assertIn("more input", shown(r))
 
     def test_runtime_error_has_line(self):
         r = check_sync('x = 1\nprint(y)', output_tests("1"))
         self.assertFalse(r.passed)
-        self.assertIn("NameError", r.details[0])
-        self.assertIn("line 2", r.details[0])
+        self.assertIn("NameError", shown(r))
+        self.assertIn("line 2", shown(r))
 
     def test_syntax_error(self):
         r = check_sync('print("hi"', output_tests("hi"))
         self.assertFalse(r.passed)
-        self.assertIn("SyntaxError", r.details[0])
+        self.assertIn("SyntaxError", shown(r))
 
     def test_endless_loop(self):
         r = check_sync("while True:\n    pass", output_tests("x"), time_limit_s=2)

@@ -1,7 +1,11 @@
-"""Explains Python errors in plain language for beginners.
+"""Explains Python errors for beginners: Python's own message first, then how
+to read it, then what it means in simple English. Learners should get used to
+the way Python speaks, not only to our translation of it.
 
-    parse_traceback(stderr_text)  -> ErrorInfo(type, message, line) or None
-    explain(type, message, code)  -> a short explanation, or None
+    parse_traceback(stderr_text)       -> ErrorInfo(type, message, line) or None
+    explain(type, message, code)       -> a short explanation, or None
+    reading_guide(info, code, tb_text) -> [(text, kind)] "how to read this" + the explanation
+    user_traceback(exc, code)          -> Python's traceback, showing only the learner's code
 """
 
 import builtins
@@ -235,3 +239,155 @@ def explain(err_type: str, message: str, code: str = "") -> str | None:
     if err_type == "EOFError":
         return "The program asked for input, but there wasn't any to read."
     return None
+
+
+# ----- reading Python's message ------------------------------------------------
+#
+# Under Python's real error, a short guide takes the message apart, so learners
+# learn to read it themselves:
+#
+#   📖 How to read this:
+#     • line 3: where Python found the problem.
+#     • NameError: the kind of error. Python met a name it doesn't know.
+#     • name 'price' is not defined: the details.
+#       Python's words: "defined" = created (given a value).
+#   💡 In simple English: ...
+
+ERROR_MEANINGS = {
+    "SyntaxError": "Python couldn't understand how the code is written (its grammar), "
+                   "so it didn't run any of it.",
+    "IndentationError": "the spaces at the start of a line are wrong. Python uses them to know "
+                        "which lines belong together.",
+    "TabError": "tabs and spaces are mixed in the indentation.",
+    "NameError": "Python met a name (a variable or a function) that it doesn't know.",
+    "UnboundLocalError": "a variable inside a function was used before it got a value there.",
+    "TypeError": "something was done with the wrong type of value: like adding text to a number, "
+                 "or giving a function the wrong number of values.",
+    "ValueError": "the type of value is right, but this particular value can't be used, "
+                  'like int("hello").',
+    "AttributeError": "you used a dot (.something) that this type of value doesn't have.",
+    "IndexError": "you asked for a position that isn't in the list or text.",
+    "KeyError": "you asked a dictionary for a key it doesn't have.",
+    "ZeroDivisionError": "you divided by zero.",
+    "RecursionError": "a function called itself too many times without stopping.",
+    "ModuleNotFoundError": "import couldn't find a module with that name.",
+    "ImportError": "import found the module, but not the name you asked for.",
+    "EOFError": "input() wanted a line to read, but there was none.",
+    "AssertionError": "an assert statement found that its condition was False.",
+    "OverflowError": "a number got too big for Python to handle.",
+    "FileNotFoundError": "the file you tried to open doesn't exist.",
+    "KeyboardInterrupt": "the program was stopped before it finished.",
+    "StopIteration": "next() was asked for another item, but there were no more.",
+    "RuntimeError": "something went wrong while the program was running.",
+}
+
+# Words Python uses in its messages, and what they mean (regex, checked in this order).
+PYTHON_WORDS = [
+    (r"not defined", '"defined" = created (given a value)'),
+    (r"concatenate", '"concatenate" = join pieces of text together with +'),
+    (r"operand", '"operand" = a value on either side of an operator such as + or *'),
+    (r"unsupported", '"unsupported" = Python has no rule for doing this'),
+    (r"subscriptable", '"subscriptable" = can be used with [ ] to get one item'),
+    (r"not callable", '"callable" = can be called with ( ) like a function'),
+    (r"positional argument", '"positional argument" = a value put inside the ( ) when calling a '
+                             "function, matched by its position"),
+    (r"keyword argument", '"keyword argument" = a value given by name, like end=""'),
+    (r"\bliteral\b", '"literal" = a value written out directly (here, the text being converted)'),
+    (r"base 10", '"base 10" = ordinary numbers made of the digits 0 to 9'),
+    (r"attribute", '"attribute" = something reached with a dot, like .upper or .append'),
+    (r"iterable", '"iterable" = something a for loop can go through, like a list or text'),
+    (r"instances of", '"instances of" = values of the type'),
+    (r"out of range", '"out of range" = past the end (or before the start)'),
+    (r"\bindex\b", '"index" = a position number, counting from 0'),
+    (r"unpack", '"unpack" = share a group of values out into several variables (a, b = ...)'),
+    (r"indented block", '"indented block" = lines moved in with spaces, after a line ending in :'),
+    (r"\b(un)?indent\b", '"indent" = the spaces at the start of a line'),
+    (r"never closed", '"never closed" = no matching closing bracket'),
+    (r"unterminated string", '"unterminated string literal" = text with no closing quote'),
+    (r"invalid syntax", '"invalid syntax" = not written in a way Python understands'),
+    (r"expected", '"expected" = what Python was waiting to see next'),
+    (r"integer", '"integer" = a whole number'),
+    (r"recursion", '"recursion" = a function calling itself'),
+    (r"\bstr\b", "str = text (a string)"),
+    (r"\bint\b", "int = a whole number"),
+    (r"\bfloat\b", "float = a decimal number"),
+    (r"\bdict\b", "dict = a dictionary"),
+    (r"\btuple\b", "tuple = a fixed group of values"),
+    (r"NoneType", 'NoneType = the type of None, Python\'s "nothing" value'),
+    (r"\bobject\b", '"object" = a value (in Python, every value is an object)'),
+]
+MAX_WORDS = 5
+
+_FRAME_RE = re.compile(r'File "(?:your code|<your code>)", line (\d+)(?:, in (\S+))?')
+
+
+def _python_words(message: str) -> list[str]:
+    found = []
+    for pattern, meaning in PYTHON_WORDS:
+        if re.search(pattern, message) and meaning not in found:
+            if pattern.startswith(r"\b(un)?indent") and "indented block" in message:
+                continue                        # already explained
+            found.append(meaning)
+        if len(found) >= MAX_WORDS:
+            break
+    return found
+
+
+def reading_guide(info: ErrorInfo | None, code: str = "", traceback_text: str = "") -> list[tuple[str, str]]:
+    """How to read Python's error, piece by piece, then the plain-English explanation.
+
+    (text, kind) pieces for an output panel. Kinds: "explain" and "info".
+    """
+    if info is None:
+        return []
+    lines = ["\n📖 How to read this:\n"]
+    frames = _FRAME_RE.findall(traceback_text)
+    if len(frames) > 1:
+        steps = []
+        for line, where in frames:
+            place = "your main program" if where in ("", "<module>") else f"{where}()"
+            steps.append(f"line {line} ({place})")
+        lines.append(f"  • Traceback: the steps Python took, oldest first: {' → '.join(steps)}. "
+                     "The last one is where it went wrong.\n")
+    if info.line:
+        where = ""
+        if frames and frames[-1][1] not in ("", "<module>"):
+            where = f", inside your function {frames[-1][1]}()"
+        lines.append(f"  • line {info.line}: where Python found the problem{where} (highlighted in your code).\n")
+    if re.search(r"^\s*[~^]*\^[~^]*\s*$", traceback_text, re.M):
+        lines.append("  • ^ and ~ under the code: they point at the exact part of the line Python means.\n")
+    meaning = ERROR_MEANINGS.get(info.type)
+    if meaning:
+        lines.append(f"  • {info.type}: the kind of error. {meaning[0].upper() + meaning[1:]}\n")
+    else:
+        lines.append(f"  • {info.type}: the kind of error.\n")
+    if info.message:
+        lines.append(f"  • {info.message}: the details.\n")
+        words = _python_words(info.message)
+        if words:
+            lines.append("    Python's words: " + "; ".join(words) + ".\n")
+    parts = [("".join(lines), "explain")]
+    tip = explain(info.type, info.message, code)
+    if tip:
+        parts.append((f"\n💡 In simple English: {tip}\n", "explain"))
+    return parts
+
+
+def guide_text(info: ErrorInfo | None, code: str = "", traceback_text: str = "") -> str:
+    """reading_guide() as one plain string."""
+    return "".join(text for text, _ in reading_guide(info, code, traceback_text)).strip("\n")
+
+
+def user_traceback(exc: BaseException, code: str, filename: str = "<your code>") -> str:
+    """Python's own traceback for an error in the learner's code, exactly as Python
+    words it, but showing only the learner's lines, with the file called "your code"."""
+    import linecache
+    import traceback
+    linecache.cache[filename] = (len(code), None, code.splitlines(True), filename)
+    te = traceback.TracebackException.from_exception(exc)
+    te.__cause__ = te.__context__ = None
+    te.stack = traceback.StackSummary.from_list([f for f in te.stack if f.filename == filename])
+    text = "".join(te.format())
+    if not te.stack:
+        text = text.replace("Traceback (most recent call last):\n", "")
+    return text.replace(filename, "your code")

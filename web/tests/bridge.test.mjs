@@ -49,6 +49,11 @@ if (wrong.passed || !wrong.comparison_parts) fail("wrong answer not compared");
 const err = JSON.parse(bridge.check(first.key, 0, 'print(nme)\n'));
 console.log("error ->", err.summary, "|", err.error, "| line", err.error_line, "| tip:", err.tip);
 if (err.error_line !== 1 || !err.tip) fail("error not explained");
+const shown = (err.error_parts || []).map(([t]) => t).join("");
+console.log(shown);
+if (!shown.includes('File "your code", line 1') || !shown.includes("NameError: name 'nme' is not defined")
+    || !(shown.indexOf("NameError: name") < shown.indexOf("How to read this"))
+    || !(shown.indexOf("How to read this") < shown.indexOf("In simple English"))) fail("Python's message not shown before the explanation");
 
 // Running with input and output.
 const out = [];

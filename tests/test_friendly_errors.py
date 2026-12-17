@@ -87,8 +87,55 @@ class CheckerTipTests(unittest.TestCase):
 
     def test_indentation_error_named_correctly(self):
         r = check_sync("if True:\nprint(1)", Tests("output", runs=[OutputRun((), "1")]))
-        self.assertIn("IndentationError", r.details[0])
+        self.assertIn("IndentationError", r.error_parts[0][0])
         self.assertIn("indented", r.tip)
+
+    def test_python_message_shown_before_plain_english(self):
+        r = check_sync('age = "5"\nprint(age + 1)', Tests("output", runs=[OutputRun((), "6")]))
+        shown = "".join(text for text, _ in r.error_parts)
+        python_says = 'TypeError: can only concatenate str (not "int") to str'
+        self.assertIn("Traceback (most recent call last):", shown)
+        self.assertIn('File "your code", line 2', shown)
+        self.assertIn("print(age + 1)", shown)
+        self.assertIn("How to read this", shown)
+        self.assertIn('"concatenate" = join', shown)
+        self.assertLess(shown.index(python_says), shown.index("How to read this"))
+        self.assertLess(shown.index("How to read this"), shown.index("In simple English"))
+        self.assertNotIn("<check>", shown)            # only the learner's own lines
+
+    def test_function_error_traceback_shows_the_calls(self):
+        r = check_sync('def half(n):\n    return n / 0\nprint(half(4))',
+                       Tests("output", runs=[OutputRun((), "2")]))
+        shown = "".join(text for text, _ in r.error_parts)
+        self.assertIn("line 3 (your main program) → line 2 (half())", shown)
+        self.assertIn("inside your function half()", shown)
+
+
+class ReadingGuideTests(unittest.TestCase):
+    def test_guide_parts(self):
+        from friendly_errors import ErrorInfo, guide_text
+        text = guide_text(ErrorInfo("NameError", "name 'nme' is not defined", 1), "print(nme)")
+        self.assertIn("NameError: the kind of error", text)
+        self.assertIn('"defined" = created', text)
+        self.assertIn("In simple English: Python doesn't know what `nme` is", text)
+
+    def test_unknown_error_type_still_guided(self):
+        from friendly_errors import ErrorInfo, guide_text
+        text = guide_text(ErrorInfo("WeirdError", "something odd", 3))
+        self.assertIn("line 3", text)
+        self.assertIn("WeirdError: the kind of error.", text)
+
+    def test_user_traceback_matches_python(self):
+        from friendly_errors import user_traceback
+        code = "x = [1]\nprint(x[3])\n"
+        try:
+            exec(compile(code, "<your code>", "exec"), {})
+        except IndexError as e:
+            tb = user_traceback(e, code)
+        self.assertEqual(tb.splitlines()[0], "Traceback (most recent call last):")
+        self.assertEqual(tb.splitlines()[1], '  File "your code", line 2, in <module>')
+        self.assertEqual(tb.splitlines()[-1], "IndexError: list index out of range")
+        self.assertNotIn("test_friendly_errors", tb)
 
 
 class SettingsTests(unittest.TestCase):

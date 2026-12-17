@@ -15,7 +15,6 @@ import io
 import json
 import sys
 import time
-import traceback
 from dataclasses import asdict
 from pathlib import Path
 
@@ -26,7 +25,7 @@ from course.compare import render as render_comparison
 from course.loader import LessonFormatError, load_pack_dir
 from course.reference import load_reference
 from explain_code import explain_lines
-from friendly_errors import explain, parse_traceback
+from friendly_errors import parse_traceback, reading_guide, user_traceback
 
 ROOT = Path("/tutor")
 FILENAME = "<your code>"
@@ -170,14 +169,12 @@ def run(code: str, send, read_line) -> str:
             status = "error"
         except BaseException as exc:
             out.flush()
-            text = _user_traceback(exc)
+            text = user_traceback(exc, code)        # Python's own words first
             send(text, "error")
             info = parse_traceback(text)
             if info:
-                tip = explain(info.type, info.message, code)
-                if tip:
-                    where = f" (line {info.line} is highlighted)" if info.line else ""
-                    send(f"\n💡 {tip}{where}\n", "explain")
+                for part, kind in reading_guide(info, code, text):   # how to read it, what it means
+                    send(part, kind)
                 send("", f"line:{info.line or 0}")
             status = "error"
         finally:
@@ -185,13 +182,3 @@ def run(code: str, send, read_line) -> str:
             err.flush()
     return status
 
-
-def _user_traceback(exc: BaseException) -> str:
-    """A traceback showing only the learner's own lines, named "your code"."""
-    if isinstance(exc, SyntaxError) and exc.filename == FILENAME:
-        lines = traceback.format_exception_only(type(exc), exc)
-    else:
-        frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == FILENAME]
-        lines = ["Traceback (most recent call last):\n"] + traceback.format_list(frames)
-        lines += traceback.format_exception_only(type(exc), exc)
-    return "".join(lines).replace(FILENAME, "your code")

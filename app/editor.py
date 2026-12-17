@@ -1,12 +1,14 @@
 """Code editor widget: line numbers, current-line highlight, smart indenting,
 word suggestions, mistakes underlined while typing, and help on hover."""
 
+import html
+
 from PySide6.QtCore import QEvent, QRect, QSize, Qt, QTimer
 from PySide6.QtGui import QBrush, QFont, QPainter, QPalette, QPen, QTextCharFormat, QTextCursor, QTextFormat
 from PySide6.QtWidgets import QPlainTextEdit, QTextEdit, QToolTip, QWidget
 
 from completion import LiveError, describe_word, find_syntax_error, insertion, suggest, word_before
-from friendly_errors import explain
+from friendly_errors import ErrorInfo, guide_text, user_traceback
 
 from .completion_popup import VISIBLE_ROWS, CompletionPopup
 from .highlighter import PythonHighlighter
@@ -325,13 +327,22 @@ class CodeEditor(QPlainTextEdit):
             self._highlight_current_line()
 
     def live_error_tip(self) -> str | None:
-        """What the underlined mistake means, in plain words."""
+        """The underlined mistake: Python's own message, how to read it, and what it means."""
         e = self.live_error
         if e is None:
             return None
-        tip = explain(e.type, e.message, self.toPlainText())
-        text = f"Line {e.line}: {e.message}"
-        return text + (f"\n\n💡 {tip}" if tip else "")
+        code = self.toPlainText()
+        try:
+            compile(code, "<your code>", "exec", dont_inherit=True)
+            python_says = f"{e.type}: {e.message}"
+        except SyntaxError as exc:
+            python_says = user_traceback(exc, code).rstrip()
+        except (ValueError, OverflowError, RecursionError, MemoryError):
+            python_says = f"{e.type}: {e.message}"
+        guide = guide_text(ErrorInfo(e.type, e.message, e.line), code, python_says)
+        guide = guide.replace(" (highlighted in your code)", " (underlined in your code)")
+        return ("<b>Python says:</b><pre style='margin:4px 0'>" + html.escape(python_says) + "</pre>"
+                + html.escape(guide).replace("\n", "<br>").replace("  ", "&nbsp;&nbsp;"))
 
     # ----- help on hover --------------------------------------------------
 
