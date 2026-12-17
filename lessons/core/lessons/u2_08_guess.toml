@@ -1,0 +1,73 @@
+id = "guess-judge"
+title = "Project: guess the number"
+unit = "Decisions"
+order = 8
+
+explanation = '''
+Let's build the heart of a guessing game. The program knows a secret
+number; the player makes a guess; the program says whether the guess is
+too low, too high or correct.
+
+Plan it first:
+
+1. Store the secret number in a variable.
+2. Ask for a guess and convert it to a number.
+3. Compare: smaller? bigger? otherwise it must be correct.
+
+In the next unit you'll learn how to let the player keep guessing until
+they get it right.
+'''
+
+[exercise]
+task = '''
+The secret number is stored in `secret`. Ask `Your guess: ` and print
+`Too low`, `Too high` or `Correct!`.
+
+```
+Your guess: {{low}}
+Too low
+```
+'''
+starter_code = '''
+secret = {{secret}}
+
+# Ask for a guess and compare it with secret
+'''
+hints = [
+  'guess = int(input("Your guess: "))',
+  "Compare guess with secret using <, > and else.",
+  "if guess < secret: print(\"Too low\"), elif guess > secret: print(\"Too high\"), else: print(\"Correct!\")",
+]
+solution = '''
+secret = {{secret}}
+guess = int(input("Your guess: "))
+if guess < secret:
+    print("Too low")
+elif guess > secret:
+    print("Too high")
+else:
+    print("Correct!")
+'''
+
+[tests]
+runs = [
+  { inputs = ["{{low}}"], expected_output = "Your guess: {{low}}\nToo low" },
+  { inputs = ["{{high}}"], expected_output = "Your guess: {{high}}\nToo high" },
+  { inputs = ["{{secret}}"], expected_output = "Your guess: {{secret}}\nCorrect!" },
+]
+must_use = ["if"]
+
+[[variants]]
+secret = 7
+low = 3
+high = 9
+
+[[variants]]
+secret = 42
+low = 10
+high = 50
+
+[[variants]]
+secret = 15
+low = 14
+high = 99

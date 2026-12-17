@@ -1,0 +1,6 @@
+id = "core"
+name = "Python Basics"
+author = "Python Tutor"
+version = "1.0"
+description = "The built-in beginner course: from your first print() to writing your own functions."
+units = ["First steps", "Decisions", "Repetition", "Collections", "Functions"]

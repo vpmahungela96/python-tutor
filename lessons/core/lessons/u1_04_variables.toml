@@ -1,0 +1,60 @@
+id = "variables"
+title = "Variables"
+unit = "First steps"
+order = 4
+
+explanation = '''
+A **variable** is a name that stores a value, so you can use it later.
+
+```python
+name = "Ana"
+age = 12
+print(name, age)
+```
+
+This prints `Ana 12`. When you give `print()` several things separated by
+commas, it puts a space between them.
+
+Variables can hold numbers, and Python can do maths with them:
+
+```python
+a = 7
+b = 5
+print(a + b)
+```
+
+This prints `12`.
+
+Variable names can use letters, digits and `_`, but can't start with a
+digit or contain spaces. `my_score` is fine; `my score` is not.
+'''
+
+[exercise]
+task = '''
+The starter code already has two variables, `apples` and `oranges`.
+
+Add one line that uses both variables to print:
+
+```
+Total fruit: 8
+```
+'''
+starter_code = '''
+apples = 5
+oranges = 3
+
+# Print the total below
+'''
+hints = [
+  "print() can take a string and a number, separated by a comma.",
+  "Add the two variables together with +.",
+  'Try: print("Total fruit:", apples + oranges)',
+]
+solution = '''
+apples = 5
+oranges = 3
+print("Total fruit:", apples + oranges)
+'''
+
+[tests]
+expected_output = "Total fruit: 8"

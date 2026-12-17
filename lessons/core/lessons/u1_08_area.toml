@@ -1,0 +1,61 @@
+id = "rectangle-area"
+title = "Project: area calculator"
+unit = "First steps"
+order = 8
+
+explanation = '''
+Time to put everything from this unit together. Most small programs follow
+the same three steps:
+
+1. **Input**: get information from the user
+2. **Process**: calculate something
+3. **Output**: show the result
+
+```python
+# 1. Input
+price = float(input("Price? "))
+# 2. Process
+with_tax = price * 1.15
+# 3. Output
+print(f"With tax: {with_tax}")
+```
+
+Comments (lines starting with `#`) are ignored by Python. They're notes
+for humans; use them to plan your program.
+'''
+
+[exercise]
+task = '''
+Ask for a rectangle's width and height (whole numbers) and print its area
+(width × height):
+
+```
+Width? 4
+Height? 5
+Area: 20
+```
+'''
+starter_code = '''
+# 1. Input: ask for width and height
+
+# 2. Process: calculate the area
+
+# 3. Output: print the result
+'''
+hints = [
+  'Ask twice, converting each answer: width = int(input("Width? "))',
+  "The area is width * height.",
+  'Print it with: print(f"Area: {area}")',
+]
+solution = '''
+width = int(input("Width? "))
+height = int(input("Height? "))
+area = width * height
+print(f"Area: {area}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["4", "5"], expected_output = "Width? 4\nHeight? 5\nArea: 20" },
+  { inputs = ["7", "3"], expected_output = "Width? 7\nHeight? 3\nArea: 21" },
+]

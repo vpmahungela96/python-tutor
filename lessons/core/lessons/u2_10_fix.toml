@@ -1,0 +1,55 @@
+id = "fix-password"
+title = "Fix the bug: password check"
+unit = "Decisions"
+order = 10
+type = "fix"
+
+explanation = '''
+Every programmer writes bugs. Finding and fixing them is a skill of its own,
+and the error message is your best clue: it tells you **what** went wrong
+and **which line** to look at.
+'''
+
+[exercise]
+task = '''
+This program should ask for a password and say `Welcome!` only when it is
+`python123`:
+
+```
+Password: python123
+Welcome!
+```
+
+```
+Password: hello
+Wrong password
+```
+
+It has **two** small bugs. Click ▶ Run to see the first error, fix it, and
+repeat.
+'''
+starter_code = '''
+password = input("Password: ")
+if password = "python123"
+    print("Welcome!")
+else:
+    print("Wrong password")
+'''
+hints = [
+  "To compare two values you need == (two equals signs). One = means \"store a value\".",
+  "Every if line must end with a colon :",
+  "The fixed line looks like:  if password == \"python123\":",
+]
+solution = '''
+password = input("Password: ")
+if password == "python123":
+    print("Welcome!")
+else:
+    print("Wrong password")
+'''
+
+[tests]
+runs = [
+  { inputs = ["python123"], expected_output = "Password: python123\nWelcome!" },
+  { inputs = ["hello"], expected_output = "Password: hello\nWrong password" },
+]

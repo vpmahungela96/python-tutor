@@ -1,0 +1,69 @@
+id = "count-vowels"
+title = "Counting with functions"
+unit = "Functions"
+order = 7
+
+explanation = '''
+The `in` operator checks whether something is inside something else:
+
+```python
+print("a" in "cat")       # True
+print("z" in "cat")       # False
+print(3 in [1, 2, 3])     # True
+```
+
+That makes a neat trick for checking if a letter is one of several:
+
+```python
+if letter in "aeiou":
+    print("vowel!")
+```
+
+Combine it with a loop and a counter, and you can count anything:
+
+```python
+def count_spaces(text):
+    count = 0
+    for ch in text:
+        if ch == " ":
+            count += 1
+    return count
+```
+'''
+
+[exercise]
+task = '''
+Write a function `count_vowels(text)` that returns how many vowels
+(a, e, i, o, u) are in `text`. Count capital letters too!
+
+- `count_vowels("hello")` returns `2`
+- `count_vowels("PYTHON")` returns `1`
+'''
+starter_code = '''
+def count_vowels(text):
+    pass
+'''
+hints = [
+  "Start with count = 0, loop over each letter, and return count at the end.",
+  'Check each letter with: if letter in "aeiou":',
+  "To count capitals too, loop over text.lower() instead of text.",
+]
+solution = '''
+def count_vowels(text):
+    count = 0
+    for letter in text.lower():
+        if letter in "aeiou":
+            count += 1
+    return count
+'''
+
+[tests]
+function = "count_vowels"
+cases = [
+  { args = ["hello"], expect = 2 },
+  { args = ["PYTHON"], expect = 1 },
+  { args = ["Banana"], expect = 3 },
+  { args = ["xyz"], expect = 0 },
+  { args = [""], expect = 0 },
+  { args = ["AEIOU aeiou"], expect = 10 },
+]

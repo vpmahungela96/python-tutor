@@ -1,0 +1,74 @@
+id = "list-functions"
+title = "Useful list tools"
+unit = "Collections"
+order = 4
+
+explanation = '''
+Python has built-in functions that work on whole lists of numbers:
+
+```python
+marks = [7, 3, 9, 5]
+print(sum(marks))      # 24   add them all up
+print(max(marks))      # 9    the biggest
+print(min(marks))      # 3    the smallest
+print(sorted(marks))   # [3, 5, 7, 9]
+```
+
+The **average** is the total divided by how many there are:
+
+```python
+print(sum(marks) / len(marks))   # 6.0
+```
+
+Dividing with `/` always gives a decimal number, which is why you see
+`6.0` and not `6`.
+'''
+
+[exercise]
+task = '''
+The starter code has a list of scores. Print:
+
+```
+Highest: {{high}}
+Lowest: {{low}}
+Average: {{avg}}
+```
+'''
+starter_code = '''
+scores = {{scores}}
+
+# Print the highest, lowest and average score
+'''
+hints = [
+  "max(scores) and min(scores) give the highest and lowest.",
+  "The average is sum(scores) / len(scores).",
+  'print(f"Average: {sum(scores) / len(scores)}")',
+]
+solution = '''
+scores = {{scores}}
+print(f"Highest: {max(scores)}")
+print(f"Lowest: {min(scores)}")
+print(f"Average: {sum(scores) / len(scores)}")
+'''
+
+[tests]
+expected_output = "Highest: {{high}}\nLowest: {{low}}\nAverage: {{avg}}"
+must_use = ["max", "min", "sum"]
+
+[[variants]]
+scores = "[8, 6, 10, 4]"
+high = 10
+low = 4
+avg = "7.0"
+
+[[variants]]
+scores = "[15, 20, 25]"
+high = 25
+low = 15
+avg = "20.0"
+
+[[variants]]
+scores = "[3, 9, 6, 6, 1]"
+high = 9
+low = 1
+avg = "5.0"

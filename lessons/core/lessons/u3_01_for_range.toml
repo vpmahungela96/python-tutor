@@ -1,0 +1,61 @@
+id = "for-range"
+title = "Repeating with for loops"
+unit = "Repetition"
+order = 1
+
+explanation = '''
+Want to print something 100 times? You don't write 100 lines. You use a
+**loop**.
+
+A `for` loop repeats the indented code once for each value:
+
+```python
+for n in range(1, 4):
+    print("Round", n)
+```
+
+```
+Round 1
+Round 2
+Round 3
+```
+
+`range(1, 4)` produces 1, 2, 3. It **stops before** the end number.
+`range(5)` on its own starts at 0: 0, 1, 2, 3, 4.
+
+Like `if`, the `for` line ends with a colon, and the repeated code is
+indented.
+'''
+
+[exercise]
+task = '''
+Use a `for` loop to print the numbers from 1 to {{n}}, one per line.
+'''
+starter_code = '''
+# Write your for loop here
+'''
+hints = [
+  "range(1, {{n}}) stops at {{n}} - 1, so the end number must be one more than {{n}}.",
+  "Inside the loop, print the loop variable.",
+  "for n in range(1, {{n}} + 1):  then on the next line (indented): print(n)",
+]
+solution = '''
+for n in range(1, {{n}} + 1):
+    print(n)
+'''
+
+[tests]
+expected_output = "{{numbers}}"
+must_use = ["for"]
+
+[[variants]]
+n = 5
+numbers = "1\n2\n3\n4\n5"
+
+[[variants]]
+n = 3
+numbers = "1\n2\n3"
+
+[[variants]]
+n = 7
+numbers = "1\n2\n3\n4\n5\n6\n7"

@@ -1,0 +1,62 @@
+id = "parameters"
+title = "Giving functions information"
+unit = "Functions"
+order = 2
+
+explanation = '''
+Functions become much more useful when you can give them information.
+The names inside the brackets are **parameters**:
+
+```python
+def shout(word):
+    print(word.upper() + "!")
+
+shout("hello")    # HELLO!
+shout("python")   # PYTHON!
+```
+
+When you call `shout("hello")`, the value `"hello"` (called an
+**argument**) is placed into the parameter `word`.
+
+A function can have several parameters, separated by commas:
+
+```python
+def show_sum(a, b):
+    print(a + b)
+
+show_sum(2, 5)    # 7
+```
+'''
+
+[exercise]
+task = '''
+Define a function `greet(name)` that prints `Hello, NAME!`. Then call it
+with `"Ana"` and then with `"Sam"`:
+
+```
+Hello, Ana!
+Hello, Sam!
+```
+'''
+starter_code = '''
+# Define greet(name) here
+
+
+# Call it for Ana and for Sam
+'''
+hints = [
+  "def greet(name):",
+  'The body: print(f"Hello, {name}!")',
+  'Call it twice: greet("Ana") then greet("Sam")',
+]
+solution = '''
+def greet(name):
+    print(f"Hello, {name}!")
+
+greet("Ana")
+greet("Sam")
+'''
+
+[tests]
+expected_output = "Hello, Ana!\nHello, Sam!"
+must_use = ["def"]

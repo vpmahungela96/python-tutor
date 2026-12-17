@@ -1,0 +1,43 @@
+id = "fix-list-index"
+title = "Fix the bug: first and last"
+unit = "Collections"
+order = 9
+type = "fix"
+
+explanation = '''
+One of the most common bugs is being **off by one** with list positions.
+Python counts positions from `0`, so in a list of 3 items the positions are
+`0`, `1` and `2`. There is no position `3`.
+
+A handy trick: `my_list[-1]` is always the last item.
+'''
+
+[exercise]
+task = '''
+This program should print the first and last fruit:
+
+```
+First: apple
+Last: cherry
+```
+
+Run it, read the error, and fix the bugs.
+'''
+starter_code = '''
+fruits = ["apple", "banana", "cherry"]
+print("First:", fruits[1])
+print("Last:", fruits[3])
+'''
+hints = [
+  "IndexError means you asked for a position that doesn't exist.",
+  "The first item is at position 0, not 1.",
+  "The last of 3 items is at position 2, or use fruits[-1].",
+]
+solution = '''
+fruits = ["apple", "banana", "cherry"]
+print("First:", fruits[0])
+print("Last:", fruits[-1])
+'''
+
+[tests]
+expected_output = "First: apple\nLast: cherry"

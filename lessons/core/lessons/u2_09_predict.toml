@@ -1,0 +1,52 @@
+id = "predict-elif"
+title = "Predict: which branch runs?"
+unit = "Decisions"
+order = 9
+type = "predict"
+
+explanation = '''
+In an `if` / `elif` / `else` chain, Python checks the conditions **from top
+to bottom** and runs only the **first** block whose condition is true.
+Everything after it in the chain is skipped.
+
+Code that comes after the whole chain (not indented) always runs.
+'''
+
+[exercise]
+task = '''
+What will this program print? Type the output exactly, then click **✓ Check**.
+'''
+code = '''
+temp = {{t}}
+if temp > 30:
+    print("Hot")
+elif temp > 20:
+    print("Warm")
+else:
+    print("Cold")
+print("Done")
+'''
+hints = [
+  "Check each condition in order with the real number. Stop at the first one that is True.",
+  "Careful at exactly 20 or 30: > means strictly bigger, so 20 > 20 is False.",
+  "The last print is not indented, so it runs no matter which branch ran.",
+]
+
+[tests]
+expected_output = "{{out}}\nDone"
+
+[[variants]]
+t = 25
+out = "Warm"
+
+[[variants]]
+t = 35
+out = "Hot"
+
+[[variants]]
+t = 20
+out = "Cold"
+
+[[variants]]
+t = 30
+out = "Warm"

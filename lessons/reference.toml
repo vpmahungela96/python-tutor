@@ -1,0 +1,444 @@
+# The Reference (cheat sheet) shown with F1.
+#
+# Each [[entry]] unlocks when the learner passes the lesson named in
+# `unlocked_by` ("pack id:lesson id"). Leave unlocked_by out to show it always.
+# `text` is Markdown. `example` is code, shown in a code box.
+
+# ----- First steps -------------------------------------------------------
+
+[[entry]]
+section = "First steps"
+title = "print()"
+unlocked_by = "core:hello-world"
+text = "Shows values on the screen. Put text in quotes. Several values separated by commas are printed with a space between them."
+example = '''
+print("Hello, world!")
+print("Age:", 12)
+print()            # an empty line'''
+
+[[entry]]
+section = "First steps"
+title = "Comments"
+unlocked_by = "core:printing-lines"
+text = "Anything after `#` is a note for people. Python ignores it. **Ctrl+/** turns lines into comments and back."
+example = '''
+# This line is ignored
+print("Hi")   # so is this part'''
+
+[[entry]]
+section = "First steps"
+title = "Maths operators"
+unlocked_by = "core:numbers"
+text = """
+| Operator | Meaning | Example | Result |
+|---|---|---|---|
+| `+` `-` | add, subtract | `7 - 2` | `5` |
+| `*` | multiply | `3 * 4` | `12` |
+| `/` | divide (always a decimal) | `7 / 2` | `3.5` |
+| `//` | whole-number divide | `7 // 2` | `3` |
+| `%` | remainder | `7 % 2` | `1` |
+| `**` | power | `2 ** 3` | `8` |
+"""
+
+[[entry]]
+section = "First steps"
+title = "Variables"
+unlocked_by = "core:variables"
+text = "A variable is a name for a value. `=` means *store*, not *equals*. Names use letters, digits and `_`, and can't start with a digit."
+example = '''
+score = 0
+score = score + 10    # now 10
+score += 5            # short way: now 15'''
+
+[[entry]]
+section = "First steps"
+title = "Strings and f-strings"
+unlocked_by = "core:strings-fstrings"
+text = "Text goes in quotes. Put `f` before the quotes to fill in values inside `{ }`."
+example = '''
+name = "Ava"
+print("Hi " + name)          # joining text
+print(f"Hi {name}!")         # f-string
+print(f"Total: {2 * 3}")     # any expression works'''
+
+[[entry]]
+section = "First steps"
+title = "input()"
+unlocked_by = "core:input"
+text = "Asks the user to type something. It **always gives text**, even if they type a number."
+example = '''
+name = input("What's your name? ")
+print(f"Hello, {name}")'''
+
+[[entry]]
+section = "First steps"
+title = "Converting types: int(), float(), str()"
+unlocked_by = "core:converting-types"
+text = "Turn text into a number before doing maths with it, and a number into text before joining it with `+`."
+example = '''
+age = int(input("Age? "))       # whole number
+price = float("2.50")           # decimal number
+print("Next year: " + str(age + 1))'''
+
+# ----- Decisions ---------------------------------------------------------
+
+[[entry]]
+section = "Decisions"
+title = "Comparisons"
+unlocked_by = "core:comparisons"
+text = """
+Each comparison gives `True` or `False`.
+
+| Write | Means |
+|---|---|
+| `==` | is equal to (two `=` signs!) |
+| `!=` | is not equal to |
+| `<`  `>` | less than, greater than |
+| `<=` `>=` | at most, at least |
+"""
+
+[[entry]]
+section = "Decisions"
+title = "if"
+unlocked_by = "core:if-statement"
+text = "Runs the indented lines only when the condition is true. Don't forget the **colon** and the **4-space indent**."
+example = '''
+if age >= 18:
+    print("You can vote")'''
+
+[[entry]]
+section = "Decisions"
+title = "if … else"
+unlocked_by = "core:if-else"
+text = "`else` runs when the `if` condition is false. Exactly one of the two parts runs."
+example = '''
+if n % 2 == 0:
+    print("even")
+else:
+    print("odd")'''
+
+[[entry]]
+section = "Decisions"
+title = "elif"
+unlocked_by = "core:elif"
+text = "Checks more conditions in order. Only the **first** true one runs."
+example = '''
+if mark >= 80:
+    print("A")
+elif mark >= 60:
+    print("B")
+else:
+    print("Keep practising")'''
+
+[[entry]]
+section = "Decisions"
+title = "and, or, not"
+unlocked_by = "core:and-or-not"
+text = "`and`: both must be true. `or`: at least one must be true. `not`: flips True and False."
+example = '''
+if age >= 13 and age <= 19:
+    print("teenager")
+if answer == "y" or answer == "yes":
+    print("OK!")'''
+
+[[entry]]
+section = "Decisions"
+title = "Comparing text"
+unlocked_by = "core:comparing-strings"
+text = "Text comparison is exact: capitals and spaces matter. Use `.lower()` and `.strip()` to be forgiving."
+example = '''
+answer = input("Continue? ").strip().lower()
+if answer == "yes":
+    print("Going on")'''
+
+# ----- Repetition --------------------------------------------------------
+
+[[entry]]
+section = "Repetition"
+title = "for and range()"
+unlocked_by = "core:for-range"
+text = "`range(n)` counts 0, 1, … up to n − 1. `range(a, b)` counts from a up to b − 1."
+example = '''
+for i in range(3):        # 0, 1, 2
+    print(i)
+for i in range(1, 4):     # 1, 2, 3
+    print(i)'''
+
+[[entry]]
+section = "Repetition"
+title = "range() with a step"
+unlocked_by = "core:range-step"
+text = "A third number says how much to count by. A negative step counts down."
+example = '''
+for i in range(0, 10, 2):    # 0, 2, 4, 6, 8
+    print(i)
+for i in range(5, 0, -1):    # 5, 4, 3, 2, 1
+    print(i)'''
+
+[[entry]]
+section = "Repetition"
+title = "Running totals"
+unlocked_by = "core:loop-total"
+text = "Start a variable at 0 **before** the loop, and add to it **inside** the loop."
+example = '''
+total = 0
+for n in range(1, 6):
+    total += n
+print(total)    # 15'''
+
+[[entry]]
+section = "Repetition"
+title = "Looping over text"
+unlocked_by = "core:loop-string"
+text = "A `for` loop over a string gives one letter at a time."
+example = '''
+for letter in "cat":
+    print(letter)'''
+
+[[entry]]
+section = "Repetition"
+title = "while"
+unlocked_by = "core:while-loop"
+text = "Repeats as long as the condition is true. Make sure something inside changes, or it never stops (click ■ Stop if that happens)."
+example = '''
+count = 3
+while count > 0:
+    print(count)
+    count -= 1
+print("Go!")'''
+
+[[entry]]
+section = "Repetition"
+title = "Asking until the answer is right"
+unlocked_by = "core:while-input"
+example = '''
+answer = ""
+while answer != "quit":
+    answer = input("Type quit: ")'''
+text = "A `while` loop can keep asking until the user types what you need."
+
+[[entry]]
+section = "Repetition"
+title = "break and continue"
+unlocked_by = "core:break-continue"
+text = "`break` leaves the loop now. `continue` skips to the next time round."
+example = '''
+for n in range(10):
+    if n == 5:
+        break        # stop at 5
+    if n % 2 == 0:
+        continue     # skip even numbers
+    print(n)         # 1, 3'''
+
+# ----- Collections -------------------------------------------------------
+
+[[entry]]
+section = "Collections"
+title = "Lists"
+unlocked_by = "core:lists-intro"
+text = "A list keeps several values in order. Positions (indexes) start at **0**. `-1` is the last item."
+example = '''
+fruits = ["apple", "pear", "plum"]
+print(fruits[0])     # apple
+print(fruits[-1])    # plum
+print(len(fruits))   # 3'''
+
+[[entry]]
+section = "Collections"
+title = "Changing a list"
+unlocked_by = "core:list-append"
+text = "Lists can grow and shrink."
+example = '''
+items = []
+items.append("pen")      # add to the end
+items.insert(0, "book")  # add at a position
+items.remove("pen")      # remove a value
+last = items.pop()       # take the last one out'''
+
+[[entry]]
+section = "Collections"
+title = "Looping over a list"
+unlocked_by = "core:loop-list"
+text = "`for` gives each item in turn. Use `enumerate` when you also need the position."
+example = '''
+for fruit in fruits:
+    print(fruit)
+for i, fruit in enumerate(fruits, 1):
+    print(i, fruit)'''
+
+[[entry]]
+section = "Collections"
+title = "Useful list tools"
+unlocked_by = "core:list-functions"
+example = '''
+nums = [4, 1, 3]
+print(sum(nums), min(nums), max(nums))   # 8 1 4
+print(sorted(nums))                      # [1, 3, 4]
+nums.sort()                              # sorts the list itself
+print(3 in nums)                         # True'''
+text = "Built-in functions that work on whole lists."
+
+[[entry]]
+section = "Collections"
+title = "Picking items from a list"
+unlocked_by = "core:list-filter"
+text = "Start with an empty list and `append` only the items you want."
+example = '''
+big = []
+for n in nums:
+    if n > 2:
+        big.append(n)'''
+
+[[entry]]
+section = "Collections"
+title = "Dictionaries"
+unlocked_by = "core:dictionaries"
+text = "A dictionary stores **key: value** pairs, so you can look a value up by its key."
+example = '''
+ages = {"Ava": 12, "Ben": 14}
+print(ages["Ava"])          # 12
+ages["Cat"] = 11            # add or change
+print(ages.get("Dan", 0))   # 0 when the key is missing'''
+
+[[entry]]
+section = "Collections"
+title = "Looping over a dictionary"
+unlocked_by = "core:dict-loop"
+example = '''
+for name, age in ages.items():
+    print(f"{name} is {age}")'''
+text = "`.items()` gives each key and value together. `.keys()` and `.values()` give one side."
+
+[[entry]]
+section = "Collections"
+title = "Tuples and sets"
+unlocked_by = "core:tuples-sets"
+text = "A **tuple** is a list that can't change: `(x, y)`. A **set** has no repeats and no order: `{1, 2, 3}`."
+example = '''
+point = (3, 4)
+seen = set()
+seen.add("red")
+seen.add("red")      # still only one "red"'''
+
+# ----- Functions ---------------------------------------------------------
+
+[[entry]]
+section = "Functions"
+title = "Defining a function"
+unlocked_by = "core:defining-functions"
+text = "`def` gives a name to some lines so you can run them again by calling the name. Defining doesn't run it: calling does."
+example = '''
+def say_hello():
+    print("Hello!")
+
+say_hello()      # now it runs'''
+
+[[entry]]
+section = "Functions"
+title = "Parameters"
+unlocked_by = "core:parameters"
+text = "Parameters are names for the values you give a function when you call it."
+example = '''
+def greet(name, times):
+    for _ in range(times):
+        print(f"Hi {name}")
+
+greet("Ava", 2)'''
+
+[[entry]]
+section = "Functions"
+title = "return"
+unlocked_by = "core:first-function"
+text = "`return` sends an answer back to where the function was called, and ends the function. `print` only shows it."
+example = '''
+def square(n):
+    return n * n
+
+area = square(4)     # 16'''
+
+[[entry]]
+section = "Functions"
+title = "Default values"
+unlocked_by = "core:default-parameters"
+text = "A parameter can have a value to use when the caller leaves it out."
+example = '''
+def greet(name="friend"):
+    print(f"Hi {name}")
+
+greet()          # Hi friend
+greet("Ben")     # Hi Ben'''
+
+# ----- Common errors (always available) -----------------------------------
+
+[[entry]]
+section = "Common errors"
+title = "SyntaxError: expected ':'"
+text = "Lines that start a block (`if`, `elif`, `else`, `for`, `while`, `def`) must end with a colon."
+example = '''
+if x > 3      # wrong
+if x > 3:     # right'''
+
+[[entry]]
+section = "Common errors"
+title = "IndentationError"
+text = "The lines inside `if`, loops and functions must be indented by 4 spaces (press Tab), and lines of the same block must line up."
+example = '''
+for i in range(3):
+print(i)          # wrong: not indented
+for i in range(3):
+    print(i)      # right'''
+
+[[entry]]
+section = "Common errors"
+title = "NameError: name '…' is not defined"
+text = "Python doesn't know that name. Check the spelling and capitals, and that the variable gets a value *before* this line. Text needs quotes."
+example = '''
+print(Hello)      # wrong: no quotes
+print("Hello")    # right'''
+
+[[entry]]
+section = "Common errors"
+title = "TypeError: can only concatenate str …"
+text = "You joined text and a number with `+`. Use an f-string, or `str()` the number."
+example = '''
+print("Age: " + 12)       # wrong
+print(f"Age: {12}")       # right'''
+
+[[entry]]
+section = "Common errors"
+title = "ValueError: invalid literal for int()"
+text = "`int()` was given text that isn't a whole number, such as `\"abc\"` or `\"2.5\"`."
+
+[[entry]]
+section = "Common errors"
+title = "IndexError: list index out of range"
+text = "You asked for a position the list doesn't have. A list of 3 items has positions 0, 1 and 2."
+
+[[entry]]
+section = "Common errors"
+title = "KeyError"
+text = "That key isn't in the dictionary. Check the spelling, or use `.get(key, default)`."
+
+[[entry]]
+section = "Common errors"
+title = "ZeroDivisionError"
+text = "Something was divided by 0. Check the value before dividing."
+
+# ----- The app -------------------------------------------------------------
+
+[[entry]]
+section = "Using the app"
+title = "Keyboard shortcuts"
+text = """
+| Keys | Does |
+|---|---|
+| **F5** | Run |
+| **Ctrl+Enter** | Check answer |
+| **F10** | Step through the code |
+| **Ctrl+Space** | Show word suggestions |
+| **Ctrl+/** | Comment / uncomment lines |
+| **Ctrl+F**, **Ctrl+H** | Find, Replace |
+| **Tab**, **Shift+Tab** | Indent, un-indent |
+| **Ctrl+Z**, **Ctrl+Y** | Undo, redo |
+| **F1** | This reference |
+"""

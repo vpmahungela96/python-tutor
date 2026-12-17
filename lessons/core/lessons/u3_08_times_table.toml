@@ -1,0 +1,56 @@
+id = "times-table"
+title = "Project: times tables"
+unit = "Repetition"
+order = 8
+
+explanation = '''
+Let's combine input, loops and f-strings into a useful little tool: a
+times-table printer.
+
+Break the problem into steps:
+
+1. Ask which table the user wants.
+2. Loop from 1 to 10.
+3. Each time round, print one line of the table.
+
+f-strings can contain several values and even calculations:
+
+```python
+a = 4
+b = 3
+print(f"{a} + {b} = {a + b}")    # 4 + 3 = 7
+```
+'''
+
+[exercise]
+task = '''
+Ask `Which times table? ` and print that table from 1 to 10:
+
+```
+Which times table? 7
+7 x 1 = 7
+7 x 2 = 14
+...
+7 x 10 = 70
+```
+'''
+starter_code = '''
+# Ask for the number, then loop from 1 to 10
+'''
+hints = [
+  'table = int(input("Which times table? "))',
+  "for i in range(1, 11):",
+  'Inside the loop: print(f"{table} x {i} = {table * i}")',
+]
+solution = '''
+table = int(input("Which times table? "))
+for i in range(1, 11):
+    print(f"{table} x {i} = {table * i}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["7"], expected_output = "Which times table? 7\n7 x 1 = 7\n7 x 2 = 14\n7 x 3 = 21\n7 x 4 = 28\n7 x 5 = 35\n7 x 6 = 42\n7 x 7 = 49\n7 x 8 = 56\n7 x 9 = 63\n7 x 10 = 70" },
+  { inputs = ["3"], expected_output = "Which times table? 3\n3 x 1 = 3\n3 x 2 = 6\n3 x 3 = 9\n3 x 4 = 12\n3 x 5 = 15\n3 x 6 = 18\n3 x 7 = 21\n3 x 8 = 24\n3 x 9 = 27\n3 x 10 = 30" },
+]
+must_use = ["for"]

@@ -1,0 +1,65 @@
+id = "while-input"
+title = "Keep asking until..."
+unit = "Repetition"
+order = 6
+
+explanation = '''
+`while` is perfect for programs that keep going until the user decides to
+stop:
+
+```python
+answer = ""
+while answer != "stop":
+    answer = input("Type stop to finish: ")
+print("Finished!")
+```
+
+Another common pattern is `while True` (repeat forever) together with
+`break`, which jumps out of the loop immediately:
+
+```python
+while True:
+    answer = input("Type stop to finish: ")
+    if answer == "stop":
+        break
+    print("You typed", answer)
+print("Finished!")
+```
+'''
+
+[exercise]
+task = '''
+Keep asking `Say something: `. After each answer print `You said: ...`.
+When the user types `quit`, print `Bye!` and stop (don't print
+`You said: quit`).
+
+```
+Say something: hello
+You said: hello
+Say something: quit
+Bye!
+```
+'''
+starter_code = '''
+# Use a while loop to keep asking
+'''
+hints = [
+  "Use while True: and ask for input inside the loop.",
+  'If the answer is "quit", use break to leave the loop.',
+  'Otherwise print(f"You said: {text}"). Print "Bye!" after the loop.',
+]
+solution = '''
+while True:
+    text = input("Say something: ")
+    if text == "quit":
+        break
+    print(f"You said: {text}")
+print("Bye!")
+'''
+
+[tests]
+runs = [
+  { inputs = ["hello", "python", "quit"], expected_output = "Say something: hello\nYou said: hello\nSay something: python\nYou said: python\nSay something: quit\nBye!" },
+  { inputs = ["quit"], expected_output = "Say something: quit\nBye!" },
+]
+must_use = ["while"]

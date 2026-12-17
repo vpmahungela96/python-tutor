@@ -1,0 +1,49 @@
+id = "fix-missing-return"
+title = "Fix the bug: the missing answer"
+unit = "Functions"
+order = 10
+type = "fix"
+
+explanation = '''
+Not every bug causes an error message. Sometimes the program runs but gives
+the wrong result, and you have to work out why.
+
+A classic one: a function that calculates the right value but never
+**returns** it. A function without `return` gives back `None`.
+'''
+
+[exercise]
+task = '''
+This program should print:
+
+```
+16
+81
+```
+
+But it prints `None` twice. Find out why and fix it.
+'''
+starter_code = '''
+def square(n):
+    result = n * n
+
+print(square(4))
+print(square(9))
+'''
+hints = [
+  "None means the function didn't give anything back.",
+  "The function calculates result, but then what happens to it?",
+  "Add  return result  as the last line inside the function (indented).",
+]
+solution = '''
+def square(n):
+    result = n * n
+    return result
+
+print(square(4))
+print(square(9))
+'''
+
+[tests]
+expected_output = "16\n81"
+must_use = ["return"]

@@ -1,0 +1,52 @@
+id = "list-filter"
+title = "Picking items from a list"
+unit = "Collections"
+order = 5
+
+explanation = '''
+A very common job: go through a list and keep only the items you want.
+Combine a loop, an `if` and `append`:
+
+```python
+words = ["sun", "elephant", "cat", "butterfly"]
+long_words = []
+for word in words:
+    if len(word) > 4:
+        long_words.append(word)
+print(long_words)    # ['elephant', 'butterfly']
+```
+
+This is called **filtering**. The original list doesn't change; you build
+a new one.
+'''
+
+[exercise]
+task = '''
+Make a new list called `evens` containing only the even numbers from
+`numbers` (in the same order), then print it.
+'''
+starter_code = '''
+numbers = [3, 8, 12, 5, 7, 20, 1, 6]
+evens = []
+
+# Loop over numbers and append the even ones to evens
+
+print(evens)
+'''
+hints = [
+  "for n in numbers:",
+  "A number is even when n % 2 == 0.",
+  "Inside the if: evens.append(n)",
+]
+solution = '''
+numbers = [3, 8, 12, 5, 7, 20, 1, 6]
+evens = []
+for n in numbers:
+    if n % 2 == 0:
+        evens.append(n)
+print(evens)
+'''
+
+[tests]
+expected_output = "[8, 12, 20, 6]"
+must_use = ["for"]

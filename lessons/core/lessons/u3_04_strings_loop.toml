@@ -1,0 +1,73 @@
+id = "loop-string"
+title = "Looping over text"
+unit = "Repetition"
+order = 4
+
+explanation = '''
+A `for` loop can go through **anything that is a sequence**, not just
+numbers. A string is a sequence of characters:
+
+```python
+for letter in "hey":
+    print(letter)
+```
+
+```
+h
+e
+y
+```
+
+`len()` tells you how long a string is:
+
+```python
+print(len("hello"))   # 5
+```
+'''
+
+[exercise]
+task = '''
+The starter code has a variable `word`. Print each letter on its own line,
+then print how many letters there are:
+
+```
+c
+a
+t
+3 letters
+```
+
+(That's the output for the word `cat`. Yours uses the word in the starter code.)
+'''
+starter_code = '''
+word = "{{word}}"
+
+# Print each letter, then the number of letters
+'''
+hints = [
+  "for letter in word:  then print(letter) inside the loop.",
+  "len(word) gives the number of letters.",
+  'After the loop: print(f"{len(word)} letters")',
+]
+solution = '''
+word = "{{word}}"
+for letter in word:
+    print(letter)
+print(f"{len(word)} letters")
+'''
+
+[tests]
+expected_output = "{{output}}"
+must_use = ["for", "len"]
+
+[[variants]]
+word = "python"
+output = "p\ny\nt\nh\no\nn\n6 letters"
+
+[[variants]]
+word = "loop"
+output = "l\no\no\np\n4 letters"
+
+[[variants]]
+word = "banana"
+output = "b\na\nn\na\nn\na\n6 letters"

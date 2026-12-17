@@ -1,0 +1,61 @@
+id = "loop-list"
+title = "Looping over a list"
+unit = "Collections"
+order = 3
+
+explanation = '''
+A `for` loop goes through a list one item at a time:
+
+```python
+prices = [3, 10, 7]
+for price in prices:
+    print("Item costs", price)
+```
+
+The loop variable (`price` here) holds each item in turn. Choose a name
+that describes **one** item, so `for price in prices` reads like English.
+'''
+
+[exercise]
+task = '''
+The starter code has a list of names. Greet each person, then say how many
+people you greeted:
+
+```
+Hello, {{first}}!
+...
+Said hello to {{count}} people.
+```
+'''
+starter_code = '''
+names = {{names}}
+
+# Greet everyone, then print how many people you greeted
+'''
+hints = [
+  "for name in names:",
+  'Inside the loop: print(f"Hello, {name}!")',
+  'After the loop: print(f"Said hello to {len(names)} people.")',
+]
+solution = '''
+names = {{names}}
+for name in names:
+    print(f"Hello, {name}!")
+print(f"Said hello to {len(names)} people.")
+'''
+
+[tests]
+expected_output = "{{output}}"
+must_use = ["for"]
+
+[[variants]]
+names = '["Ana", "Sam", "Lee"]'
+first = "Ana"
+count = 3
+output = "Hello, Ana!\nHello, Sam!\nHello, Lee!\nSaid hello to 3 people."
+
+[[variants]]
+names = '["Zoe", "Max", "Ivy", "Ben"]'
+first = "Zoe"
+count = 4
+output = "Hello, Zoe!\nHello, Max!\nHello, Ivy!\nHello, Ben!\nSaid hello to 4 people."

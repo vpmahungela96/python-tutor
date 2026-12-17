@@ -1,0 +1,41 @@
+id = "hello-world"
+title = "Hello, world!"
+unit = "First steps"
+order = 1
+
+explanation = '''
+Every programmer's first program shows a message on the screen.
+In Python you do that with `print()`:
+
+```python
+print("Hello, world!")
+```
+
+The text inside the quotes is called a **string**. Python shows it exactly
+as you wrote it, but without the quotes.
+
+Click **Run** (or press F5) to run your code. What it prints appears in the
+Output panel.
+'''
+
+[exercise]
+task = '''
+Write a program that prints exactly this:
+
+```
+Hello, world!
+```
+
+When you think it's right, click **Check**.
+'''
+starter_code = '''
+# Type your code below this line
+'''
+hints = [
+  "Use print() and put the text inside quotes.",
+  'The whole program is one line: print("Hello, world!")',
+]
+solution = 'print("Hello, world!")'
+
+[tests]
+expected_output = "Hello, world!"

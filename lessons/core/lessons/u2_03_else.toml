@@ -1,0 +1,62 @@
+id = "if-else"
+title = "Either way: if and else"
+unit = "Decisions"
+order = 3
+
+explanation = '''
+`else` gives you a second path: code that runs when the condition is
+**not** true.
+
+```python
+age = 15
+if age >= 18:
+    print("You can vote.")
+else:
+    print("Not old enough to vote yet.")
+```
+
+Exactly one of the two blocks runs, never both.
+
+A handy trick: the remainder operator `%` tells you if a number divides
+evenly. `n % 2` is `0` for even numbers and `1` for odd numbers.
+'''
+
+[exercise]
+task = '''
+Ask `Number: ` and say whether the number is even or odd:
+
+```
+Number: 4
+4 is even
+```
+
+```
+Number: 7
+7 is odd
+```
+'''
+starter_code = '''
+n = int(input("Number: "))
+
+# Use if and else to print "... is even" or "... is odd"
+'''
+hints = [
+  "A number is even when n % 2 == 0.",
+  "Use an f-string so the number appears in the message: f\"{n} is even\"",
+  "if n % 2 == 0:  →  print the even message, else:  →  print the odd message",
+]
+solution = '''
+n = int(input("Number: "))
+if n % 2 == 0:
+    print(f"{n} is even")
+else:
+    print(f"{n} is odd")
+'''
+
+[tests]
+runs = [
+  { inputs = ["4"], expected_output = "Number: 4\n4 is even" },
+  { inputs = ["7"], expected_output = "Number: 7\n7 is odd" },
+  { inputs = ["0"], expected_output = "Number: 0\n0 is even" },
+]
+must_use = ["if"]

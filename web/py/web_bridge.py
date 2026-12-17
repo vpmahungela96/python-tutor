@@ -1,0 +1,197 @@
+"""The Python side of the web version, running in the browser (Pyodide, in a Web Worker).
+
+It reuses the desktop app's own modules, unchanged:
+    course/            lesson files, packs, reference, answer checks
+    checker/harness    the program that tests learner code
+    checker/evaluate   turning test results into friendly feedback
+    friendly_errors    plain-language error explanations
+    explain_code       "what each line does" for the solution view
+
+worker.js calls the functions at the bottom. Results go back to JavaScript as JSON text.
+"""
+
+import contextlib
+import io
+import json
+import sys
+import time
+import traceback
+from dataclasses import asdict
+from pathlib import Path
+
+from checker.evaluate import evaluate
+from checker.harness import build_harness, new_token
+from course.answers import check_prediction
+from course.compare import render as render_comparison
+from course.loader import LessonFormatError, load_pack_dir
+from course.reference import load_reference
+from explain_code import explain_lines
+from friendly_errors import explain, parse_traceback
+
+ROOT = Path("/tutor")
+FILENAME = "<your code>"
+_lessons = {}           # key -> Lesson (variant 0)
+
+
+# ----- loading ----------------------------------------------------------------
+
+def _lesson_json(lesson) -> dict:
+    variants = []
+    for i in range(lesson.variant_count):
+        v = lesson.variant(i)
+        tests = v.tests
+        variants.append({
+            "explanation": v.explanation, "task": v.task, "starter_code": v.starter_code,
+            "hints": v.hints, "solution": v.solution, "order_lines": v.order_lines(),
+            "expected": tests.runs[0].expected if tests and tests.mode == "output" and tests.runs else None,
+            "inputs": list(tests.runs[0].inputs) if tests and tests.mode == "output" and tests.runs else [],
+            "questions": [{"question": q.question, "choices": q.choices, "answer": q.answer,
+                           "explain": q.explain} for q in v.questions],
+        })
+    return {"key": lesson.key, "id": lesson.id, "title": lesson.title, "kind": lesson.kind,
+            "kind_label": lesson.kind_label, "variants": variants}
+
+
+def load() -> str:
+    packs, errors = [], []
+    for folder in sorted((ROOT / "lessons").iterdir()):
+        if not (folder / "pack.toml").exists():
+            continue
+        try:
+            pack = load_pack_dir(folder, builtin=True)
+        except LessonFormatError as e:
+            errors.append(f'"{folder.name}" could not be loaded:\n' + "\n".join(e.problems[:5]))
+            continue
+        for lesson in pack.lessons:
+            _lessons[lesson.key] = lesson
+        packs.append({"id": pack.id, "name": pack.name, "description": pack.description,
+                      "units": [{"name": u.name, "lessons": [_lesson_json(l) for l in u.lessons]}
+                                for u in pack.units]})
+    reference = [asdict(e) for e in load_reference(ROOT / "lessons" / "reference.toml")]
+    return json.dumps({"packs": packs, "reference": reference, "errors": errors})
+
+
+def _lesson(key: str, variant: int):
+    return _lessons[key].variant(variant)
+
+
+# ----- checking -----------------------------------------------------------------
+
+def check(key: str, variant: int, code: str) -> str:
+    """Run the lesson's tests on the code, like the desktop app's Check button."""
+    lesson = _lesson(key, variant)
+    token = new_token()
+    harness = build_harness(code, lesson.tests, token)
+    out = io.StringIO()
+    real_stdout, real_stdin = sys.__stdout__, sys.stdin
+    sys.__stdout__ = out                      # the harness writes its result line here
+    sys.stdin = io.StringIO("")
+    try:
+        with contextlib.redirect_stdout(out), contextlib.redirect_stderr(io.StringIO()):
+            exec(compile(harness, "<check>", "exec"), {"__name__": "__main__"})
+        reason = "done"
+    except KeyboardInterrupt:
+        reason = "stopped"
+    finally:
+        sys.__stdout__, sys.stdin = real_stdout, real_stdin
+    result = evaluate(lesson.tests, out.getvalue(), "", reason, token, code)
+    data = asdict(result)
+    # With a comparison, the last detail is a plain-text version: the page shows the table instead.
+    if result.comparison:
+        data["details"] = result.details[:-1]
+        data["comparison_parts"] = [[text, kind] for text, kind in render_comparison(result.comparison)]
+    return json.dumps(data, default=str)
+
+
+def check_guess(key: str, variant: int, guess: str) -> str:
+    lesson = _lesson(key, variant)
+    ok, line = check_prediction(guess, lesson.tests.runs[0].expected)
+    return json.dumps({"ok": ok, "line": line})
+
+
+def solution_lines(key: str, variant: int) -> str:
+    lesson = _lesson(key, variant)
+    code = lesson.starter_code if lesson.kind == "predict" else (lesson.solution or "")
+    return json.dumps([[line, note] for _, line, note in explain_lines(code.strip("\n"))])
+
+
+# ----- running ------------------------------------------------------------------
+
+class _Stream(io.TextIOBase):
+    """print() output, sent to the page in small batches so it appears live."""
+
+    def __init__(self, send, kind: str):
+        self.send, self.kind, self.buffer, self.last = send, kind, [], time.monotonic()
+
+    def writable(self):
+        return True
+
+    def write(self, text):
+        self.buffer.append(text)
+        if time.monotonic() - self.last > 0.05 or sum(map(len, self.buffer)) > 4000:
+            self.flush()
+        return len(text)
+
+    def flush(self):
+        if self.buffer:
+            self.send("".join(self.buffer), self.kind)
+            self.buffer = []
+        self.last = time.monotonic()
+
+
+def run(code: str, send, read_line) -> str:
+    """Run learner code. send(text, kind) shows output; read_line(prompt) waits for typed input.
+
+    Returns "done", "error" or "stopped".
+    """
+    out, err = _Stream(send, "output"), _Stream(send, "error")
+
+    def fake_input(prompt=""):
+        out.write(str(prompt))
+        out.flush()
+        line = read_line()
+        if line is None:
+            raise EOFError("no input")
+        send(line + "\n", "input")
+        return line
+
+    namespace = {"__name__": "__main__", "input": fake_input}
+    status = "done"
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            exec(compile(code, FILENAME, "exec"), namespace)
+        except SystemExit:
+            pass
+        except KeyboardInterrupt:
+            status = "stopped"
+        except EOFError:
+            out.flush()
+            send("\nThe program asked for input, but none was typed.\n", "error")
+            status = "error"
+        except BaseException as exc:
+            out.flush()
+            text = _user_traceback(exc)
+            send(text, "error")
+            info = parse_traceback(text)
+            if info:
+                tip = explain(info.type, info.message, code)
+                if tip:
+                    where = f" (line {info.line} is highlighted)" if info.line else ""
+                    send(f"\n💡 {tip}{where}\n", "explain")
+                send("", f"line:{info.line or 0}")
+            status = "error"
+        finally:
+            out.flush()
+            err.flush()
+    return status
+
+
+def _user_traceback(exc: BaseException) -> str:
+    """A traceback showing only the learner's own lines, named "your code"."""
+    if isinstance(exc, SyntaxError) and exc.filename == FILENAME:
+        lines = traceback.format_exception_only(type(exc), exc)
+    else:
+        frames = [f for f in traceback.extract_tb(exc.__traceback__) if f.filename == FILENAME]
+        lines = ["Traceback (most recent call last):\n"] + traceback.format_list(frames)
+        lines += traceback.format_exception_only(type(exc), exc)
+    return "".join(lines).replace(FILENAME, "your code")

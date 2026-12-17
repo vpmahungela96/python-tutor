@@ -1,0 +1,55 @@
+id = "default-parameters"
+title = "Default values"
+unit = "Functions"
+order = 5
+
+explanation = '''
+A parameter can have a **default value**. It's used when the caller
+doesn't give that argument:
+
+```python
+def power(base, exponent=2):
+    return base ** exponent
+
+print(power(5))      # 25   exponent is 2 by default
+print(power(2, 3))   # 8    exponent given as 3
+```
+
+Parameters with defaults must come **after** the ones without.
+
+You can also name arguments when calling, which makes code easier to read:
+
+```python
+print(power(2, exponent=10))   # 1024
+```
+'''
+
+[exercise]
+task = '''
+Write a function `make_greeting(name, greeting)` that **returns** a
+greeting string. `greeting` should default to `"Hello"`:
+
+- `make_greeting("Ana")` returns `"Hello, Ana!"`
+- `make_greeting("Sam", "Hi")` returns `"Hi, Sam!"`
+'''
+starter_code = '''
+def make_greeting(name):
+    pass
+'''
+hints = [
+  'Add the second parameter with a default: def make_greeting(name, greeting="Hello"):',
+  "Build the string with an f-string and return it (don't print it).",
+  'return f"{greeting}, {name}!"',
+]
+solution = '''
+def make_greeting(name, greeting="Hello"):
+    return f"{greeting}, {name}!"
+'''
+
+[tests]
+function = "make_greeting"
+cases = [
+  { args = ["Ana"], expect = "Hello, Ana!" },
+  { args = ["Sam", "Hi"], expect = "Hi, Sam!" },
+  { args = ["Lee", "Good morning"], expect = "Good morning, Lee!" },
+]

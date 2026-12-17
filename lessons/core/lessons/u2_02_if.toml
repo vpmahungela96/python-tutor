@@ -1,0 +1,60 @@
+id = "if-statement"
+title = "Making decisions with if"
+unit = "Decisions"
+order = 2
+
+explanation = '''
+An `if` statement runs code **only when** a condition is `True`:
+
+```python
+temperature = 30
+if temperature > 25:
+    print("It's hot today!")
+    print("Drink some water.")
+print("Have a nice day.")
+```
+
+Three things to notice:
+
+1. The `if` line ends with a **colon** `:`.
+2. The lines that belong to the `if` are **indented** by 4 spaces. The
+   editor does this for you after a colon.
+3. `print("Have a nice day.")` is not indented, so it always runs.
+'''
+
+[exercise]
+task = '''
+Ask the user `Enter a number: `.
+If the number is bigger than 100, print `That's a big number!`.
+Always print `Done` at the end.
+
+```
+Enter a number: 150
+That's a big number!
+Done
+```
+'''
+starter_code = '''
+number = int(input("Enter a number: "))
+
+# Your if statement goes here
+'''
+hints = [
+  "Start with: if number > 100:",
+  "Indent the print() that belongs inside the if.",
+  "The final print(\"Done\") should NOT be indented.",
+]
+solution = '''
+number = int(input("Enter a number: "))
+if number > 100:
+    print("That's a big number!")
+print("Done")
+'''
+
+[tests]
+runs = [
+  { inputs = ["150"], expected_output = "Enter a number: 150\nThat's a big number!\nDone" },
+  { inputs = ["7"], expected_output = "Enter a number: 7\nDone" },
+  { inputs = ["100"], expected_output = "Enter a number: 100\nDone" },
+]
+must_use = ["if"]

@@ -1,0 +1,63 @@
+id = "tuples-sets"
+title = "Tuples and sets"
+unit = "Collections"
+order = 8
+
+explanation = '''
+Two more kinds of collection:
+
+**Tuples** are like lists that can't be changed. Use round brackets:
+
+```python
+point = (3, 5)
+print(point[0])      # 3
+```
+
+They're good for values that belong together and shouldn't change, like
+coordinates.
+
+**Sets** hold each value **only once**. Duplicates disappear:
+
+```python
+colours = set(["red", "blue", "red", "red"])
+print(len(colours))  # 2
+```
+
+Sets have no fixed order, so use `sorted()` when you want a tidy list:
+
+```python
+print(sorted(colours))   # ['blue', 'red']
+```
+'''
+
+[exercise]
+task = '''
+The starter code has a list of visitors, with some names appearing more
+than once. Print how many **different** visitors there were, then their
+names in alphabetical order:
+
+```
+3 different visitors
+['Ana', 'Lee', 'Sam']
+```
+'''
+starter_code = '''
+visitors = ["Sam", "Ana", "Sam", "Lee", "Ana", "Ana"]
+
+# Use a set to remove duplicates
+'''
+hints = [
+  "unique = set(visitors) removes the duplicates.",
+  'print(f"{len(unique)} different visitors")',
+  "print(sorted(unique)) prints them in alphabetical order.",
+]
+solution = '''
+visitors = ["Sam", "Ana", "Sam", "Lee", "Ana", "Ana"]
+unique = set(visitors)
+print(f"{len(unique)} different visitors")
+print(sorted(unique))
+'''
+
+[tests]
+expected_output = "3 different visitors\n['Ana', 'Lee', 'Sam']"
+must_use = ["set"]

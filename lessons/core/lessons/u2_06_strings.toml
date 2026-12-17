@@ -1,0 +1,62 @@
+id = "comparing-strings"
+title = "Comparing text"
+unit = "Decisions"
+order = 6
+
+explanation = '''
+You can compare strings with `==`, but the match must be **exact**,
+including capital letters:
+
+```python
+print("yes" == "yes")    # True
+print("Yes" == "yes")    # False!
+```
+
+Users type in all sorts of ways, so it helps to tidy their answer first.
+Strings have **methods**, which are actions you call with a dot:
+
+```python
+answer = "  YeS "
+print(answer.lower())    # "  yes "   all lowercase
+print(answer.strip())    # "YeS"      spaces removed from both ends
+print(answer.strip().lower())   # "yes"
+```
+'''
+
+[exercise]
+task = '''
+Ask `Do you like Python? `. If the answer is `yes`, written in **any**
+mix of capitals (yes, YES, Yes…), print `Me too!`. Otherwise print
+`Maybe later then.`
+
+```
+Do you like Python? YES
+Me too!
+```
+'''
+starter_code = '''
+answer = input("Do you like Python? ")
+
+# Compare the answer, ignoring capital letters
+'''
+hints = [
+  "Turn the answer into lowercase before comparing it.",
+  "answer.lower() gives you the lowercase version.",
+  'if answer.lower() == "yes":',
+]
+solution = '''
+answer = input("Do you like Python? ")
+if answer.lower() == "yes":
+    print("Me too!")
+else:
+    print("Maybe later then.")
+'''
+
+[tests]
+runs = [
+  { inputs = ["yes"], expected_output = "Do you like Python? yes\nMe too!" },
+  { inputs = ["YES"], expected_output = "Do you like Python? YES\nMe too!" },
+  { inputs = ["yEs"], expected_output = "Do you like Python? yEs\nMe too!" },
+  { inputs = ["no"], expected_output = "Do you like Python? no\nMaybe later then." },
+]
+must_use = ["if", "lower"]

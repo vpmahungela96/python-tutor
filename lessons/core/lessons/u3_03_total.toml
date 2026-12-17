@@ -1,0 +1,69 @@
+id = "loop-total"
+title = "Adding up with a loop"
+unit = "Repetition"
+order = 3
+
+explanation = '''
+Loops can **build up** a result, one step at a time. Start with a variable
+set to 0, then add to it inside the loop:
+
+```python
+total = 0
+for n in range(1, 4):
+    total = total + n
+print(total)     # 6  (because 1 + 2 + 3)
+```
+
+`total = total + n` means "take the old total, add n, and store the new
+total". There's a shortcut that does the same thing:
+
+```python
+total += n
+```
+
+Notice that `print(total)` is **not** indented. It runs once, after the
+loop has finished.
+'''
+
+[exercise]
+task = '''
+Use a loop to add up all the whole numbers from 1 to {{n}}, then print:
+
+```
+Total: {{total}}
+```
+'''
+starter_code = '''
+total = 0
+
+# Loop from 1 to {{n}} and add each number to total
+
+# Print the result (after the loop)
+'''
+hints = [
+  "Loop with: for n in range(1, {{n}} + 1):",
+  "Inside the loop: total += n",
+  'After the loop (not indented): print(f"Total: {total}")',
+]
+solution = '''
+total = 0
+for n in range(1, {{n}} + 1):
+    total += n
+print(f"Total: {total}")
+'''
+
+[tests]
+expected_output = "Total: {{total}}"
+must_use = ["for"]
+
+[[variants]]
+n = 10
+total = 55
+
+[[variants]]
+n = 100
+total = 5050
+
+[[variants]]
+n = 50
+total = 1275

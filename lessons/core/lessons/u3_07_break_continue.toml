@@ -1,0 +1,60 @@
+id = "break-continue"
+title = "Skipping and stopping: continue and break"
+unit = "Repetition"
+order = 7
+
+explanation = '''
+Two words give you more control inside any loop:
+
+- `continue` skips the rest of this round and goes on to the **next** one
+- `break` leaves the loop **completely**
+
+```python
+for n in range(1, 10):
+    if n == 3:
+        continue      # skip 3
+    if n == 6:
+        break         # stop at 6
+    print(n)
+```
+
+```
+1
+2
+4
+5
+```
+'''
+
+[exercise]
+task = '''
+Loop over the numbers 1 to 20 with `range(1, 21)`.
+
+- **Skip** numbers that divide evenly by 3 (use `continue`).
+- **Stop** the loop as soon as the number is bigger than 15 (use `break`).
+- Print every other number.
+
+The output starts: 1, 2, 4, 5, 7…
+'''
+starter_code = '''
+for n in range(1, 21):
+    # Add your break and continue checks here
+    pass
+'''
+hints = [
+  "Check the break condition first: if n > 15: break",
+  "A number divides by 3 when n % 3 == 0, so use continue then.",
+  "After the two if checks, print(n).",
+]
+solution = '''
+for n in range(1, 21):
+    if n > 15:
+        break
+    if n % 3 == 0:
+        continue
+    print(n)
+'''
+
+[tests]
+expected_output = "1\n2\n4\n5\n7\n8\n10\n11\n13\n14"
+must_use = ["for", "break", "continue"]

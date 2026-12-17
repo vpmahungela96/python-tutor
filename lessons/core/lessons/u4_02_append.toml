@@ -1,0 +1,64 @@
+id = "list-append"
+title = "Growing a list"
+unit = "Collections"
+order = 2
+
+explanation = '''
+Lists can change. Start with an empty list `[]` and add items with
+`.append()`:
+
+```python
+pets = []
+pets.append("cat")
+pets.append("dog")
+print(pets)          # ['cat', 'dog']
+```
+
+When you print a whole list, Python shows it with brackets and quotes,
+just like you'd write it in code.
+
+A loop and `append` work well together:
+
+```python
+squares = []
+for n in range(1, 4):
+    squares.append(n * n)
+print(squares)       # [1, 4, 9]
+```
+'''
+
+[exercise]
+task = '''
+Ask for 3 favourite foods, asking `Food: ` each time. Add each answer to a
+list, then print the list:
+
+```
+Food: pizza
+Food: rice
+Food: soup
+['pizza', 'rice', 'soup']
+```
+'''
+starter_code = '''
+foods = []
+
+# Ask 3 times and append each answer, then print the list
+'''
+hints = [
+  "Use a loop that runs 3 times: for i in range(3):",
+  'Inside the loop: foods.append(input("Food: "))',
+  "After the loop: print(foods)",
+]
+solution = '''
+foods = []
+for i in range(3):
+    foods.append(input("Food: "))
+print(foods)
+'''
+
+[tests]
+runs = [
+  { inputs = ["pizza", "rice", "soup"], expected_output = "Food: pizza\nFood: rice\nFood: soup\n['pizza', 'rice', 'soup']" },
+  { inputs = ["mango", "bread", "eggs"], expected_output = "Food: mango\nFood: bread\nFood: eggs\n['mango', 'bread', 'eggs']" },
+]
+must_use = ["append"]

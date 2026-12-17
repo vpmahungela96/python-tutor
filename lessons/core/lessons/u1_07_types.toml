@@ -1,0 +1,53 @@
+id = "converting-types"
+title = "Text vs numbers"
+unit = "First steps"
+order = 7
+
+explanation = '''
+`input()` always gives you a **string** (text), even when the user types a
+number. That can surprise you:
+
+```python
+a = input("Number? ")     # user types 5
+print(a + "1")            # prints 51, not 6!
+```
+
+To do maths, convert the text to a number first:
+
+- `int("5")` gives the whole number `5`
+- `float("2.5")` gives the decimal number `2.5`
+- `str(5)` turns a number back into the text `"5"`
+
+```python
+age = int(input("Age? "))   # convert straight away
+print(age * 2)
+```
+'''
+
+[exercise]
+task = '''
+Ask `How old are you? `, then print how old the user will be next year:
+
+```
+How old are you? 12
+Next year you will be 13.
+```
+'''
+starter_code = '''
+# Ask for the age, convert it to a number, then print the sentence
+'''
+hints = [
+  'Wrap input() in int(): age = int(input("How old are you? "))',
+  "Inside an f-string you can calculate: {age + 1}",
+  'Try: print(f"Next year you will be {age + 1}.")',
+]
+solution = '''
+age = int(input("How old are you? "))
+print(f"Next year you will be {age + 1}.")
+'''
+
+[tests]
+runs = [
+  { inputs = ["12"], expected_output = "How old are you? 12\nNext year you will be 13." },
+  { inputs = ["40"], expected_output = "How old are you? 40\nNext year you will be 41." },
+]

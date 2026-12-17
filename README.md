@@ -1,0 +1,107 @@
+# Python Tutor
+
+A Windows desktop app that teaches Python to beginners. Works fully offline;
+an optional AI helper (off by default) can use a free online AI service or
+Ollama running on your own computer. See [docs/ai_helper.md](docs/ai_helper.md).
+
+## Run it
+
+```
+pip install -r requirements.txt
+python main.py
+```
+
+Progress, settings and imported packs are stored in `%APPDATA%\PythonTutor`.
+
+## Run the tests
+
+```
+python -m unittest discover tests -v
+```
+
+## Lessons
+
+Lessons are TOML files; see [docs/writing_lessons.md](docs/writing_lessons.md).
+Build a shareable `.pypack` from a lesson folder with:
+
+```
+python tools/make_pack.py examples/loops_extra
+```
+
+## Project layout
+
+```
+main.py              starts the app
+paths.py             where app files and user data live
+settings.py          user settings (theme, font sizes, AI) in settings.json
+friendly_errors.py   plain-language explanations of Python errors
+completion.py        word suggestions while typing (works on half-written code)
+app/                 the window and its screens
+  main_window.py     switches screens, import/remove packs
+  home_screen.py     progress, Continue, lesson list
+  lesson_screen.py   all exercise kinds, Check / Hint / Next, practice, Ask AI tab
+  playground.py      free coding with Open/Save, AI side panel
+  workspace.py       editor + find bar + output + runner (shared)
+  exercise_panels.py order list, quiz questions, prediction box
+  step_view.py       step through code line by line, watching variables
+  celebration.py     confetti when a unit or practice session is finished
+  find_bar.py        Find / Replace (Ctrl+F, Ctrl+H)
+  completion_popup.py the suggestion list under the cursor
+  ai_panel.py        the Ask AI conversation panel
+  background.py      runs slow work (AI requests) off the main thread
+  markdown_view.py   Markdown display with shaded code blocks
+  theme.py           light and dark colours
+  settings_dialog.py the Settings window (Appearance, AI helper)
+  editor.py          code editor (line numbers, auto-indent)
+  highlighter.py     Python syntax colours
+  output_panel.py    program output + input box for input()
+ai/                  optional AI helper
+  client.py          OpenAI-compatible API client (standard library only)
+  prompts.py         tutor rules and what the AI is shown
+runner/              runs code in a separate Python process
+checker/             tests learner answers (output or function checks)
+tracer/              records a program step by step (for the step view)
+course/              lesson format, validation, library, pack import,
+                     answer checking (quiz, predict), lesson verification
+progress/            SQLite store: progress, practice schedule, daily activity
+lessons/core/        the built-in course (50 lessons, 5 units)
+examples/            an example lesson pack
+docs/                guides for lesson authors and AI setup
+tools/make_pack.py   validate + build .pypack files
+tests/               automated tests
+```
+
+## Web version (phones, tablets, any browser)
+
+The same lessons also run as an installable web app. Python runs inside the
+browser with [Pyodide](https://pyodide.org), so there is no server: the site is
+plain files, hosted free on GitHub Pages. After the first visit it works offline.
+
+```
+python tools/build_web.py --serve     # build into site/ and open http://localhost:8000
+node web/tests/bridge.test.mjs        # check every lesson's solution passes in the browser's Python
+```
+
+- `web/` holds the page: `js/app.js` (screens), `js/editor.js`, `js/highlight.js`
+  (a port of `app/highlighter.py`: keep them in step), `js/themes.js` (the six VS Code
+  themes, same values as `app/theme.py`), `worker.js` + `js/python.js` (runs Python in
+  the background), `sw.js` (offline + live `input()`), `py/web_bridge.py`.
+- The lesson loader, checker, friendly errors and line explanations are the desktop
+  app's own modules, unchanged (`checker/evaluate.py` holds the Qt-free part of checking).
+- Progress is kept in the browser on each device; Settings has backup and restore.
+- Publishing: `.github/workflows/pages.yml` builds and publishes on every push to `main`.
+  One-time setup on GitHub: Settings → Pages → Source: **GitHub Actions**.
+- Not in the web version yet: step-through, AI helper, autocomplete and hover help,
+  spaced practice, importing lesson packs.
+
+## Build stages
+
+1. Skeleton: editor, Run/Stop, live output, input(), time limit  ✅
+2. Lessons & checking: TOML lessons, Check/Hint, progress, `.pypack` import  ✅
+3. Curriculum: 40 lessons in Units 1–5, exercise versions, `must_use`  ✅
+4. Polish: friendly error messages, light/dark theme, font sizes  ✅
+5. AI helper: optional, off by default; Ollama, Gemini, Groq, OpenRouter or any OpenAI-compatible service  ✅
+   - Extras: fix / predict / order / quiz exercises, step-through view, spaced practice,
+     streaks and celebrations, editor helpers (auto-close, Ctrl+/, Find/Replace, undoable reset)  ✅
+6. Installer (`Setup.exe` with bundled Python)
+7. Units 6–9 and capstone

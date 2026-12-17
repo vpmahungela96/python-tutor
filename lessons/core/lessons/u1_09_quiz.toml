@@ -1,0 +1,36 @@
+id = "quiz-first-steps"
+title = "Quick check: first steps"
+unit = "First steps"
+order = 9
+type = "quiz"
+
+explanation = '''
+Time for a quick check of what you've learned so far. No code to write:
+just choose the right answer for each question, then click **✓ Check**.
+
+If you get one wrong, think about why, change your answer and check again.
+'''
+
+[[questions]]
+question = 'What does `print("5" + "5")` show?'
+choices = ["10", "55", "5 5", "An error"]
+answer = 2
+explain = 'Both `"5"`s are **text** (strings), and `+` joins text together, so you get `55`. With numbers, `5 + 5` would give `10`.'
+
+[[questions]]
+question = "What kind of value does `input()` always give you?"
+choices = ["A whole number", "Text (a string)", "Whatever type the user typed", "A decimal number"]
+answer = 2
+explain = "`input()` always gives text, even if the user types digits. Use `int(...)` or `float(...)` to turn it into a number."
+
+[[questions]]
+question = 'If `name = "Ana"`, which line shows `Hi Ana`?'
+choices = ['print("Hi {name}")', 'print(f"Hi {name}")', 'print(f"Hi name")', 'print("Hi" + {name})']
+answer = 2
+explain = 'Only an **f-string** (with `f` before the quotes) fills in `{name}`. Without the `f`, Python prints the braces as they are.'
+
+[[questions]]
+question = "Which of these is a valid variable name?"
+choices = ["2nd_place", "my score", "my_score", "class"]
+answer = 3
+explain = "Names can't start with a digit, can't contain spaces, and can't be Python keywords like `class`. Use `_` to join words."

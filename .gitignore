@@ -1,0 +1,11 @@
+# Python
+__pycache__/
+*.pyc
+
+# Web build output and downloads (rebuilt by tools/build_web.py)
+site/
+tools/.cache/
+node_modules/
+
+# Local Claude Code settings
+.claude/settings.local.json

@@ -1,0 +1,57 @@
+id = "dict-loop"
+title = "Looping over a dictionary"
+unit = "Collections"
+order = 7
+
+explanation = '''
+`.items()` gives you each key **and** value together, so you can loop
+over both at once:
+
+```python
+stock = {"pens": 12, "books": 3}
+for item, count in stock.items():
+    print(f"{item}: {count}")
+```
+
+```
+pens: 12
+books: 3
+```
+
+A dictionary keeps its pairs in the order you added them.
+'''
+
+[exercise]
+task = '''
+The starter code has a dictionary of prices. Print one line for each item,
+then the total of all prices:
+
+```
+apple costs 3
+bread costs 5
+milk costs 2
+Total: 10
+```
+'''
+starter_code = '''
+prices = {"apple": 3, "bread": 5, "milk": 2}
+
+# Print each item and its price, then the total
+'''
+hints = [
+  "for item, price in prices.items():",
+  'Inside the loop: print(f"{item} costs {price}")',
+  "Keep a running total (start at 0 and add each price), or use sum(prices.values()).",
+]
+solution = '''
+prices = {"apple": 3, "bread": 5, "milk": 2}
+total = 0
+for item, price in prices.items():
+    print(f"{item} costs {price}")
+    total += price
+print(f"Total: {total}")
+'''
+
+[tests]
+expected_output = "apple costs 3\nbread costs 5\nmilk costs 2\nTotal: 10"
+must_use = ["for"]

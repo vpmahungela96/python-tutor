@@ -1,0 +1,40 @@
+id = "quiz-collections"
+title = "Quick check: collections"
+unit = "Collections"
+order = 10
+type = "quiz"
+
+explanation = '''
+A quick check on lists, dictionaries and sets. Choose an answer for each
+question, then click **✓ Check**.
+'''
+
+[[questions]]
+question = "If `nums = [4, 8, 15]`, what is `nums[1]`?"
+choices = ["4", "8", "15", "An error"]
+answer = 2
+explain = "Positions start at 0: `nums[0]` is 4, `nums[1]` is 8 and `nums[2]` is 15."
+
+[[questions]]
+question = 'What does `len(["a", "b", "c"])` give?'
+choices = ["2", "3", "4", '"c"']
+answer = 2
+explain = "`len` counts the items: there are 3. (The last position is 2, because counting starts at 0.)"
+
+[[questions]]
+question = 'If `ages = {"Ana": 12}`, what happens with `ages["Ben"]`?'
+choices = ["It gives 0", "It gives None", "A KeyError", "It adds Ben to the dictionary"]
+answer = 3
+explain = "Asking for a key that isn't there causes a `KeyError`. `ages.get(\"Ben\")` gives `None` instead, and `ages.get(\"Ben\", 0)` gives `0`."
+
+[[questions]]
+question = "What is `len(set([1, 1, 2, 3, 3]))`?"
+choices = ["5", "3", "2", "1"]
+answer = 2
+explain = "A set keeps each value only once, so it holds 1, 2 and 3: three values."
+
+[[questions]]
+question = 'After `items = []` and then `items.append("pen")`, what is `items`?'
+choices = ['["pen"]', '"pen"', "[]", '["p", "e", "n"]']
+answer = 1
+explain = '`append` adds **one** item to the end of the list, so the list now holds `"pen"`.'

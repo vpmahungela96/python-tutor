@@ -1,0 +1,67 @@
+id = "numbers"
+title = "Numbers and maths"
+unit = "First steps"
+order = 3
+
+explanation = '''
+Python is a great calculator. Numbers are written **without** quotes:
+
+```python
+print(2 + 3)     # 5
+print(10 - 4)    # 6
+print(6 * 7)     # 42   (* means multiply)
+print(9 / 2)     # 4.5  (/ means divide)
+print(2 ** 3)    # 8    (** means "to the power of")
+```
+
+Two more that are surprisingly useful:
+
+```python
+print(9 // 2)    # 4  whole-number division
+print(9 % 2)     # 1  the remainder
+```
+
+Careful: `print("2 + 3")` prints the text `2 + 3`, because it's inside
+quotes. `print(2 + 3)` prints `5`.
+'''
+
+[exercise]
+task = '''
+Use Python to calculate and print these two answers, each on its own line:
+
+1. {{a}} + {{b}}
+2. {{a}} × {{b}} (use `*` to multiply)
+'''
+starter_code = '''
+# Calculate and print the two answers
+'''
+hints = [
+  "Put the calculation inside print(), without quotes.",
+  "You need two print() lines.",
+  "Try: print({{a}} + {{b}}) and then print({{a}} * {{b}})",
+]
+solution = '''
+print({{a}} + {{b}})
+print({{a}} * {{b}})
+'''
+
+[tests]
+expected_output = "{{sum}}\n{{product}}"
+
+[[variants]]
+a = 12
+b = 7
+sum = 19
+product = 84
+
+[[variants]]
+a = 25
+b = 4
+sum = 29
+product = 100
+
+[[variants]]
+a = 9
+b = 13
+sum = 22
+product = 117

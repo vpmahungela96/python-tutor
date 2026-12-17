@@ -1,0 +1,45 @@
+id = "range-step"
+title = "Counting in steps"
+unit = "Repetition"
+order = 2
+
+explanation = '''
+`range()` can take a third number: the **step**, meaning how much to add each time.
+
+```python
+for n in range(0, 20, 5):
+    print(n)          # 0, 5, 10, 15
+```
+
+A negative step counts **down**:
+
+```python
+for n in range(10, 0, -2):
+    print(n)          # 10, 8, 6, 4, 2
+```
+
+The rule is still the same: `range` stops **before** reaching the end
+number.
+'''
+
+[exercise]
+task = '''
+Print the even numbers from 2 to 20 (2, 4, 6 … 20), one per line, using
+`range()` with a step.
+'''
+starter_code = '''
+# Use range(start, stop, step) in a for loop
+'''
+hints = [
+  "Start at 2 and step by 2.",
+  "The stop number must be bigger than 20, for example 21.",
+  "for n in range(2, 21, 2):",
+]
+solution = '''
+for n in range(2, 21, 2):
+    print(n)
+'''
+
+[tests]
+expected_output = "2\n4\n6\n8\n10\n12\n14\n16\n18\n20"
+must_use = ["for", "range"]

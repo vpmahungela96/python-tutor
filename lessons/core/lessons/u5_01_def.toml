@@ -1,0 +1,54 @@
+id = "defining-functions"
+title = "Making your own functions"
+unit = "Functions"
+order = 1
+
+explanation = '''
+You've used lots of functions already: `print()`, `input()`, `len()`.
+Now you'll make your own.
+
+A **function** is a named block of code. You write it once and use it
+whenever you like:
+
+```python
+def say_hi():
+    print("Hi there!")
+    print("Welcome!")
+
+say_hi()      # runs the two prints
+say_hi()      # and again
+```
+
+- `def` starts the definition, followed by the name, `()` and a colon.
+- The indented lines are the function's **body**.
+- Defining a function doesn't run it. **Calling** it, `say_hi()`, does.
+'''
+
+[exercise]
+task = '''
+Define a function called `cheer` that prints `Hip hip hooray!`.
+Then call it **three** times.
+'''
+starter_code = '''
+# Define cheer() here
+
+
+# Call it three times
+'''
+hints = [
+  "Start with: def cheer():",
+  'The indented body is: print("Hip hip hooray!")',
+  "Call it by writing cheer() on three separate lines (not indented).",
+]
+solution = '''
+def cheer():
+    print("Hip hip hooray!")
+
+cheer()
+cheer()
+cheer()
+'''
+
+[tests]
+expected_output = "Hip hip hooray!\nHip hip hooray!\nHip hip hooray!"
+must_use = ["def"]

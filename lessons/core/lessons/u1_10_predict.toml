@@ -1,0 +1,58 @@
+id = "predict-variables"
+title = "Predict: changing variables"
+unit = "First steps"
+order = 10
+type = "predict"
+
+explanation = '''
+Good programmers can **read** code and work out what it will do before
+running it. That's what this exercise is about.
+
+Remember: a variable holds **one** value at a time. When you give it a new
+value, the old one is gone:
+
+```python
+x = 1
+x = x + 10     # x is now 11
+```
+'''
+
+[exercise]
+task = '''
+Read the program on the right **line by line**. What will it print?
+Type the output exactly, then click **✓ Check**.
+'''
+code = '''
+a = {{a}}
+b = {{b}}
+a = a + b
+print(a)
+print(a, b)
+print(a * 2)
+'''
+hints = [
+  "Go one line at a time. After line 3, what number is stored in a?",
+  "print(a, b) shows both values with a space between them.",
+  "b never changes. Only a gets a new value.",
+]
+
+[tests]
+expected_output = "{{s}}\n{{s}} {{b}}\n{{d}}"
+
+[[variants]]
+a = 3
+b = 4
+s = 7
+d = 14
+
+[[variants]]
+a = 10
+b = 5
+s = 15
+d = 30
+
+[[variants]]
+a = 2
+b = 9
+s = 11
+d = 22

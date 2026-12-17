@@ -1,0 +1,75 @@
+id = "comparisons"
+title = "True or False?"
+unit = "Decisions"
+order = 1
+
+explanation = '''
+Computers make decisions by asking yes/no questions. In Python the answer
+is a **boolean**: either `True` or `False`.
+
+You ask these questions with **comparison operators**:
+
+| Operator | Means |
+|---|---|
+| `==` | equal to |
+| `!=` | not equal to |
+| `<` and `>` | less than, greater than |
+| `<=` and `>=` | less/greater than or equal to |
+
+```python
+print(5 > 3)     # True
+print(5 == 3)    # False
+print(5 != 3)    # True
+```
+
+Watch out: `=` **stores** a value in a variable, while `==` **compares**
+two values.
+'''
+
+[exercise]
+task = '''
+The starter code has two variables, `a` and `b`. Print, on separate lines:
+
+1. whether `a` is greater than `b`
+2. whether `a` is equal to `b`
+
+(Each line will be `True` or `False`.)
+'''
+starter_code = '''
+a = {{a}}
+b = {{b}}
+
+# Print the two comparisons
+'''
+hints = [
+  "You can put a comparison straight inside print().",
+  "Use > for greater than and == for equal to.",
+  "Try: print(a > b) and then print(a == b)",
+]
+solution = '''
+a = {{a}}
+b = {{b}}
+print(a > b)
+print(a == b)
+'''
+
+[tests]
+expected_output = "{{greater}}\n{{equal}}"
+
+[[variants]]
+a = 7
+b = 3
+greater = "True"
+equal = "False"
+
+[[variants]]
+a = 4
+b = 4
+greater = "False"
+equal = "True"
+
+[[variants]]
+a = 2
+b = 9
+greater = "False"
+equal = "False"

@@ -1,0 +1,42 @@
+id = "order-countdown"
+title = "Put it in order: countdown"
+unit = "Repetition"
+order = 9
+type = "order"
+
+explanation = '''
+The order of lines matters a lot in a loop. Changing a variable **before**
+or **after** you print it gives different results, and a loop that never
+changes its variable never stops.
+'''
+
+[exercise]
+task = '''
+Put the lines in the right order so the program prints:
+
+```
+5
+4
+3
+2
+1
+Liftoff!
+```
+
+The indentation is already done for you: just get the order right.
+'''
+hints = [
+  "A variable must get its first value before the loop uses it.",
+  "Inside the loop: print the number first, then make it smaller.",
+  "The Liftoff! line isn't indented, so it comes after the loop.",
+]
+solution = '''
+n = 5
+while n > 0:
+    print(n)
+    n = n - 1
+print("Liftoff!")
+'''
+
+[tests]
+expected_output = "5\n4\n3\n2\n1\nLiftoff!"

@@ -1,0 +1,1066 @@
+// Python Tutor on the web: screens and behaviour. Mirrors the desktop app
+// (app/home_screen.py, app/lesson_screen.py) with a layout that also fits phones.
+
+import { python } from "./python.js";
+import { CodeEditor } from "./editor.js";
+import { renderMarkdown } from "./markdown.js";
+import { escapeHtml, highlightLines } from "./highlight.js";
+import { THEMES, applyTheme } from "./themes.js";
+import { store, today, DEFAULT_SETTINGS } from "./store.js";
+
+const SOLUTION_AFTER = 3;        // failed checks (after all hints) before the solution can be seen
+const KIND_ICONS = { fix: "🐞", predict: "🔮", order: "🧩", quiz: "❓" };
+const RESET_LABELS = { code: "Reset", fix: "Reset", predict: "Clear", order: "Shuffle", quiz: "Clear" };
+const APPLY_LABELS = { code: "Put this code in my editor", fix: "Put this code in my editor",
+  order: "Put the lines in order for me", predict: "Fill in my answer", quiz: "Select the right answers" };
+const DEFAULT_TASKS = {
+  predict: "Read the program and type exactly what it will print.",
+  order: "Put the lines in the order that makes the program work.",
+  fix: "The program has a bug. Find it and fix it.",
+};
+const KEYBAR_KEYS = ["⇥", "(", ")", ":", '"', "'", "=", "[", "]", "{", "}", "#", "+", "-", "*", "/",
+  "<", ">", "_", ",", ".", "!", "%"];
+
+const $ = (sel, root = document) => root.querySelector(sel);
+const view = $("#view");
+const titleEl = $("#title");
+
+let course = null;               // {packs, reference, errors}
+const lessons = new Map();       // key -> {lesson, pack, unit, index, seq}
+let screen = null;               // the open screen object, with .leave()
+let installPrompt = null;
+
+// ----- start-up -----------------------------------------------------------------
+
+function applySettings() {
+  const s = store.settings;
+  applyTheme(s.theme);
+  document.documentElement.style.setProperty("--text-size", `${s.textSize}px`);
+  screen?.setCodeSize?.(s.codeSize);
+}
+
+async function main() {
+  applySettings();
+  const status = $("#loading-status");
+  try {
+    course = await python.start((text) => { status.textContent = text; });
+  } catch (err) {
+    status.textContent = "Python could not start: " + err.message;
+    $("#loading-tip").textContent = "Check your internet connection for the first visit, then reload the page.";
+    return;
+  }
+  for (const pack of course.packs) {
+    const seq = pack.units.flatMap((u) => u.lessons);
+    pack.units.forEach((unit) => unit.lessons.forEach((lesson) => {
+      lessons.set(lesson.key, { lesson, pack, unit, index: seq.indexOf(lesson), seq });
+    }));
+  }
+  $("#loading").hidden = true;
+  window.addEventListener("hashchange", route);
+  route();
+}
+
+function route() {
+  screen?.leave?.();
+  screen = null;
+  window.scrollTo(0, 0);
+  const hash = decodeURIComponent(location.hash.slice(1));
+  const [, page, arg] = hash.match(/^\/?([^/]*)\/?(.*)$/) || [];
+  $("#home-btn").hidden = !page;
+  if (page === "lesson" && lessons.has(arg) && isUnlocked(arg)) screen = new LessonScreen(arg);
+  else if (page === "playground") screen = new PlaygroundScreen();
+  else if (page === "reference") screen = new ReferenceScreen();
+  else screen = new HomeScreen();
+}
+
+const go = (hash) => { location.hash = hash; };
+
+// ----- course helpers -------------------------------------------------------------
+
+function isUnlocked(key, passed = store.passedKeys()) {
+  const info = lessons.get(key);
+  if (!info || passed.has(key)) return Boolean(info);
+  const prev = info.seq[info.index - 1];
+  return !prev || passed.has(prev.key);
+}
+
+function nextLesson(key) {
+  const info = lessons.get(key);
+  return info.seq[info.index + 1] || null;
+}
+
+function continueLesson(passed) {
+  const last = lessons.get(store.last);
+  const packs = last ? [last.pack, ...course.packs.filter((p) => p !== last.pack)] : course.packs;
+  for (const pack of packs) {
+    for (const lesson of pack.units.flatMap((u) => u.lessons)) {
+      if (!passed.has(lesson.key) && isUnlocked(lesson.key, passed)) return lesson;
+    }
+  }
+  return last ? last.lesson : null;
+}
+
+function el(html) {
+  const t = document.createElement("template");
+  t.innerHTML = html.trim();
+  return t.content.firstElementChild;
+}
+
+// ----- modals ---------------------------------------------------------------------
+
+function openModal(title, bodyHtml, buttons = [{ label: "Close" }]) {
+  const modal = el(`
+    <div class="modal-backdrop">
+      <div class="modal" role="dialog" aria-modal="true" aria-label="${escapeHtml(title)}">
+        <div class="modal-head"><h2>${escapeHtml(title)}</h2>
+          <button class="icon-btn modal-x" aria-label="Close">✕</button></div>
+        <div class="modal-body">${bodyHtml}</div>
+        <div class="modal-buttons"></div>
+      </div>
+    </div>`);
+  const close = () => { modal.remove(); document.removeEventListener("keydown", onKey); };
+  const onKey = (e) => { if (e.key === "Escape") close(); };
+  document.addEventListener("keydown", onKey);
+  modal.addEventListener("click", (e) => { if (e.target === modal) close(); });
+  $(".modal-x", modal).onclick = close;
+  for (const b of buttons) {
+    const btn = el(`<button class="${b.primary ? "primary" : ""}">${escapeHtml(b.label)}</button>`);
+    btn.onclick = () => { if (b.action?.() !== false) close(); };
+    $(".modal-buttons", modal).append(btn);
+  }
+  $("#modal-root").append(modal);
+  return { modal, close };
+}
+
+function celebrate(title, text) {
+  openModal(title, `<p class="celebrate-text">${escapeHtml(text)}</p>`, [{ label: "Yay! 🎉", primary: true }]);
+}
+
+// ----- output panel ------------------------------------------------------------------
+
+class Output {
+  constructor(host) {
+    host.innerHTML = `
+      <div class="pane-title">Output</div>
+      <pre class="output" tabindex="0" aria-live="polite"></pre>
+      <form class="input-row" autocomplete="off">
+        <input class="program-input" enterkeyhint="send" autocapitalize="off" autocorrect="off" spellcheck="false"
+          placeholder="Type input for your program here and press Enter" disabled>
+        <button type="submit" disabled>Send</button>
+      </form>`;
+    this.pre = $(".output", host);
+    this.form = $(".input-row", host);
+    this.input = $(".program-input", host);
+    this.button = $("button", this.form);
+    this.form.onsubmit = (e) => {
+      e.preventDefault();
+      if (this.input.disabled) return;
+      python.sendInput(this.input.value);
+      this.input.value = "";
+      this.setInputEnabled(false);
+    };
+  }
+
+  clear() { this.pre.textContent = ""; }
+
+  write(text, kind = "output") {
+    if (!text) return;
+    const span = document.createElement("span");
+    span.className = `out-${kind}`;
+    span.textContent = text;
+    this.pre.append(span);
+    this.pre.scrollTop = this.pre.scrollHeight;
+  }
+
+  setInputEnabled(enabled) {
+    this.input.disabled = !enabled;
+    this.button.disabled = !enabled;
+    if (enabled) this.input.focus({ preventScroll: false });
+  }
+}
+
+// Ask for a program's answers in advance (only when live input isn't possible).
+function askForInputs(defaults) {
+  return new Promise((resolve) => {
+    let answered = false;
+    const { modal } = openModal("This program asks for input",
+      `<p>Type the answers it should get, one per line:</p>
+       <textarea class="answers" rows="5" spellcheck="false" autocapitalize="off">${escapeHtml(defaults.join("\n"))}</textarea>
+       <p class="muted small">This browser can't pause a program while you type, so the answers are given in advance.</p>`,
+      [{ label: "Cancel" }, { label: "▶ Run", primary: true, action: () => {
+        answered = true;
+        resolve($(".answers", modal).value.split("\n"));
+      } }]);
+    new MutationObserver((_, obs) => {
+      if (!modal.isConnected) { obs.disconnect(); if (!answered) resolve(null); }
+    }).observe($("#modal-root"), { childList: true });
+  });
+}
+
+// Run code in the output panel. Shared by lessons and the playground.
+async function runCode(code, output, { inputs = [], onLine = () => {} } = {}) {
+  output.clear();
+  let queued = [];
+  if (!python.liveInput && /\binput\s*\(/.test(code)) {
+    queued = await askForInputs(inputs);
+    if (queued === null) return "cancelled";
+  }
+  const status = await python.run(code, {
+    inputs: queued,
+    onOutput: (text, kind) => {
+      if (kind.startsWith("line:")) onLine(Number(kind.slice(5)));
+      else output.write(text, kind);
+    },
+    onNeedInput: () => output.setInputEnabled(true),
+  });
+  output.setInputEnabled(false);
+  if (status === "stopped") output.write("\n■ Stopped.\n", "info");
+  else if (status === "timeout") output.write("\n⏱ Stopped after 30 seconds without input. Is there a loop that never ends?\n", "fail");
+  else if (status === "done" && !output.pre.textContent) output.write("(The program finished without printing anything.)\n", "info");
+  return status;
+}
+
+// Shows extra symbol keys above a phone keyboard while the editor is focused.
+function setupKeybar(editor) {
+  const bar = $("#keybar");
+  bar.innerHTML = KEYBAR_KEYS.map((k) => `<button type="button" tabindex="-1">${escapeHtml(k)}</button>`).join("");
+  bar.onpointerdown = (e) => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    e.preventDefault();                       // keep the keyboard open
+    editor.insert(b.textContent === "⇥" ? "\t" : b.textContent);
+  };
+  const coarse = window.matchMedia("(pointer: coarse)").matches;
+  let hideTimer = 0;
+  const show = (on) => {
+    clearTimeout(hideTimer);
+    bar.hidden = !on;
+    document.body.classList.toggle("keybar-open", on);   // the screen makes room for the bar
+    positionKeybar();
+  };
+  editor.input.addEventListener("focus", () => show(coarse && !editor.readOnly));
+  // Hide a moment later: hiding at once would move the toolbar under the finger
+  // before the tap on Run or Check lands.
+  editor.input.addEventListener("blur", () => { hideTimer = setTimeout(() => show(false), 300); });
+}
+
+function positionKeybar() {
+  const vv = window.visualViewport;
+  if (!vv) return;
+  const offset = Math.max(0, window.innerHeight - (vv.height + vv.offsetTop));
+  document.documentElement.style.setProperty("--keyboard-offset", `${offset}px`);
+}
+window.visualViewport?.addEventListener("resize", positionKeybar);
+window.visualViewport?.addEventListener("scroll", positionKeybar);
+
+// ----- home screen --------------------------------------------------------------------------
+
+class HomeScreen {
+  constructor() {
+    titleEl.textContent = "Python Tutor";
+    document.title = "Python Tutor";
+    const passed = store.passedKeys();
+    const helped = store.helpedKeys();
+    const total = lessons.size;
+    const done = [...lessons.keys()].filter((k) => passed.has(k)).length;
+    const target = continueLesson(passed);
+    const streak = store.streak();
+    const week = store.completedSince(today(-6));
+    const stats = [];
+    if (streak) stats.push(`🔥 ${streak}-day streak` + (store.solvedToday() ? "" : " (solve something today to keep it)"));
+    if (week) stats.push(`✓ ${week} lesson${week !== 1 ? "s" : ""} completed this week`);
+
+    let units = "";
+    for (const pack of course.packs) {
+      const packDone = pack.units.flatMap((u) => u.lessons).filter((l) => passed.has(l.key)).length;
+      const packTotal = pack.units.reduce((n, u) => n + u.lessons.length, 0);
+      units += `<h2 class="pack-name">${escapeHtml(pack.name)} <span class="muted small">${packDone}/${packTotal} done</span></h2>`;
+      for (const unit of pack.units) {
+        const unitDone = unit.lessons.every((l) => passed.has(l.key));
+        const rows = unit.lessons.map((l) => {
+          const unlocked = isUnlocked(l.key, passed);
+          const status = helped.has(l.key) ? ["✓ Done (with help)", "helped"] : passed.has(l.key) ? ["✓ Done", "done"]
+            : unlocked ? ["Ready", "ready"] : ["🔒 Locked", "locked"];
+          const icon = KIND_ICONS[l.kind] ? ` <span title="${escapeHtml(l.kind_label)}">${KIND_ICONS[l.kind]}</span>` : "";
+          return `<li><button class="lesson-row ${status[1]}" data-key="${escapeHtml(l.key)}" ${unlocked ? "" : "disabled title=\"Finish the lesson before this one to unlock it.\""}>
+              <span class="lesson-title">${escapeHtml(l.title)}${icon}</span><span class="lesson-status">${status[0]}</span></button></li>`;
+        }).join("");
+        units += `<details class="unit" ${unitDone ? "" : "open"}>
+            <summary><span>${escapeHtml(unit.name)}</span><span class="unit-status">${unitDone ? "✓ Done" : ""}</span></summary>
+            <ul class="lesson-list">${rows}</ul></details>`;
+      }
+    }
+
+    view.innerHTML = `
+      <section class="home">
+        <h1>Learn Python, step by step</h1>
+        <p class="muted">${escapeHtml(course.packs[0]?.description || "")}</p>
+        ${course.errors.length ? `<pre class="warning">${escapeHtml(course.errors.join("\n\n"))}</pre>` : ""}
+        <div class="progress-box">
+          <div class="progress-label">${done} of ${total} lessons completed</div>
+          <div class="progress-bar"><div style="width:${total ? (100 * done) / total : 0}%"></div></div>
+          ${stats.length ? `<div class="stats">${stats.join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>` : ""}
+        </div>
+        <div class="home-actions">
+          ${target ? `<button class="primary big" id="continue">${done === 0 ? "Start" : "Continue"}: ${escapeHtml(target.title)}</button>` : ""}
+          <button id="playground">🧪 Playground</button>
+          <button id="reference">📖 Reference</button>
+          <button id="install" ${installPrompt ? "" : "hidden"}>📲 Install app</button>
+        </div>
+        <p class="muted small hint">Tap a lesson to open it. Lessons unlock one after another.</p>
+        ${units}
+      </section>`;
+    $("#continue")?.addEventListener("click", () => go(`/lesson/${target.key}`));
+    $("#playground").onclick = () => go("/playground");
+    $("#reference").onclick = () => go("/reference");
+    $("#install").onclick = async () => {
+      if (!installPrompt) return;
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+      $("#install").hidden = true;
+    };
+    view.querySelectorAll(".lesson-row").forEach((b) => { b.onclick = () => go(`/lesson/${b.dataset.key}`); });
+  }
+}
+
+// ----- lesson screen ----------------------------------------------------------------------------
+
+const TOOLBAR = `
+  <div class="toolbar" role="toolbar">
+    <button data-act="run" title="Run the code (F5)"><span class="ic">▶</span><span class="lbl">Run</span></button>
+    <button data-act="stop" title="Stop the program" hidden><span class="ic">■</span><span class="lbl">Stop</span></button>
+    <button data-act="check" class="primary" title="Check your answer (Ctrl+Enter)"><span class="ic">✓</span><span class="lbl">Check</span></button>
+    <button data-act="hint"><span class="ic">💡</span><span class="lbl">Hint</span></button>
+    <button data-act="solution"><span class="ic">🆘</span><span class="lbl">Solution</span></button>
+    <button data-act="reset"><span class="ic">↺</span><span class="lbl">Reset</span></button>
+    <button data-act="version" title="Same skill, new values"><span class="ic">🔀</span><span class="lbl">New version</span></button>
+    <span class="spacer"></span>
+    <button data-act="reference" title="Reference (cheat sheet)"><span class="ic">📖</span><span class="lbl">Reference</span></button>
+    <button data-act="next" title="Go to the next lesson"><span class="lbl">Next</span><span class="ic">→</span></button>
+  </div>`;
+
+class LessonScreen {
+  constructor(key) {
+    const info = lessons.get(key);
+    this.key = key;
+    this.base = info.lesson;
+    this.info = info;
+    const saved = store.get(key);
+    this.variant = saved.variant % this.base.variants.length;
+    this.passed = saved.passed;
+    this.solvedNow = false;
+    this.predictTried = false;
+    this.usedSolutionNow = false;
+    this.failedAttempts = saved.passed ? 0 : saved.attempts;
+    this.hintsShown = Math.min(saved.hints, this.v.hints.length);
+    this.busy = null;                // "run" | "check"
+    store.setLast(key);
+
+    titleEl.textContent = `${info.unit.name} · ${this.base.title}`;
+    document.title = `${this.base.title} · Python Tutor`;
+    const kind = this.base.kind;
+    const middle = { quiz: "Quiz", order: "Lines", predict: "Program" }[kind] || "Code";
+    view.innerHTML = `
+      <section class="lesson-screen" data-tab="lesson" data-kind="${kind}">
+        ${TOOLBAR}
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="lesson">Lesson</button>
+          <button role="tab" data-tab="code">${middle}</button>
+          <button role="tab" data-tab="output">Output</button>
+        </nav>
+        <div class="panes">
+          <article class="pane lesson-pane markdown"></article>
+          <div class="pane code-pane">
+            <div class="editor-host"></div>
+            <div class="predict-box" hidden>
+              <label for="prediction"><b>What will this program print?</b> Type it exactly, one line per line. Then tap ✓ Check.</label>
+              <textarea id="prediction" spellcheck="false" autocapitalize="off" autocorrect="off" placeholder="Type the output here…"></textarea>
+            </div>
+            <div class="order-panel" hidden></div>
+            <div class="quiz-panel markdown" hidden></div>
+          </div>
+          <div class="pane output-pane"></div>
+        </div>
+      </section>`;
+    this.root = $(".lesson-screen");
+    this.lessonPane = $(".lesson-pane", this.root);
+    this.output = new Output($(".output-pane", this.root));
+    this.editor = new CodeEditor($(".editor-host", this.root), { onChange: () => this._changed() });
+    this.editor.setFontSize(store.settings.codeSize);
+    setupKeybar(this.editor);
+    this.prediction = $("#prediction");
+    this.prediction.oninput = () => this._changed();
+    this.orderPanel = $(".order-panel", this.root);
+    this.quizPanel = $(".quiz-panel", this.root);
+
+    this.root.querySelectorAll(".tabs button").forEach((b) => { b.onclick = () => this.showTab(b.dataset.tab); });
+    this.root.querySelectorAll(".toolbar button").forEach((b) => { b.onclick = () => this.act(b.dataset.act); });
+    this._keys = (e) => {
+      if (e.key === "F5") { e.preventDefault(); this.act("run"); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === "Enter") { e.preventDefault(); this.act("check"); }
+    };
+    document.addEventListener("keydown", this._keys);
+
+    this._setupExercise(saved.code);
+    this.render();
+    this.updateActions();
+    this.showTab("lesson");
+  }
+
+  get v() { return this.base.variants[this.variant]; }
+  get kind() { return this.base.kind; }
+
+  setCodeSize(px) { this.editor.setFontSize(px); }
+
+  showTab(tab) {
+    this.root.dataset.tab = tab;
+    this.root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  }
+
+  leave() {
+    if (this.busy) python.stop();
+    this._saveAnswer();
+    document.removeEventListener("keydown", this._keys);
+    $("#keybar").hidden = true;
+    document.body.classList.remove("keybar-open");
+  }
+
+  // ----- the exercise ------------------------------------------------------------
+
+  _blankAnswer() {
+    return ["code", "fix"].includes(this.kind) ? this.v.starter_code : "";
+  }
+
+  _setupExercise(answer) {
+    const kind = this.kind;
+    const editorHost = $(".editor-host", this.root);
+    editorHost.hidden = !["code", "fix", "predict"].includes(kind);
+    this.editor.setReadOnly(kind === "predict");
+    $(".predict-box", this.root).hidden = kind !== "predict";
+    this.orderPanel.hidden = kind !== "order";
+    this.quizPanel.hidden = kind !== "quiz";
+    $('[data-act="reset"] .lbl', this.root).textContent = RESET_LABELS[kind];
+
+    if (kind === "code" || kind === "fix") {
+      this.editor.value = answer ?? this.v.starter_code;
+    } else if (kind === "predict") {
+      this.editor.value = this.v.starter_code;
+      this.prediction.value = answer || "";
+      this.predictTried = Boolean(answer) && this.passed;
+    } else if (kind === "order") {
+      const lines = this.v.order_lines;
+      const saved = answer ? answer.split("\n") : [];
+      const same = saved.length === lines.length && [...saved].sort().join("\n") === [...lines].sort().join("\n");
+      this.orderLines = same ? saved : shuffleLines(lines);
+      this.orderSelected = -1;
+      this._renderOrder();
+    } else if (kind === "quiz") {
+      let picks = [];
+      try { picks = answer ? JSON.parse(answer) : []; } catch { picks = []; }
+      this._renderQuiz(Array.isArray(picks) ? picks : []);
+    }
+    this.dirty = false;
+  }
+
+  answer() {
+    if (this.kind === "predict") return this.prediction.value;
+    if (this.kind === "order") return this.orderLines.join("\n");
+    if (this.kind === "quiz") return JSON.stringify(this.quizPicks());
+    return this.editor.value;
+  }
+
+  code() {
+    return this.kind === "order" ? this.orderLines.join("\n") + "\n" : this.editor.value;
+  }
+
+  _changed() {
+    this.dirty = true;
+    clearTimeout(this._saveTimer);
+    this._saveTimer = setTimeout(() => this._saveAnswer(), 800);     // auto-save while typing
+  }
+
+  _saveAnswer() {
+    clearTimeout(this._saveTimer);
+    if (this.dirty) store.saveCode(this.key, this.answer());
+    this.dirty = false;
+  }
+
+  _renderOrder(errorRow = -1) {
+    const lines = highlightLines(this.orderLines.join("\n"));
+    this.orderPanel.innerHTML = `
+      <p class="muted">Put the lines in the right order: tap a line, then move it with ↑ and ↓. Then tap ✓ Check.</p>
+      <ol class="order-list">${this.orderLines.map((_, i) => `
+        <li class="order-row ${i === this.orderSelected ? "selected" : ""} ${i === errorRow ? "error" : ""}" data-i="${i}">
+          <code class="order-code">${lines[i] || "&nbsp;"}</code>
+          <span class="order-moves">
+            <button class="icon-btn" data-move="-1" aria-label="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+            <button class="icon-btn" data-move="1" aria-label="Move down" ${i === this.orderLines.length - 1 ? "disabled" : ""}>↓</button>
+          </span>
+        </li>`).join("")}</ol>`;
+    this.orderPanel.querySelectorAll(".order-row").forEach((row) => {
+      row.onclick = (e) => {
+        if (this.busy) return;
+        const i = Number(row.dataset.i);
+        const move = e.target.closest("[data-move]");
+        if (move) {
+          const j = i + Number(move.dataset.move);
+          [this.orderLines[i], this.orderLines[j]] = [this.orderLines[j], this.orderLines[i]];
+          this.orderSelected = j;
+          this._changed();
+        } else {
+          this.orderSelected = i === this.orderSelected ? -1 : i;
+        }
+        this._renderOrder();
+      };
+    });
+  }
+
+  _renderQuiz(picks = []) {
+    const qs = this.v.questions;
+    this.quizPanel.innerHTML = qs.map((q, n) => `
+      <fieldset class="question" data-q="${n}">
+        <legend>Question ${n + 1}</legend>
+        <div class="question-text">${renderMarkdown(q.question)}</div>
+        ${q.choices.map((c, i) => `
+          <label class="choice"><input type="radio" name="q${n}" value="${i}" ${picks[n] === i ? "checked" : ""}>
+            <span>${renderMarkdown(c).replace(/^<p>|<\/p>$/g, "")}</span></label>`).join("")}
+        <div class="feedback" hidden></div>
+      </fieldset>`).join("");
+    this.quizPanel.querySelectorAll("input").forEach((i) => { i.onchange = () => this._changed(); });
+  }
+
+  quizPicks() {
+    return this.v.questions.map((_, n) => {
+      const picked = this.quizPanel.querySelector(`input[name="q${n}"]:checked`);
+      return picked ? Number(picked.value) : null;
+    });
+  }
+
+  // ----- lesson text -------------------------------------------------------------------
+
+  render() {
+    const v = this.v;
+    const parts = [`# ${this.base.title}`];
+    const badges = [];
+    if (this.kind !== "code") badges.push(`**${this.base.kind_label}**`);
+    if (this.base.variants.length > 1) badges.push(`*Version ${this.variant + 1} of ${this.base.variants.length}*`);
+    if (badges.length) parts.push(badges.join("  ·  "));
+    if (this.passed) {
+      const helped = store.helpedKeys().has(this.key);
+      parts.push("✅ **Completed**" + (helped ? " *(with help)*" : ""));
+    }
+    if (v.explanation.trim()) parts.push(v.explanation.trim());
+    const task = v.task.trim();
+    if (task || this.kind !== "quiz") parts.push("---", "## Your task", task || DEFAULT_TASKS[this.kind] || "");
+    for (let i = 0; i < this.hintsShown; i++) parts.push(`**Hint ${i + 1}:** ${v.hints[i]}`);
+    this.lessonPane.innerHTML = renderMarkdown(parts.join("\n\n"));
+  }
+
+  updateActions() {
+    const kind = this.kind;
+    const busy = Boolean(this.busy);
+    const btn = (act) => $(`[data-act="${act}"]`, this.root);
+    const canRun = kind !== "predict" || this.predictTried;
+    btn("run").hidden = kind === "quiz" || this.busy === "run";
+    btn("run").disabled = busy || !canRun;
+    btn("run").title = canRun ? "Run the code (F5)" : "Make your prediction first, then you can run it";
+    btn("stop").hidden = this.busy !== "run";
+    btn("check").disabled = busy;
+    btn("reset").disabled = busy;
+    btn("version").hidden = this.base.variants.length < 2;
+    btn("version").disabled = busy;
+    const hints = this.v.hints;
+    btn("hint").hidden = !hints.length;
+    btn("hint").disabled = this.hintsShown >= hints.length;
+    const left = hints.length - this.hintsShown;
+    btn("hint").title = left ? `Show the next hint (${left} left)` : "No more hints for this lesson";
+    btn("solution").hidden = !this._hasSolution();
+    btn("solution").disabled = busy || !this._solutionUnlocked();
+    btn("solution").title = this._solutionUnlocked() ? "See a solution, with every line explained"
+      : `Available once you've used all the hints and tried ${SOLUTION_AFTER} times. Keep going: you can do it!`;
+    btn("next").disabled = !(this.passed && nextLesson(this.key)) || busy;
+    this.prediction.readOnly = busy;
+    this.root.classList.toggle("busy", busy);
+  }
+
+  _hasSolution() {
+    return ["predict", "quiz"].includes(this.kind) || Boolean(this.v.solution);
+  }
+
+  _solutionUnlocked() {
+    if (!this._hasSolution()) return false;
+    if (this.solvedNow || this.passed) return true;
+    return this.hintsShown >= this.v.hints.length && this.failedAttempts >= SOLUTION_AFTER;
+  }
+
+  // ----- actions ---------------------------------------------------------------------
+
+  act(action) {
+    const handler = {
+      run: () => this.run(), stop: () => python.stop(), check: () => this.check(), hint: () => this.hint(),
+      solution: () => this.solution(), reset: () => this.reset(), version: () => this.newVersion(),
+      reference: () => go("/reference"),
+      next: () => { const n = nextLesson(this.key); if (n && this.passed) go(`/lesson/${n.key}`); },
+    }[action];
+    const button = $(`[data-act="${action}"]`, this.root);
+    if (handler && !(button && (button.disabled || button.hidden))) handler();
+  }
+
+  async run() {
+    if (this.busy || this.kind === "quiz") return;
+    this.busy = "run";
+    this.updateActions();
+    this.showTab("output");
+    this.editor.clearErrorLine();
+    await runCode(this.code(), this.output, {
+      inputs: this.v.inputs,
+      onLine: (line) => { if (this.kind !== "order") this.editor.markErrorLine(line); },
+    });
+    this.busy = null;
+    this.updateActions();
+  }
+
+  async check() {
+    if (this.busy) return;
+    const kind = this.kind;
+    if (kind === "predict") return this._checkPrediction();
+    if (kind === "quiz") return this._checkQuiz();
+    store.saveCode(this.key, this.answer());
+    this.dirty = false;
+    this.busy = "check";
+    this.updateActions();
+    this.showTab("output");
+    this.output.clear();
+    this.editor.clearErrorLine();
+    this.output.write("Checking your code…\n", "info");
+    let result = await python.call("check", this.key, this.variant, this.code());
+    if (result.interrupted === "timeout") {
+      result = { passed: false, summary: "Your code took too long to finish.", details: ["Is there a loop that never ends?"] };
+    } else if (result.interrupted) {
+      result = { passed: false, summary: "Checking was stopped.", details: [] };
+    }
+    this.busy = null;
+    if (screen === this) this.showResult(result);
+  }
+
+  async _checkPrediction() {
+    const guess = this.prediction.value;
+    this.showTab("output");
+    if (!guess.trim()) {
+      this.output.clear();
+      this.output.write("Type what you think the program will print first.\n", "info");
+      return;
+    }
+    const { ok, line } = await python.call("check_guess", this.key, this.variant, guess);
+    const wasTried = this.predictTried;
+    this.predictTried = true;
+    this.showResult(ok ? { passed: true, summary: "Right! That's exactly what it prints.", details: [] } : {
+      passed: false, summary: "Not quite.",
+      details: [`Line ${line} of your answer is different from what the program prints.`,
+        wasTried ? "Compare your answer with the output from ▶ Run." : "Tap ▶ Run to see what really happens, then work out why."],
+    });
+  }
+
+  _checkQuiz() {
+    const picks = this.quizPicks();
+    const qs = this.v.questions;
+    const results = qs.map((q, i) => picks[i] === q.answer);
+    this.quizPanel.querySelectorAll(".question").forEach((field, i) => {
+      const fb = $(".feedback", field);
+      fb.hidden = false;
+      if (picks[i] === null) fb.innerHTML = `<span class="bad">Choose an answer.</span>`;
+      else if (results[i]) fb.innerHTML = `<span class="good">✓ Right!</span>` + (qs[i].explain ? renderMarkdown(qs[i].explain) : "");
+      else fb.innerHTML = `<span class="bad">✗ Not quite, try another answer.</span>`;
+    });
+    const right = results.filter(Boolean).length, total = results.length;
+    if (right === total) {
+      this.showResult({ passed: true, summary: total > 1 ? `All ${total} right!` : "Right!", details: [] }, false);
+    } else {
+      const unanswered = picks.filter((p) => p === null).length;
+      this.showResult({ passed: false, summary: `${right} of ${total} right. Look again at the ones marked ✗.`,
+        details: unanswered ? [`${unanswered} question(s) not answered yet.`] : [] }, false);
+    }
+  }
+
+  // Common to every exercise kind: record, report, celebrate.
+  showResult(result, switchTab = true) {
+    const firstPass = result.passed && !this.passed;
+    const firstSolveToday = result.passed && store.solvedToday() === 0;
+    store.recordCheck(this.key, result.passed, this.answer());
+    this.dirty = false;
+    const out = this.output;
+    if (switchTab) this.showTab("output");
+    out.clear();
+    out.write((result.passed ? "✓ " : "✗ ") + result.summary + "\n", result.passed ? "success" : "fail");
+    for (const d of result.details || []) out.write("\n" + d + "\n", "output");
+    for (const [text, kind] of result.comparison_parts || []) out.write(text, kind);
+    if (result.tip) {
+      const where = result.error_line ? ` (line ${result.error_line} is highlighted)` : "";
+      out.write(`\n💡 ${result.tip}${where}\n`, "explain");
+    }
+    if (result.error_line) {
+      if (this.kind === "order") this._renderOrder(result.error_line - 1);
+      else this.editor.markErrorLine(result.error_line);
+    }
+    if (result.passed) {
+      if (firstSolveToday && store.streak() >= 2) {
+        out.write(`\n🔥 ${store.streak()}-day streak! Keep it going tomorrow.\n`, "success");
+      }
+      this._solved(firstPass);
+    } else {
+      const wasUnlocked = this._solutionUnlocked();
+      this.failedAttempts++;
+      if (this.hintsShown < this.v.hints.length) out.write("\nStuck? Tap 💡 Hint.\n", "info");
+      if (this._solutionUnlocked() && !wasUnlocked) {
+        out.write("\nIf you're really stuck, you can now look at a solution: tap 🆘 Solution.\n", "info");
+      }
+    }
+    out.pre.scrollTop = 0;            // the result starts at the top
+    this.updateActions();
+  }
+
+  _solved(firstPass) {
+    this.passed = true;
+    this.solvedNow = true;
+    const out = this.output;
+    const next = nextLesson(this.key);
+    if (firstPass && store.helpedKeys().has(this.key)) out.write("\nDone, with help. Try it again on your own later!\n", "info");
+    if (!next) out.write("\n🎉 You finished every lesson in this pack!\n", "success");
+    else if (firstPass) {
+      const end = /[.?!]$/.test(next.title) ? "" : ".";
+      out.write(`\nNext lesson unlocked: ${next.title}${end} Tap Next → to continue.\n`, "info");
+    }
+    if (this.base.variants.length > 1) out.write("\nWant more practice? Tap 🔀 New version.\n", "info");
+    if (firstPass) {
+      this.render();
+      const passed = store.passedKeys();
+      const packLessons = this.info.seq;
+      if (packLessons.every((l) => passed.has(l.key))) {
+        celebrate(`🏆 You finished ${this.info.pack.name}!`,
+          `All ${packLessons.length} lessons done. That's a real achievement.`);
+      } else if (this.info.unit.lessons.every((l) => passed.has(l.key))) {
+        celebrate(`🎉 Unit complete: ${this.info.unit.name}`,
+          `You finished all ${this.info.unit.lessons.length} lessons in this unit. Great work!`);
+      }
+    }
+  }
+
+  hint() {
+    if (this.hintsShown >= this.v.hints.length) return;
+    this.hintsShown++;
+    store.setHints(this.key, this.hintsShown);
+    this.render();
+    this.showTab("lesson");
+    const last = this.lessonPane.lastElementChild;
+    last?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    last?.classList.add("flash");
+    this.updateActions();
+  }
+
+  async solution() {
+    if (!this._solutionUnlocked()) return;
+    const solved = this.solvedNow || this.passed;
+    const v = this.v;
+    let body;
+    if (this.kind === "quiz") {
+      body = v.questions.map((q, n) => `<p><b>Question ${n + 1}.</b></p>${renderMarkdown(q.question)}
+        <p>✓ <b>${escapeHtml(q.choices[q.answer])}</b></p>${q.explain ? `<div class="muted">${renderMarkdown(q.explain)}</div>` : ""}`).join("<hr>");
+    } else {
+      const rows = await python.call("solution_lines", this.key, this.variant);
+      const coloured = highlightLines(rows.map((r) => r[0]).join("\n"));
+      const table = `<div class="table-wrap"><table class="solution-table">${rows.map((r, i) =>
+        `<tr><td class="sol-code"><code>${coloured[i] || "&nbsp;"}</code></td><td class="sol-note">${escapeHtml(r[1])}</td></tr>`).join("")}</table></div>`;
+      body = this.kind === "predict"
+        ? `<p><b>The program prints:</b></p><pre class="output-block"><code>${escapeHtml(v.expected)}</code></pre>
+           <p><b>Why: what each line does</b></p>${table}`
+        : `<p><b>A solution, line by line:</b></p>${table}`;
+    }
+    const intro = `<p>Read it slowly and make sure you understand <b>why</b> each line is there.</p>`;
+    if (!solved) {
+      this.usedSolutionNow = true;
+      store.markHelped(this.key);
+    }
+    openModal(`Solution: ${this.base.title}`, intro + body, [
+      { label: "Close" },
+      { label: APPLY_LABELS[this.kind], primary: true, action: () => this._applySolution() },
+    ]);
+    this.updateActions();
+  }
+
+  _applySolution() {
+    const v = this.v;
+    if (this.kind === "code" || this.kind === "fix") {
+      this.editor.replaceAll(v.solution.replace(/^\n+|\n+$/g, "") + "\n");
+      this.output.clear();
+      this.output.write("The solution is in the editor (Ctrl+Z brings your own code back).\nTap ▶ Run to watch it work.\n", "info");
+      this.showTab("code");
+    } else if (this.kind === "order") {
+      this.orderLines = [...v.order_lines];
+      this._renderOrder();
+      this.showTab("code");
+    } else if (this.kind === "predict") {
+      this.prediction.value = v.expected;
+      this.predictTried = true;
+      this.showTab("code");
+    } else if (this.kind === "quiz") {
+      this._renderQuiz(v.questions.map((q) => q.answer));
+      this.showTab("code");
+    }
+    this._changed();
+    this.updateActions();
+  }
+
+  reset() {
+    const v = this.v;
+    this.output.clear();
+    if (this.kind === "code" || this.kind === "fix") {
+      this.editor.replaceAll(v.starter_code);
+      this.output.write("Code reset to the start. Changed your mind? Press Ctrl+Z (or undo) to get your code back.\n", "info");
+    } else if (this.kind === "predict") {
+      this.prediction.value = "";
+    } else if (this.kind === "order") {
+      this.orderLines = shuffleLines(v.order_lines);
+      this.orderSelected = -1;
+      this._renderOrder();
+    } else if (this.kind === "quiz") {
+      this._renderQuiz([]);
+    }
+    this._changed();
+  }
+
+  newVersion() {
+    if (this.base.variants.length < 2) return;
+    this.variant = (this.variant + 1) % this.base.variants.length;
+    store.setVariant(this.key, this.variant, this._blankAnswer());
+    if (this.kind === "code" || this.kind === "fix") this.editor.replaceAll(this.v.starter_code);
+    else this._setupExercise(null);
+    this.predictTried = false;
+    this.solvedNow = false;
+    this.hintsShown = Math.min(this.hintsShown, this.v.hints.length);
+    this.output.clear();
+    this.output.write(`Version ${this.variant + 1} of ${this.base.variants.length}: same skill, new values.\n`, "info");
+    this.render();
+    this.showTab("lesson");
+    this.updateActions();
+  }
+}
+
+// Shuffle so the lines are never already in the right order.
+function shuffleLines(lines) {
+  if (new Set(lines).size < 2) return [...lines];
+  for (let n = 0; n < 50; n++) {
+    const mixed = [...lines];
+    for (let i = mixed.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [mixed[i], mixed[j]] = [mixed[j], mixed[i]];
+    }
+    if (mixed.join("\n") !== lines.join("\n")) return mixed;
+  }
+  return [...lines.slice(1), lines[0]];
+}
+
+// ----- playground ---------------------------------------------------------------------------------
+
+const PLAYGROUND_KEY = "pytutor.playground";
+
+class PlaygroundScreen {
+  constructor() {
+    titleEl.textContent = "Playground";
+    document.title = "Playground · Python Tutor";
+    view.innerHTML = `
+      <section class="lesson-screen playground" data-tab="code">
+        <div class="toolbar" role="toolbar">
+          <button data-act="run" title="Run the code (F5)"><span class="ic">▶</span><span class="lbl">Run</span></button>
+          <button data-act="stop" hidden><span class="ic">■</span><span class="lbl">Stop</span></button>
+          <button data-act="clear"><span class="ic">🧹</span><span class="lbl">Clear output</span></button>
+          <span class="spacer"></span>
+          <button data-act="reference"><span class="ic">📖</span><span class="lbl">Reference</span></button>
+        </div>
+        <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="code">Code</button>
+          <button role="tab" data-tab="output">Output</button>
+        </nav>
+        <div class="panes">
+          <div class="pane code-pane"><div class="editor-host"></div></div>
+          <div class="pane output-pane"></div>
+        </div>
+      </section>`;
+    this.root = $(".playground");
+    this.output = new Output($(".output-pane", this.root));
+    this.editor = new CodeEditor($(".editor-host", this.root), {
+      onChange: (text) => localStorage.setItem(PLAYGROUND_KEY, text),
+    });
+    this.editor.setFontSize(store.settings.codeSize);
+    this.editor.value = localStorage.getItem(PLAYGROUND_KEY) ??
+      '# Try anything here. Your code is kept on this device.\nname = input("What is your name? ")\nprint(f"Hello, {name}!")\n';
+    setupKeybar(this.editor);
+    this.output.write("Write any Python code, then tap ▶ Run.\n", "info");
+    this.root.querySelectorAll(".tabs button").forEach((b) => { b.onclick = () => this.showTab(b.dataset.tab); });
+    this.root.querySelector(".toolbar").onclick = (e) => {
+      const act = e.target.closest("button")?.dataset.act;
+      if (act === "run") this.run();
+      else if (act === "stop") python.stop();
+      else if (act === "clear") this.output.clear();
+      else if (act === "reference") go("/reference");
+    };
+    this._keys = (e) => { if (e.key === "F5") { e.preventDefault(); this.run(); } };
+    document.addEventListener("keydown", this._keys);
+    this.showTab("code");
+  }
+
+  setCodeSize(px) { this.editor.setFontSize(px); }
+
+  showTab(tab) {
+    this.root.dataset.tab = tab;
+    this.root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  }
+
+  async run() {
+    if (python.isBusy()) return;
+    const [run, stop] = ["run", "stop"].map((a) => $(`[data-act="${a}"]`, this.root));
+    run.hidden = true;
+    stop.hidden = false;
+    this.showTab("output");
+    this.editor.clearErrorLine();
+    await runCode(this.editor.value, this.output, { onLine: (line) => this.editor.markErrorLine(line) });
+    run.hidden = false;
+    stop.hidden = true;
+  }
+
+  leave() {
+    if (python.isBusy()) python.stop();
+    document.removeEventListener("keydown", this._keys);
+    $("#keybar").hidden = true;
+    document.body.classList.remove("keybar-open");
+  }
+}
+
+// ----- reference (cheat sheet) -------------------------------------------------------------------------
+
+class ReferenceScreen {
+  constructor() {
+    titleEl.textContent = "Reference";
+    document.title = "Reference · Python Tutor";
+    this.showAll = false;
+    view.innerHTML = `
+      <section class="reference">
+        <div class="reference-head">
+          <input type="search" class="search" placeholder="Search the reference…" aria-label="Search">
+          <label class="show-all"><input type="checkbox"> Show topics I haven't learned yet</label>
+          <div class="muted small counter"></div>
+        </div>
+        <div class="reference-list markdown"></div>
+      </section>`;
+    this.search = $(".search", view);
+    this.search.oninput = () => this.render();
+    $(".show-all input", view).onchange = (e) => { this.showAll = e.target.checked; this.render(); };
+    this.render();
+  }
+
+  render() {
+    const passed = store.passedKeys();
+    const query = this.search.value.trim().toLowerCase();
+    const entries = course.reference;
+    const unlocked = (e) => !e.unlocked_by || passed.has(e.unlocked_by);
+    const count = entries.filter(unlocked).length;
+    let html = "", section = null, shown = 0;
+    for (const e of entries) {
+      const open = unlocked(e);
+      if ((!open && !this.showAll) || (query && !`${e.title}\n${e.text}\n${e.example}`.toLowerCase().includes(query))) continue;
+      if (e.section !== section) {
+        section = e.section;
+        html += `<h2 class="ref-section">${escapeHtml(section)}</h2>`;
+      }
+      shown++;
+      let md = `### ${open ? "" : "🔒 "}${e.title}\n\n`;
+      if (!open) {
+        const by = lessons.get(e.unlocked_by)?.lesson.title || "a later lesson";
+        md += `*You'll learn this in ${by}.*\n\n`;
+      }
+      md += e.text.trim();
+      if (e.example.trim()) md += "\n\n```python\n" + e.example.replace(/^\n+|\n+$/g, "") + "\n```";
+      html += `<div class="ref-entry ${open ? "" : "locked"}">${renderMarkdown(md)}</div>`;
+    }
+    const locked = entries.length - count;
+    $(".counter", view).textContent = `${count} of ${entries.length} topics unlocked` +
+      (locked ? ` · ${locked} more unlock as you finish lessons` : "") + (shown ? "" : " · nothing matches your search");
+    $(".reference-list", view).innerHTML = html;
+  }
+}
+
+// ----- settings ----------------------------------------------------------------------------------------
+
+function openSettings() {
+  const s = store.settings;
+  const options = [["system", "Match my device (Dark Modern / Light Modern)"],
+    ...Object.entries(THEMES).map(([id, t]) => [id, t.label])];
+  const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+  const { modal } = openModal("Settings", `
+    <label class="field">Theme
+      <select class="theme">${options.map(([id, label]) => `<option value="${id}" ${s.theme === id ? "selected" : ""}>${escapeHtml(label)}</option>`).join("")}</select>
+    </label>
+    <label class="field">Code size <span class="code-size-val">${s.codeSize}px</span>
+      <input type="range" class="code-size" min="10" max="28" value="${s.codeSize}"></label>
+    <label class="field">Text size <span class="text-size-val">${s.textSize}px</span>
+      <input type="range" class="text-size" min="12" max="24" value="${s.textSize}"></label>
+    <h3>Your progress</h3>
+    <p class="muted small">Progress is saved on this device only. Download a backup to move it to another device.</p>
+    <div class="row-buttons">
+      <button class="export">⬇ Download backup</button>
+      <button class="import">⬆ Restore backup</button>
+      <button class="reset-progress danger">Start over</button>
+      <input type="file" class="import-file" accept=".json,application/json" hidden>
+    </div>
+    <h3>Install</h3>
+    <p class="muted small">${isIos ? "On iPhone or iPad: tap the Share button, then <b>Add to Home Screen</b>."
+      : "Use your browser's menu and choose <b>Install app</b> or <b>Add to Home screen</b>."}
+      After the first visit the app works offline. <span class="offline-status"></span></p>
+    <p class="muted small">Live input() in programs: ${python.liveInput ? "✓ on" : "off in this browser (answers are typed in advance)"}.</p>`);
+  const set = (key, value) => { store.settings[key] = value; store.saveSettings(); applySettings(); };
+  $(".theme", modal).onchange = (e) => set("theme", e.target.value);
+  $(".code-size", modal).oninput = (e) => { set("codeSize", Number(e.target.value)); $(".code-size-val", modal).textContent = `${e.target.value}px`; };
+  $(".text-size", modal).oninput = (e) => { set("textSize", Number(e.target.value)); $(".text-size-val", modal).textContent = `${e.target.value}px`; };
+  $(".export", modal).onclick = () => {
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(new Blob([store.exportJson()], { type: "application/json" }));
+    a.download = `python-tutor-progress-${today()}.json`;
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  $(".import", modal).onclick = () => $(".import-file", modal).click();
+  $(".import-file", modal).onchange = async (e) => {
+    const file = e.target.files[0];
+    if (!file) return;
+    try {
+      store.importJson(await file.text());
+      alert("Progress restored.");
+      route();
+    } catch (err) {
+      alert(err.message);
+    }
+  };
+  $(".reset-progress", modal).onclick = () => {
+    if (confirm("Delete all your progress on this device and start over? This can't be undone (unless you downloaded a backup).")) {
+      store.reset();
+      route();
+    }
+  };
+  navigator.serviceWorker?.controller && ($(".offline-status", modal).textContent = "✓ Ready to work offline on this device.");
+}
+
+// ----- wiring --------------------------------------------------------------------------------------------
+
+$("#home-btn").onclick = () => go("/");
+$("#settings-btn").onclick = openSettings;
+window.addEventListener("beforeinstallprompt", (e) => {
+  e.preventDefault();
+  installPrompt = e;
+  const btn = $("#install");
+  if (btn) btn.hidden = false;
+});
+window.addEventListener("pagehide", () => screen?.leave?.());
+document.addEventListener("visibilitychange", () => { if (document.hidden) screen?._saveAnswer?.(); });
+
+export { DEFAULT_SETTINGS };
+main();

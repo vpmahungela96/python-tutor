@@ -1,0 +1,57 @@
+id = "is-even"
+title = "Functions that answer yes or no"
+unit = "Functions"
+order = 4
+
+explanation = '''
+A function can return `True` or `False`. These are handy for questions
+you ask again and again:
+
+```python
+def is_adult(age):
+    if age >= 18:
+        return True
+    else:
+        return False
+```
+
+Since `age >= 18` is already `True` or `False`, you can return it
+directly:
+
+```python
+def is_adult(age):
+    return age >= 18
+```
+
+`return` also **ends** the function immediately. Any code after it in the
+function doesn't run.
+'''
+
+[exercise]
+task = '''
+Write a function `is_even(n)` that returns `True` if `n` is even and
+`False` if it is odd.
+'''
+starter_code = '''
+def is_even(n):
+    pass
+'''
+hints = [
+  "A number is even when n % 2 == 0.",
+  "You can use if/else with two returns.",
+  "Or in one line: return n % 2 == 0",
+]
+solution = '''
+def is_even(n):
+    return n % 2 == 0
+'''
+
+[tests]
+function = "is_even"
+cases = [
+  { args = [4], expect = true },
+  { args = [7], expect = false },
+  { args = [0], expect = true },
+  { args = [-3], expect = false },
+  { args = [100], expect = true },
+]

@@ -1,0 +1,49 @@
+id = "predict-loop-total"
+title = "Predict: a running total"
+unit = "Repetition"
+order = 10
+type = "predict"
+
+explanation = '''
+When you follow a loop in your head, keep track of **every variable after
+each time round** the loop. Writing them in a little table helps:
+
+| i | total |
+|---|-------|
+| 1 | 1     |
+| … | …     |
+
+Remember that `range(1, 4)` gives `1, 2, 3`: it stops **before** 4.
+'''
+
+[exercise]
+task = '''
+What will this program print? Type the output exactly, then click **✓ Check**.
+'''
+code = '''
+total = 0
+for i in range(1, {{end}}):
+    total = total + i
+    print(i, total)
+print("Total:", total)
+'''
+hints = [
+  "range stops before its end number. List the values of i first.",
+  "Each time round: first total grows by i, then i and the new total are printed.",
+  "The last line runs once, after the loop has finished.",
+]
+
+[tests]
+expected_output = "{{out}}"
+
+[[variants]]
+end = 4
+out = "1 1\n2 3\n3 6\nTotal: 6"
+
+[[variants]]
+end = 5
+out = "1 1\n2 3\n3 6\n4 10\nTotal: 10"
+
+[[variants]]
+end = 3
+out = "1 1\n2 3\nTotal: 3"

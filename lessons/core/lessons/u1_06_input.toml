@@ -1,0 +1,51 @@
+id = "input"
+title = "Asking for input"
+unit = "First steps"
+order = 6
+
+explanation = '''
+Programs get more interesting when they react to the user.
+`input()` shows a question, waits for the user to type an answer, and gives
+you the answer as a string:
+
+```python
+colour = input("Favourite colour? ")
+print("I like", colour, "too!")
+```
+
+Notice the space at the end of `"Favourite colour? "`. It keeps the answer
+from sticking to the question.
+
+When you click **Run**, type your answer in the box under the Output panel
+and press Enter.
+'''
+
+[exercise]
+task = '''
+Ask the user `What is your name? ` and then greet them like this:
+
+```
+What is your name? Ana
+Nice to meet you, Ana!
+```
+
+(Here the user typed `Ana`.)
+'''
+starter_code = '''
+# Ask for the name, then print the greeting
+'''
+hints = [
+  'Store the answer in a variable: name = input("What is your name? ")',
+  "To stick the ! straight onto the name, use an f-string or join strings with +.",
+  'Try: print(f"Nice to meet you, {name}!")',
+]
+solution = '''
+name = input("What is your name? ")
+print(f"Nice to meet you, {name}!")
+'''
+
+[tests]
+runs = [
+  { inputs = ["Ana"], expected_output = "What is your name? Ana\nNice to meet you, Ana!" },
+  { inputs = ["Sam"], expected_output = "What is your name? Sam\nNice to meet you, Sam!" },
+]

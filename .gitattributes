@@ -1,0 +1,4 @@
+# Keep line endings as they are (LF) in the repository.
+* text=auto eol=lf
+*.png binary
+*.pypack binary

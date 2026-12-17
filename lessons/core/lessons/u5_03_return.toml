@@ -1,0 +1,59 @@
+id = "first-function"
+title = "Getting answers back: return"
+unit = "Functions"
+order = 3
+
+explanation = '''
+So far your functions have **printed** things. Often you want a function
+to **give back** an answer instead, so the rest of your program can use
+it. That's what `return` does:
+
+```python
+def double(n):
+    return n * 2
+
+result = double(4)
+print(result)          # 8
+print(double(10) + 1)  # 21
+```
+
+What's the difference?
+
+- `print` shows a value on the screen, and that's all.
+- `return` hands the value back to the code that called the function.
+
+A function without `return` gives back `None`, Python's word for
+"nothing".
+'''
+
+[exercise]
+task = '''
+Write a function `add(a, b)` that **returns** the sum of `a` and `b`.
+
+For example, `add(2, 3)` should return `5`.
+
+**Check** calls your function with different numbers to test it.
+'''
+starter_code = '''
+def add(a, b):
+    # Replace "pass" with your code
+    pass
+'''
+hints = [
+  "Use return to send the answer back.",
+  "The answer is a + b.",
+  "The function body should be: return a + b",
+]
+solution = '''
+def add(a, b):
+    return a + b
+'''
+
+[tests]
+function = "add"
+cases = [
+  { args = [2, 3], expect = 5 },
+  { args = [-1, 1], expect = 0 },
+  { args = [10, 25], expect = 35 },
+  { args = [0.5, 0.25], expect = 0.75 },
+]

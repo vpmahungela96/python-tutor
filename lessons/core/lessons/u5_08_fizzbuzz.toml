@@ -1,0 +1,71 @@
+id = "fizzbuzz"
+title = "Project: FizzBuzz"
+unit = "Functions"
+order = 8
+
+explanation = '''
+FizzBuzz is a famous programming puzzle that uses everything you've
+learned: functions, `if`/`elif`/`else`, the `%` operator and `return`.
+
+The rules, for any number:
+
+- divisible by **3 and 5** → `"FizzBuzz"`
+- divisible by **3** → `"Fizz"`
+- divisible by **5** → `"Buzz"`
+- otherwise → the number itself, as a string
+
+The order of your checks matters! 15 divides by 3, so if you test for 3
+first, you'd return `"Fizz"` and never reach `"FizzBuzz"`.
+
+`str(n)` turns a number into a string: `str(7)` is `"7"`.
+
+Once it works, try this in the Playground:
+
+```python
+for n in range(1, 16):
+    print(fizzbuzz(n))
+```
+'''
+
+[exercise]
+task = '''
+Write a function `fizzbuzz(n)` that **returns** `"Fizz"`, `"Buzz"`,
+`"FizzBuzz"` or the number as a string, following the rules above.
+
+- `fizzbuzz(9)` returns `"Fizz"`
+- `fizzbuzz(15)` returns `"FizzBuzz"`
+- `fizzbuzz(7)` returns `"7"`
+'''
+starter_code = '''
+def fizzbuzz(n):
+    pass
+'''
+hints = [
+  "n is divisible by 3 when n % 3 == 0.",
+  "Check the FizzBuzz case (divisible by both 3 and 5) first.",
+  "The last case is: else: return str(n)",
+]
+solution = '''
+def fizzbuzz(n):
+    if n % 3 == 0 and n % 5 == 0:
+        return "FizzBuzz"
+    elif n % 3 == 0:
+        return "Fizz"
+    elif n % 5 == 0:
+        return "Buzz"
+    else:
+        return str(n)
+'''
+
+[tests]
+function = "fizzbuzz"
+cases = [
+  { args = [3], expect = "Fizz" },
+  { args = [9], expect = "Fizz" },
+  { args = [5], expect = "Buzz" },
+  { args = [20], expect = "Buzz" },
+  { args = [15], expect = "FizzBuzz" },
+  { args = [30], expect = "FizzBuzz" },
+  { args = [7], expect = "7" },
+  { args = [1], expect = "1" },
+]

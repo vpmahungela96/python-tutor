@@ -1,0 +1,36 @@
+id = "order-function"
+title = "Put it in order: a greeting function"
+unit = "Functions"
+order = 9
+type = "order"
+
+explanation = '''
+A function must be **defined** (with `def`) before it is **called**, and the
+lines inside it run in order, top to bottom, every time it is called.
+Once Python reaches `return`, the function ends.
+'''
+
+[exercise]
+task = '''
+Put the lines in order so the program prints:
+
+```
+Hello, Ana!
+Hello, Ben!
+```
+'''
+hints = [
+  "The def line comes first: you can't call a function before Python has seen it.",
+  "Inside the function, build the message before you return it.",
+  "The two print lines aren't indented: they call the function after it's defined. Ana comes first.",
+]
+solution = '''
+def greet(name):
+    message = "Hello, " + name + "!"
+    return message
+print(greet("Ana"))
+print(greet("Ben"))
+'''
+
+[tests]
+expected_output = "Hello, Ana!\nHello, Ben!"

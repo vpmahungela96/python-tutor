@@ -1,0 +1,62 @@
+id = "while-loop"
+title = "While loops"
+unit = "Repetition"
+order = 5
+
+explanation = '''
+A `while` loop repeats **as long as** a condition is true:
+
+```python
+energy = 3
+while energy > 0:
+    print("Running... energy", energy)
+    energy -= 1        # same as energy = energy - 1
+print("Time to rest")
+```
+
+Use `for` when you know how many times to repeat, and `while` when you
+repeat **until something happens**.
+
+⚠️ Make sure something inside the loop changes the condition. If
+`energy` never went down, the loop would run forever. (Don't worry: this
+app stops a program that runs too long.)
+'''
+
+[exercise]
+task = '''
+The starter code sets `count` to {{n}}. Use a `while` loop to count down to
+1, printing each number, then print `Liftoff!`.
+'''
+starter_code = '''
+count = {{n}}
+
+# Count down with a while loop, then print Liftoff!
+'''
+hints = [
+  "The loop should continue while count > 0.",
+  "Inside the loop: print(count), then count -= 1",
+  'After the loop (not indented): print("Liftoff!")',
+]
+solution = '''
+count = {{n}}
+while count > 0:
+    print(count)
+    count -= 1
+print("Liftoff!")
+'''
+
+[tests]
+expected_output = "{{output}}"
+must_use = ["while"]
+
+[[variants]]
+n = 5
+output = "5\n4\n3\n2\n1\nLiftoff!"
+
+[[variants]]
+n = 3
+output = "3\n2\n1\nLiftoff!"
+
+[[variants]]
+n = 10
+output = "10\n9\n8\n7\n6\n5\n4\n3\n2\n1\nLiftoff!"

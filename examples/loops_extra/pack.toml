@@ -1,0 +1,6 @@
+id = "loops-extra"
+name = "Extra loop practice"
+author = "Python Tutor examples"
+version = "1.0"
+description = "An example lesson pack showing how to write your own lessons."
+units = ["Loop practice"]

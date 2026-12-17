@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+  <title>Python Tutor</title>
+  <meta name="description" content="Learn Python step by step: short lessons, a code editor and instant feedback. Works offline.">
+  <meta name="theme-color" content="#181818">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="icons/icon-192.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Python Tutor">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="titlebar">
+    <button id="home-btn" class="icon-btn" hidden aria-label="Home">← <span class="lbl">Home</span></button>
+    <div id="title" class="title">Python Tutor</div>
+    <button id="settings-btn" class="icon-btn" aria-label="Settings" title="Settings">⚙</button>
+  </header>
+
+  <main id="view"></main>
+
+  <div id="loading" class="loading">
+    <div class="loading-box">
+      <div class="logo">&gt;_</div>
+      <h1>Python Tutor</h1>
+      <div class="spinner" aria-hidden="true"></div>
+      <p id="loading-status">Getting ready…</p>
+      <p id="loading-tip" class="muted small">The first visit downloads Python (about 13 MB). After that it starts quickly and works offline.</p>
+      <noscript><p>Python Tutor needs JavaScript turned on.</p></noscript>
+    </div>
+  </div>
+
+  <div id="keybar" class="keybar" hidden></div>
+  <div id="modal-root"></div>
+
+  <script>
+    // Live input() needs the page to be "cross-origin isolated". sw.js adds the
+    // headers that make it so (and keeps the app working offline). On the very
+    // first visit the page reloads once, after the service worker takes over.
+    (async () => {
+      const start = () => import("./js/app.js");
+      if (!("serviceWorker" in navigator) || !window.isSecureContext) return start();
+      try {
+        await navigator.serviceWorker.register("./sw.js");
+      } catch (err) {
+        console.warn("Service worker not available:", err);
+        return start();
+      }
+      if (window.crossOriginIsolated || navigator.serviceWorker.controller) return start();
+      if (sessionStorage.getItem("pytutor-reloaded")) return start();   // reload didn't help: carry on
+      const reload = () => { sessionStorage.setItem("pytutor-reloaded", "1"); location.reload(); };
+      navigator.serviceWorker.addEventListener("controllerchange", reload);
+      setTimeout(start, 6000);                                          // never wait forever
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,59 @@
+id = "average-function"
+title = "Functions and lists"
+unit = "Functions"
+order = 6
+
+explanation = '''
+Functions can take a whole list as a parameter:
+
+```python
+def longest_word(words):
+    best = words[0]
+    for word in words:
+        if len(word) > len(best):
+            best = word
+    return best
+
+print(longest_word(["hi", "elephant", "cat"]))   # elephant
+```
+
+Good functions handle tricky inputs too. What should happen with an
+**empty** list? Think about these **edge cases** when you write a
+function. Here, `words[0]` would crash on an empty list!
+'''
+
+[exercise]
+task = '''
+Write a function `average(numbers)` that returns the average of a list of
+numbers.
+
+If the list is **empty**, return `0` (instead of crashing by dividing by
+zero).
+
+- `average([2, 4, 6])` returns `4`
+- `average([])` returns `0`
+'''
+starter_code = '''
+def average(numbers):
+    pass
+'''
+hints = [
+  "The average is sum(numbers) / len(numbers).",
+  "Check for an empty list first: if len(numbers) == 0: return 0",
+  "Put the empty check before the division, so you never divide by zero.",
+]
+solution = '''
+def average(numbers):
+    if len(numbers) == 0:
+        return 0
+    return sum(numbers) / len(numbers)
+'''
+
+[tests]
+function = "average"
+cases = [
+  { args = [[2, 4, 6]], expect = 4 },
+  { args = [[5]], expect = 5 },
+  { args = [[1, 2]], expect = 1.5 },
+  { args = [[]], expect = 0 },
+]

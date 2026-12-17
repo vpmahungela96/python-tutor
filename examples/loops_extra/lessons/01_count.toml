@@ -1,0 +1,32 @@
+id = "count-to-five"
+title = "Counting with for loops"
+unit = "Loop practice"
+order = 1
+
+explanation = '''
+A `for` loop repeats code once for each item.
+
+```python
+for n in range(3):
+    print(n)
+```
+
+This prints 0, 1, 2. `range(3)` starts at 0 and stops *before* 3.
+'''
+
+[exercise]
+task = "Print the numbers 1 to 5, one per line, using a `for` loop."
+starter_code = '''
+# write your loop here
+'''
+hints = [
+  "range() can take a start and an end.",
+  "range(1, 6) gives 1, 2, 3, 4, 5.",
+]
+solution = '''
+for n in range(1, 6):
+    print(n)
+'''
+
+[tests]
+expected_output = "1\n2\n3\n4\n5"

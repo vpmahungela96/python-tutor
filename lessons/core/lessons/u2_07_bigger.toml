@@ -1,0 +1,67 @@
+id = "bigger-number"
+title = "Which is bigger?"
+unit = "Decisions"
+order = 7
+
+explanation = '''
+Real decisions often have three outcomes. Think about **all** the
+possibilities before you write code. Comparing two numbers `a` and `b`
+gives exactly three:
+
+1. `a` is bigger
+2. `b` is bigger
+3. they're equal
+
+```python
+if a > b:
+    ...
+elif b > a:
+    ...
+else:
+    ...   # the only possibility left: they're equal
+```
+
+Testing your program with each possibility is a good habit, and that's
+exactly what **Check** does.
+'''
+
+[exercise]
+task = '''
+Ask for two whole numbers, then print the bigger one, or
+`They are equal` if they are the same:
+
+```
+First number: 3
+Second number: 9
+Bigger: 9
+```
+'''
+starter_code = '''
+a = int(input("First number: "))
+b = int(input("Second number: "))
+
+# Print the bigger number, or that they are equal
+'''
+hints = [
+  "There are three cases: a is bigger, b is bigger, or they're equal.",
+  "Use if a > b:, then elif b > a:, then else:",
+  'In the first case print(f"Bigger: {a}")',
+]
+solution = '''
+a = int(input("First number: "))
+b = int(input("Second number: "))
+if a > b:
+    print(f"Bigger: {a}")
+elif b > a:
+    print(f"Bigger: {b}")
+else:
+    print("They are equal")
+'''
+
+[tests]
+runs = [
+  { inputs = ["3", "9"], expected_output = "First number: 3\nSecond number: 9\nBigger: 9" },
+  { inputs = ["10", "2"], expected_output = "First number: 10\nSecond number: 2\nBigger: 10" },
+  { inputs = ["5", "5"], expected_output = "First number: 5\nSecond number: 5\nThey are equal" },
+]
+must_use = ["if"]

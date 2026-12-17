@@ -1,0 +1,62 @@
+id = "dictionaries"
+title = "Dictionaries"
+unit = "Collections"
+order = 6
+
+explanation = '''
+A **dictionary** stores pairs: a **key** and its **value**. It works like
+a real dictionary, where you look up a word (the key) to find its meaning
+(the value).
+
+```python
+capitals = {"France": "Paris", "Japan": "Tokyo"}
+print(capitals["Japan"])        # Tokyo
+```
+
+Add or change an entry by assigning to a key:
+
+```python
+capitals["Kenya"] = "Nairobi"   # adds a new pair
+print(len(capitals))            # 3
+```
+
+Check whether a key exists with `in`:
+
+```python
+if "Peru" in capitals:
+    print("Found it")
+```
+'''
+
+[exercise]
+task = '''
+The starter code has a dictionary of ages.
+
+1. Look up Sam's age and print `Sam is 14`.
+2. Add `"Lee"` with age `10` to the dictionary.
+3. Print how many people are in the dictionary now, like `4 people`.
+'''
+starter_code = '''
+ages = {"Ana": 12, "Sam": 14, "Mia": 9}
+
+# 1. Print Sam's age
+
+# 2. Add Lee, age 10
+
+# 3. Print how many people there are
+'''
+hints = [
+  "ages[\"Sam\"] gives Sam's age.",
+  'Add a new entry with: ages["Lee"] = 10',
+  'print(f"{len(ages)} people")',
+]
+solution = '''
+ages = {"Ana": 12, "Sam": 14, "Mia": 9}
+print("Sam is", ages["Sam"])
+ages["Lee"] = 10
+print(f"{len(ages)} people")
+'''
+
+[tests]
+expected_output = "Sam is 14\n4 people"
+must_use = ["len"]

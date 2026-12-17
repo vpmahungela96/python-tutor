@@ -1,0 +1,68 @@
+id = "and-or-not"
+title = "Combining conditions: and, or, not"
+unit = "Decisions"
+order = 5
+
+explanation = '''
+You can combine conditions:
+
+- `and`: **both** must be true
+- `or`: **at least one** must be true
+- `not`: flips `True` to `False` and back
+
+```python
+age = 25
+has_ticket = True
+
+if age >= 18 and has_ticket:
+    print("Welcome to the concert!")
+
+day = "Saturday"
+if day == "Saturday" or day == "Sunday":
+    print("Weekend!")
+```
+
+To check if a number is in a range, Python lets you chain comparisons:
+
+```python
+if 1 <= month <= 12:
+    print("Valid month")
+```
+'''
+
+[exercise]
+task = '''
+Ask `Age: `. Print `Teenager` if the age is from 13 to 19 (including both),
+otherwise print `Not a teenager`.
+
+```
+Age: 15
+Teenager
+```
+'''
+starter_code = '''
+age = int(input("Age: "))
+
+# Check if age is between 13 and 19
+'''
+hints = [
+  "You need two conditions: age >= 13 and age <= 19.",
+  "Combine them with and, or chain them: 13 <= age <= 19",
+  "if 13 <= age <= 19:  →  print(\"Teenager\"), else:  →  print(\"Not a teenager\")",
+]
+solution = '''
+age = int(input("Age: "))
+if age >= 13 and age <= 19:
+    print("Teenager")
+else:
+    print("Not a teenager")
+'''
+
+[tests]
+runs = [
+  { inputs = ["13"], expected_output = "Age: 13\nTeenager" },
+  { inputs = ["19"], expected_output = "Age: 19\nTeenager" },
+  { inputs = ["12"], expected_output = "Age: 12\nNot a teenager" },
+  { inputs = ["20"], expected_output = "Age: 20\nNot a teenager" },
+]
+must_use = ["if"]

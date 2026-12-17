@@ -1,0 +1,69 @@
+id = "strings-fstrings"
+title = "Strings and f-strings"
+unit = "First steps"
+order = 5
+
+explanation = '''
+You can join strings together with `+`:
+
+```python
+first = "Ada"
+last = "Lovelace"
+print(first + " " + last)     # Ada Lovelace
+```
+
+But `+` can't join a string and a number: `"I am " + 12` causes an error.
+
+An **f-string** is the easy way to mix text and values. Put an `f` before
+the opening quote, then write variable names inside `{curly brackets}`:
+
+```python
+name = "Ada"
+age = 36
+print(f"{name} is {age} years old")   # Ada is 36 years old
+```
+
+You can even do maths inside the brackets: `f"Next year: {age + 1}"`.
+'''
+
+[exercise]
+task = '''
+The starter code has two variables, `name` and `age`.
+Use an **f-string** to print:
+
+```
+My name is {{name}} and I am {{age}} years old.
+```
+'''
+starter_code = '''
+name = "{{name}}"
+age = {{age}}
+
+# Use an f-string to print the sentence
+'''
+hints = [
+  'An f-string starts with f right before the quote: f"..."',
+  "Put each variable name inside curly brackets, like {name}.",
+  'Try: print(f"My name is {name} and I am {age} years old.")',
+]
+solution = '''
+name = "{{name}}"
+age = {{age}}
+print(f"My name is {name} and I am {age} years old.")
+'''
+
+[tests]
+expected_output = "My name is {{name}} and I am {{age}} years old."
+must_use = ["fstring"]
+
+[[variants]]
+name = "Ada"
+age = 36
+
+[[variants]]
+name = "Tom"
+age = 12
+
+[[variants]]
+name = "Mia"
+age = 9

@@ -1,0 +1,52 @@
+id = "printing-lines"
+title = "Printing several lines"
+unit = "First steps"
+order = 2
+
+explanation = '''
+Python runs your code **from top to bottom**, one line at a time.
+Each `print()` starts on a new line:
+
+```python
+print("One")
+print("Two")
+print()          # an empty print() makes a blank line
+print("Three")
+```
+
+What if your text contains an apostrophe, like *I'm*? Wrap the string in
+double quotes, so the apostrophe inside doesn't end it:
+
+```python
+print("I'm happy")
+```
+'''
+
+[exercise]
+task = '''
+Print this poem exactly, one line at a time:
+
+```
+Roses are red,
+Violets are blue,
+I'm learning Python,
+And so can you!
+```
+'''
+starter_code = '''
+# Print the poem, one line at a time
+'''
+hints = [
+  "Use one print() for each line of the poem.",
+  "Copy each line carefully: commas and the ! count too.",
+  "The third line has an apostrophe, so use double quotes: print(\"I'm learning Python,\")",
+]
+solution = '''
+print("Roses are red,")
+print("Violets are blue,")
+print("I'm learning Python,")
+print("And so can you!")
+'''
+
+[tests]
+expected_output = "Roses are red,\nViolets are blue,\nI'm learning Python,\nAnd so can you!"

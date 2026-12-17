@@ -1,0 +1,57 @@
+id = "lists-intro"
+title = "Lists"
+unit = "Collections"
+order = 1
+
+explanation = '''
+A **list** stores many values in one variable, in order. Write it with
+square brackets:
+
+```python
+colours = ["red", "green", "blue"]
+```
+
+Each item has a position number, called its **index**, and counting
+**starts at 0**:
+
+```python
+print(colours[0])    # red     (the first item)
+print(colours[2])    # blue
+print(colours[-1])   # blue    (negative numbers count from the end)
+```
+
+`len()` tells you how many items are in a list:
+
+```python
+print(len(colours))  # 3
+```
+'''
+
+[exercise]
+task = '''
+The starter code has a list of fruits. Print, on separate lines:
+
+1. the first fruit
+2. the last fruit
+3. how many fruits there are, like `4 fruits`
+'''
+starter_code = '''
+fruits = ["apple", "banana", "cherry", "mango"]
+
+# Print the first fruit, the last fruit, and how many there are
+'''
+hints = [
+  "The first item is fruits[0].",
+  "The last item is fruits[-1].",
+  'print(f"{len(fruits)} fruits")',
+]
+solution = '''
+fruits = ["apple", "banana", "cherry", "mango"]
+print(fruits[0])
+print(fruits[-1])
+print(f"{len(fruits)} fruits")
+'''
+
+[tests]
+expected_output = "apple\nmango\n4 fruits"
+must_use = ["len"]

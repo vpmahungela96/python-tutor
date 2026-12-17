@@ -1,0 +1,71 @@
+id = "elif"
+title = "More choices with elif"
+unit = "Decisions"
+order = 4
+
+explanation = '''
+When there are more than two possibilities, use `elif` (short for
+"else if"):
+
+```python
+hour = 14
+if hour < 12:
+    print("Good morning")
+elif hour < 18:
+    print("Good afternoon")
+else:
+    print("Good evening")
+```
+
+Python checks the conditions **from top to bottom** and runs only the
+**first** one that is true. That's why `hour < 18` here really means
+"between 12 and 17": smaller hours were already caught by the line above.
+'''
+
+[exercise]
+task = '''
+Ask `Score: ` and print the grade:
+
+| Score | Grade |
+|---|---|
+| 90 or more | A |
+| 70 to 89 | B |
+| 50 to 69 | C |
+| below 50 | F |
+
+```
+Score: 75
+Grade: B
+```
+'''
+starter_code = '''
+score = int(input("Score: "))
+
+# Use if / elif / else to print the grade
+'''
+hints = [
+  "Start with the highest grade: if score >= 90:",
+  "Then elif score >= 70:, then elif score >= 50:, then else:",
+  'Each branch prints something like: print("Grade: A")',
+]
+solution = '''
+score = int(input("Score: "))
+if score >= 90:
+    print("Grade: A")
+elif score >= 70:
+    print("Grade: B")
+elif score >= 50:
+    print("Grade: C")
+else:
+    print("Grade: F")
+'''
+
+[tests]
+runs = [
+  { inputs = ["95"], expected_output = "Score: 95\nGrade: A" },
+  { inputs = ["90"], expected_output = "Score: 90\nGrade: A" },
+  { inputs = ["75"], expected_output = "Score: 75\nGrade: B" },
+  { inputs = ["50"], expected_output = "Score: 50\nGrade: C" },
+  { inputs = ["12"], expected_output = "Score: 12\nGrade: F" },
+]
+must_use = ["if"]
