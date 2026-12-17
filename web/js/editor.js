@@ -4,14 +4,27 @@
 // Like VS Code: line numbers, an outline around the current line, selected
 // text keeps its colours, Enter keeps the indent (and adds one after ":"),
 // Tab / Shift+Tab indent, Backspace removes a whole indent, Ctrl+/ comments lines.
+// Like the desktop app: a list of suggested words while typing (complete.js).
 
-import { highlightLines } from "./highlight.js";
+import { suggest, insertion, wordBefore } from "./complete.js";
+import { CONTROL, escapeHtml, highlightLines, nameKind } from "./highlight.js";
 
 const INDENT = "    ";
+const VISIBLE_ROWS = 8;
+
+// The syntax colour a suggested name would have in the code (as on the desktop).
+function kindColour(s) {
+  if (s.kind === "keyword") return CONTROL.has(s.text) ? "control" : "keyword";
+  if (s.kind === "module") return "class";
+  if (s.kind === "function" || s.kind === "method") return "function";
+  if (s.kind === "built-in") return nameKind(s.text, 0, s.text.length, s.text);
+  return "variable";
+}
 
 export class CodeEditor {
-  constructor(host, { onChange = () => {}, readOnly = false } = {}) {
+  constructor(host, { onChange = () => {}, readOnly = false, canSuggest = () => true } = {}) {
     this.onChange = onChange;
+    this.canSuggest = canSuggest;
     host.classList.add("editor");
     host.innerHTML = `
       <div class="editor-scroll">
@@ -25,7 +38,12 @@ export class CodeEditor {
             <pre class="code-layer" aria-hidden="true"></pre>
           </div>
         </div>
-      </div>`;
+      </div>
+      <div class="suggest" hidden role="listbox" aria-label="Suggestions">
+        <ul class="suggest-list"></ul>
+        <div class="suggest-detail"></div>
+      </div>
+      <span class="measure" aria-hidden="true">0000000000</span>`;
     this.host = host;
     this.scroll = host.querySelector(".editor-scroll");
     this.gutter = host.querySelector(".gutter");
@@ -37,11 +55,32 @@ export class CodeEditor {
     this.readOnly = readOnly;
     this.input.readOnly = readOnly;
     this._frame = 0;
+    this.popup = host.querySelector(".suggest");
+    this.popupList = host.querySelector(".suggest-list");
+    this.popupDetail = host.querySelector(".suggest-detail");
+    this.items = [];
+    this.selected = 0;
+    this.forced = false;          // opened with Ctrl+Space: keep it open while typing
 
-    this.input.addEventListener("input", () => {
+    this.input.addEventListener("input", (e) => {
       this.clearErrorLine();
       this._schedule();
+      this._revealCaret();
+      this._afterInput(e);
       this.onChange(this.value);
+    });
+    // Tapping or clicking a suggestion must not take the focus from the code.
+    this.popup.addEventListener("pointerdown", (e) => e.preventDefault());
+    this.popupList.addEventListener("click", (e) => {
+      const li = e.target.closest("li");
+      if (!li) return;
+      this.selected = Number(li.dataset.index);
+      this.acceptSuggestion();
+    });
+    this.input.addEventListener("blur", () => this.hideSuggestions());
+    this.input.addEventListener("pointerdown", () => this.hideSuggestions());
+    this.scroll.addEventListener("scroll", () => {
+      if (this.suggestionsVisible() && performance.now() - this._shownAt > 150) this.hideSuggestions();
     });
     this.input.addEventListener("beforeinput", (e) => this._beforeInput(e));
     this.input.addEventListener("keydown", (e) => this._keyDown(e));
@@ -79,6 +118,7 @@ export class CodeEditor {
   }
 
   setReadOnly(readOnly) {
+    if (readOnly) this.hideSuggestions();
     this.readOnly = readOnly;
     this.input.readOnly = readOnly;
     this.host.classList.toggle("read-only", readOnly);
@@ -196,6 +236,7 @@ export class CodeEditor {
 
   _keyDown(e) {
     if (this.readOnly) return;
+    if (this._suggestionKey(e)) return;
     if (e.key === "Tab") {
       e.preventDefault();
       this._indent(e.shiftKey);
@@ -245,5 +286,141 @@ export class CodeEditor {
       return l.slice(0, indent) + "# " + l.slice(indent);
     });
     this._replaceLines(from, to, changed);
+  }
+
+  // ----- word suggestions (auto-complete) ------------------------------------
+
+  suggestionsVisible() {
+    return !this.popup.hidden;
+  }
+
+  hideSuggestions() {
+    this.popup.hidden = true;
+    this.items = [];
+    this.forced = false;
+  }
+
+  // Show, narrow or hide the list for the word at the cursor.
+  updateSuggestions(forced = false) {
+    const { selectionStart: start, selectionEnd: end } = this.input;
+    if (this.readOnly || !this.canSuggest() || start !== end) { this.hideSuggestions(); return; }
+    forced = forced || this.forced;
+    const [, items] = suggest(this.value, start, forced);
+    if (!items.length) { this.hideSuggestions(); return; }
+    this.forced = forced;
+    this.items = items;
+    this.selected = 0;
+    this.popupList.innerHTML = items.map((s, i) => `
+      <li data-index="${i}" role="option"><span class="tk-${kindColour(s)}">${escapeHtml(s.text)}${s.call ? "()" : ""}</span>
+        <span class="suggest-kind">${s.kind}</span></li>`).join("");
+    this.popup.hidden = false;
+    this._shownAt = performance.now();
+    this._select(0);
+    this._placePopup();
+  }
+
+  acceptSuggestion() {
+    const choice = this.items[this.selected];
+    this.hideSuggestions();
+    if (!choice) return;
+    const pos = this.input.selectionStart;
+    const [, start] = wordBefore(this.value, pos);
+    const [text, back] = insertion(choice, this.value[pos] ?? "");
+    this.input.focus({ preventScroll: true });
+    this.input.setSelectionRange(start, pos);
+    this._accepting = true;        // the inserted word mustn't reopen the list
+    try { this._insert(text); } finally { this._accepting = false; }
+    const caret = this.input.selectionStart - back;
+    this.input.setSelectionRange(caret, caret);
+    this.hideSuggestions();
+    this._updateCurrentLine();
+  }
+
+  // After each change: update the list for letters, digits, "_" and ".",
+  // or Backspace while it's open; anything else (space, brackets...) closes it.
+  _afterInput(e) {
+    if (this._accepting) return;
+    const wasOpen = this.suggestionsVisible();
+    const type = e.inputType || "";
+    const last = (e.data || "").slice(-1);
+    const typedWord = type.startsWith("insert") && last && /[\p{L}\p{N}_.]/u.test(last);
+    if (typedWord || (wasOpen && type.startsWith("delete"))) this.updateSuggestions();
+    else if (wasOpen) this.hideSuggestions();
+  }
+
+  // Keys the open list uses. Returns true if handled.
+  _suggestionKey(e) {
+    if (e.ctrlKey && (e.key === " " || e.code === "Space")) {
+      e.preventDefault();
+      this.updateSuggestions(true);
+      return true;
+    }
+    if (!this.suggestionsVisible()) return false;
+    const moves = { ArrowUp: -1, ArrowDown: 1, PageUp: -VISIBLE_ROWS, PageDown: VISIBLE_ROWS };
+    if (e.key in moves) {
+      e.preventDefault();
+      this._select(Math.max(0, Math.min(this.items.length - 1, this.selected + moves[e.key])));
+      return true;
+    }
+    if (e.key === "Enter" || e.key === "Tab") {
+      e.preventDefault();
+      this.acceptSuggestion();
+      return true;
+    }
+    if (e.key === "Escape") {
+      e.preventDefault();
+      this.hideSuggestions();
+      return true;
+    }
+    if (["ArrowLeft", "ArrowRight", "Home", "End"].includes(e.key)) this.hideSuggestions();
+    return false;
+  }
+
+  _select(index) {
+    this.selected = index;
+    const rows = this.popupList.children;
+    for (let i = 0; i < rows.length; i++) rows[i].classList.toggle("selected", i === index);
+    rows[index]?.scrollIntoView({ block: "nearest" });
+    const detail = this.items[index]?.detail || "";
+    this.popupDetail.textContent = detail;
+    this.popupDetail.hidden = !detail;
+  }
+
+  // Where the cursor is, in pixels, inside the scrolling area's content.
+  _caretPosition() {
+    const pos = this.input.selectionEnd;
+    const lineStart = this._lineStart(pos);
+    const line = this.value.slice(0, pos).split("\n").length - 1;
+    let column = 0;
+    for (const ch of this.value.slice(lineStart, pos)) column = ch === "\t" ? column + 4 - (column % 4) : column + 1;
+    const charWidth = this.host.querySelector(".measure").getBoundingClientRect().width / 10;
+    const pad = parseFloat(getComputedStyle(this.host).getPropertyValue("--code-pad")) || 6;
+    return { x: this.gutter.offsetWidth + 4 + column * charWidth, y: pad + line * this.lineHeight, charWidth };
+  }
+
+  // Scroll sideways so the cursor isn't hidden (after Enter at the end of a long line).
+  _revealCaret() {
+    if (document.activeElement !== this.input) return;
+    const { x, charWidth } = this._caretPosition();
+    const left = this.scroll.scrollLeft, width = this.scroll.clientWidth;
+    const gutter = this.gutter.offsetWidth;
+    if (x < left + gutter + 4 * charWidth) this.scroll.scrollLeft = Math.max(0, x - gutter - 4 * charWidth);
+    else if (x > left + width - 2 * charWidth) this.scroll.scrollLeft = x - width + 4 * charWidth;
+  }
+
+  // Under the cursor (or above it when there's no room below).
+  _placePopup() {
+    const { x: caretX, y } = this._caretPosition();
+    const hostWidth = this.host.clientWidth;
+    const width = Math.min(360, Math.max(200, hostWidth - 12));
+    const x = Math.max(4, Math.min(caretX - this.scroll.scrollLeft, hostWidth - width - 4));
+    const lineTop = y - this.scroll.scrollTop;
+    this.popup.style.width = `${width}px`;
+    this.popup.style.left = `${x}px`;
+    this.popup.style.top = `${lineTop + this.lineHeight + 2}px`;
+    const height = this.popup.offsetHeight;
+    if (lineTop + this.lineHeight + 2 + height > this.host.clientHeight && lineTop - height - 2 > 0) {
+      this.popup.style.top = `${lineTop - height - 2}px`;
+    }
   }
 }

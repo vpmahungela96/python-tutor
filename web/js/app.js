@@ -397,7 +397,8 @@ class LessonScreen {
     this.root = $(".lesson-screen");
     this.lessonPane = $(".lesson-pane", this.root);
     this.output = new Output($(".output-pane", this.root));
-    this.editor = new CodeEditor($(".editor-host", this.root), { onChange: () => this._changed() });
+    this.editor = new CodeEditor($(".editor-host", this.root), {
+      onChange: () => this._changed(), canSuggest: () => store.settings.suggestions });
     this.editor.setFontSize(store.settings.codeSize);
     setupKeybar(this.editor);
     this.prediction = $("#prediction");
@@ -898,6 +899,7 @@ class PlaygroundScreen {
     this.root = $(".playground");
     this.output = new Output($(".output-pane", this.root));
     this.editor = new CodeEditor($(".editor-host", this.root), {
+      canSuggest: () => store.settings.suggestions,
       onChange: (text) => localStorage.setItem(PLAYGROUND_KEY, text),
     });
     this.editor.setFontSize(store.settings.codeSize);
@@ -1013,6 +1015,10 @@ function openSettings() {
       <input type="range" class="code-size" min="10" max="28" value="${s.codeSize}"></label>
     <label class="field">Text size <span class="text-size-val">${s.textSize}px</span>
       <input type="range" class="text-size" min="12" max="24" value="${s.textSize}"></label>
+    <label class="check"><input type="checkbox" class="suggestions" ${s.suggestions ? "checked" : ""}>
+      Suggest words while typing</label>
+    <p class="muted small">A list of matching names (your variables and functions, Python's built-in
+      functions and keywords) appears as you type. Enter or Tab (or a tap) puts it in. Ctrl+Space opens it any time.</p>
     <h3>Your progress</h3>
     <p class="muted small">Progress is saved on this device only. Download a backup to move it to another device.</p>
     <div class="row-buttons">
@@ -1029,6 +1035,7 @@ function openSettings() {
   const set = (key, value) => { store.settings[key] = value; store.saveSettings(); applySettings(); };
   $(".theme", modal).onchange = (e) => set("theme", e.target.value);
   $(".code-size", modal).oninput = (e) => { set("codeSize", Number(e.target.value)); $(".code-size-val", modal).textContent = `${e.target.value}px`; };
+  $(".suggestions", modal).onchange = (e) => set("suggestions", e.target.checked);
   $(".text-size", modal).oninput = (e) => { set("textSize", Number(e.target.value)); $(".text-size-val", modal).textContent = `${e.target.value}px`; };
   $(".export", modal).onclick = () => {
     const a = document.createElement("a");

@@ -7,7 +7,7 @@
 // Kinds: control keyword operator function class variable string escape comment number
 // (colours per theme live in themes.js as CSS variables --tk-<kind>).
 
-const CONTROL = new Set(("if elif else for while break continue return import from as try except " +
+export const CONTROL = new Set(("if elif else for while break continue return import from as try except " +
   "finally raise with yield pass await assert del match case").split(" "));
 const KWLIST = ("False None True and as assert async await break class continue def del elif else " +
   "except finally for from global if import in is lambda nonlocal not or pass raise return try " +
@@ -50,7 +50,7 @@ function matchAt(re, text, i) {
 const isIdentChar = (ch) => /\w/.test(ch);
 const isUpper = (s) => s === s.toUpperCase() && s !== s.toLowerCase();
 
-function nameKind(text, start, end, name) {
+export function nameKind(text, start, end, name) {
   if (CONTROL.has(name)) return "control";
   if (KEYWORDS.has(name)) return "keyword";
   const before = text.slice(0, start);

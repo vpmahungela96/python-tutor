@@ -83,7 +83,7 @@ def build_python_zip(dest: Path) -> None:
 def build() -> Path:
     if OUT.exists():
         shutil.rmtree(OUT)
-    shutil.copytree(WEB, OUT, ignore=shutil.ignore_patterns("py", "__pycache__", ".*"))
+    shutil.copytree(WEB, OUT, ignore=shutil.ignore_patterns("py", "tests", "__pycache__", ".*"))
     build_python_zip(OUT / "python.zip")
     copy_pyodide(OUT / "pyodide")
     (OUT / ".nojekyll").write_text("")          # serve files as they are
