@@ -1,11 +1,11 @@
-"""Home screen: overall progress, Continue button, and the list of lessons."""
+"""Home screen: one tab per lesson pack, with its progress, Continue button and lessons."""
 
 from datetime import date, timedelta
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QBrush, QFont
 from PySide6.QtWidgets import (QHBoxLayout, QHeaderView, QLabel, QMenu, QProgressBar,
-                               QPushButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
+                               QPushButton, QTabBar, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
                                QWidget)
 
 from course import Library
@@ -13,7 +13,7 @@ from progress import ProgressStore
 
 from .theme import theme
 
-ROLE = Qt.UserRole  # stores ("pack", id, builtin) / ("lesson", key)
+ROLE = Qt.UserRole  # stores ("unit",) / ("lesson", key)
 KIND_ICONS = {"fix": "🐞", "predict": "🔮", "order": "🧩", "quiz": "❓"}
 
 
@@ -27,6 +27,9 @@ class HomeScreen(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self._continue_key: str | None = None
+        self._library: Library | None = None
+        self._progress: ProgressStore | None = None
+        self._pack_id: str | None = None    # the pack whose tab is showing
 
         title = QLabel("Python Tutor")
         title.setStyleSheet("font-size: 24pt; font-weight: bold;")
@@ -61,6 +64,17 @@ class HomeScreen(QWidget):
         self.warning.setWordWrap(True)
         self.warning.hide()
 
+        # One tab per lesson pack: the built-in course, other built-in plans, then imports.
+        self.tabs = QTabBar()
+        self.tabs.setDocumentMode(True)
+        self.tabs.setExpanding(False)
+        self.tabs.setDrawBase(True)
+        self.tabs.currentChanged.connect(self._tab_changed)
+        self.tabs.setContextMenuPolicy(Qt.CustomContextMenu)
+        self.tabs.customContextMenuRequested.connect(self._tab_menu)
+        self.pack_info = QLabel()
+        self.pack_info.setWordWrap(True)
+
         self.tree = QTreeWidget()
         self.tree.setHeaderLabels(["Lesson", "Status"])
         self.tree.header().setSectionResizeMode(0, QHeaderView.Stretch)
@@ -77,7 +91,10 @@ class HomeScreen(QWidget):
         layout.setContentsMargins(24, 18, 24, 18)
         layout.addWidget(title)
         layout.addWidget(self.subtitle)
-        layout.addSpacing(10)
+        layout.addSpacing(8)
+        layout.addWidget(self.tabs)
+        layout.addWidget(self.pack_info)
+        layout.addSpacing(4)
         layout.addWidget(self.progress_label)
         layout.addWidget(self.progress_bar)
         layout.addWidget(self.stats_label)
@@ -93,6 +110,8 @@ class HomeScreen(QWidget):
         self.subtitle.setStyleSheet(f"font-size: 11pt; color: {c('muted')};")
         self.stats_label.setStyleSheet("font-size: 10pt; padding-top: 4px;")
         self.hint.setStyleSheet(f"color: {c('muted')};")
+        self.pack_info.setStyleSheet(f"color: {c('muted')}; padding-top: 6px;")
+        self.tabs.setStyleSheet("QTabBar { font-size: 11pt; } QTabBar::tab { padding: 6px 14px; }")
         self.warning.setStyleSheet(f"color: {c('warning_fg')}; background: {c('warning_bg')}; padding: 6px;")
         self.progress_bar.setStyleSheet(
             f"QProgressBar {{ border: 1px solid {c('progress_border')}; border-radius: 5px;"
@@ -105,21 +124,11 @@ class HomeScreen(QWidget):
             "QPushButton:disabled { background: #888; }")
 
     def refresh(self, library: Library, progress: ProgressStore) -> None:
+        self._library, self._progress = library, progress
         passed = progress.passed_keys()
-        helped = progress.helped_keys()
-        total = library.total_lessons()
-        done = sum(1 for p in library.packs for l in p.lessons if l.key in passed)
-        self.progress_label.setText(f"{done} of {total} lessons completed")
-        self.progress_bar.setMaximum(max(total, 1))
-        self.progress_bar.setValue(done)
 
-        target = library.continue_lesson(progress.last_lesson(), passed)
-        self._continue_key = target.key if target else None
-        self.continue_btn.setEnabled(target is not None)
-        label = "Start" if done == 0 else "Continue"
-        self.continue_btn.setText(f"{label}: {target.title}" if target else "Continue")
-
-        # Streak, this week, practice.
+        # Streak, this week, practice: these count every pack.
+        done_any = any(l.key in passed for p in library.packs for l in p.lessons)
         streak = progress.streak()
         week = progress.lessons_completed_since(date.today() - timedelta(days=6))
         due = [k for k in progress.due_for_review() if library.find(k) is not None]
@@ -131,7 +140,7 @@ class HomeScreen(QWidget):
             parts.append(f"✓ {week} lesson{'s' if week != 1 else ''} completed this week")
         self.stats_label.setText("   ·   ".join(parts))
         self.stats_label.setVisible(bool(parts))
-        self.practice_btn.setVisible(done > 0)
+        self.practice_btn.setVisible(done_any)
         self.practice_btn.setText(f"🔁 Practice ({len(due)} due)" if due else "🔁 Practice")
         self.practice_btn.setToolTip(
             "Solve finished lessons again, with new values where possible. Lessons come back "
@@ -144,45 +153,91 @@ class HomeScreen(QWidget):
         else:
             self.warning.hide()
 
-        self.tree.clear()
-        bold = QFont()
-        bold.setBold(True)
+        # Keep the tab that was showing; otherwise open the pack of the last lesson.
+        ids = [p.id for p in library.packs]
+        if self._pack_id not in ids:
+            last = library.find(progress.last_lesson())
+            self._pack_id = last.pack_id if last is not None else (ids[0] if ids else None)
+        self.tabs.blockSignals(True)
+        while self.tabs.count():
+            self.tabs.removeTab(0)
         for pack in library.packs:
-            n_done = sum(1 for l in pack.lessons if l.key in passed)
-            pack_item = QTreeWidgetItem([pack.name, f"{n_done}/{len(pack.lessons)} done"])
-            pack_item.setFont(0, bold)
-            pack_item.setData(0, ROLE, ("pack", pack.id, pack.builtin))
+            i = self.tabs.addTab(pack.name)
+            self.tabs.setTabData(i, pack.id)
             tip = f"{pack.name} — by {pack.author}, version {pack.version}"
             if pack.description:
                 tip += f"\n{pack.description}"
-            pack_item.setToolTip(0, tip)
-            self.tree.addTopLevelItem(pack_item)
+            self.tabs.setTabToolTip(i, tip)
+        if self._pack_id in ids:
+            self.tabs.setCurrentIndex(ids.index(self._pack_id))
+        self.tabs.blockSignals(False)
+        self.tabs.setVisible(len(ids) > 1)
+        self._show_pack()
 
-            for unit in pack.units:
-                unit_item = QTreeWidgetItem(pack_item, [unit.name, ""])
-                unit_item.setData(0, ROLE, ("unit",))
-                for lesson in unit.lessons:
-                    if lesson.key in helped:
-                        status, color = "✓ Done (with help)", theme.color("muted")
-                    elif lesson.key in passed:
-                        status, color = "✓ Done", theme.color("done")
-                    else:
-                        status, color = "Ready", None
-                    icon = KIND_ICONS.get(lesson.kind, "")
-                    item = QTreeWidgetItem(unit_item, [f"{lesson.title}  {icon}".rstrip(), status])
-                    if icon:
-                        item.setToolTip(1, lesson.kind_label)
-                    item.setData(0, ROLE, ("lesson", lesson.key))
-                    if color is not None:
-                        for col in (0, 1):
-                            item.setForeground(col, QBrush(color))
-                unit_done = all(l.key in passed for l in unit.lessons)
-                unit_item.setText(1, "✓ Done" if unit_done else "")
-                if unit_done:
-                    unit_item.setForeground(1, QBrush(theme.color("done")))
-                # Fold away finished units so the current one is easy to find.
-                unit_item.setExpanded(not unit_done)
-            pack_item.setExpanded(True)
+    def _tab_changed(self, index: int) -> None:
+        self._pack_id = self.tabs.tabData(index) if index >= 0 else None
+        self._show_pack()
+
+    def show_pack(self, pack_id: str) -> None:
+        """Switch to a pack's tab (after importing it, for example)."""
+        self._pack_id = pack_id
+        if self._library is not None and self._progress is not None:
+            self.refresh(self._library, self._progress)
+
+    def _show_pack(self) -> None:
+        library, progress = self._library, self._progress
+        pack = library.pack(self._pack_id) if library and self._pack_id else None
+        self.tree.clear()
+        if pack is None or progress is None:
+            self.pack_info.clear()
+            self.progress_label.setText("No lessons yet.")
+            self.continue_btn.setEnabled(False)
+            return
+        passed = progress.passed_keys()
+        helped = progress.helped_keys()
+        total = len(pack.lessons)
+        done = sum(1 for l in pack.lessons if l.key in passed)
+        self.pack_info.setText(pack.description)
+        self.pack_info.setVisible(bool(pack.description))
+        self.progress_label.setText(f"{done} of {total} lessons completed")
+        self.progress_bar.setMaximum(max(total, 1))
+        self.progress_bar.setValue(done)
+
+        # Continue: the first unfinished lesson in this pack.
+        target = next((l for l in pack.lessons if l.key not in passed), None)
+        self._continue_key = target.key if target else None
+        self.continue_btn.setEnabled(target is not None)
+        label = "Start" if done == 0 else "Continue"
+        self.continue_btn.setText(f"{label}: {target.title}" if target else "✓ All done")
+
+        for unit in pack.units:
+            unit_item = QTreeWidgetItem([unit.name, ""])
+            unit_item.setData(0, ROLE, ("unit",))
+            bold = QFont()
+            bold.setBold(True)
+            unit_item.setFont(0, bold)
+            self.tree.addTopLevelItem(unit_item)
+            for lesson in unit.lessons:
+                if lesson.key in helped:
+                    status, color = "✓ Done (with help)", theme.color("muted")
+                elif lesson.key in passed:
+                    status, color = "✓ Done", theme.color("done")
+                else:
+                    status, color = "Ready", None
+                icon = KIND_ICONS.get(lesson.kind, "")
+                item = QTreeWidgetItem(unit_item, [f"{lesson.title}  {icon}".rstrip(), status])
+                if icon:
+                    item.setToolTip(1, lesson.kind_label)
+                item.setData(0, ROLE, ("lesson", lesson.key))
+                if color is not None:
+                    for col in (0, 1):
+                        item.setForeground(col, QBrush(color))
+            unit_done = all(l.key in passed for l in unit.lessons)
+            unit_item.setText(1, "✓ Done" if unit_done else "")
+            if unit_done:
+                unit_item.setForeground(1, QBrush(theme.color("done")))
+            # Fold away finished units so the current one is easy to find.
+            unit_item.setExpanded(not unit_done)
 
     def _continue(self) -> None:
         if self._continue_key:
@@ -193,12 +248,21 @@ class HomeScreen(QWidget):
         if data and data[0] == "lesson":
             self.open_lesson.emit(data[1])
 
-    def _context_menu(self, pos) -> None:
-        item = self.tree.itemAt(pos)
-        data = item.data(0, ROLE) if item else None
-        if not data or data[0] != "pack" or data[2]:
+    def _offer_remove(self, global_pos) -> None:
+        pack = self._library.pack(self._pack_id) if self._library and self._pack_id else None
+        if pack is None or pack.builtin:
             return  # only imported packs can be removed
         menu = QMenu(self)
-        remove = menu.addAction("Remove this lesson pack…")
-        if menu.exec(self.tree.viewport().mapToGlobal(pos)) == remove:
-            self.remove_pack_requested.emit(data[1])
+        remove = menu.addAction(f"Remove the lesson pack “{pack.name}”…")
+        if menu.exec(global_pos) == remove:
+            self.remove_pack_requested.emit(pack.id)
+
+    def _context_menu(self, pos) -> None:
+        self._offer_remove(self.tree.viewport().mapToGlobal(pos))
+
+    def _tab_menu(self, pos) -> None:
+        index = self.tabs.tabAt(pos)
+        if index < 0:
+            return
+        self.tabs.setCurrentIndex(index)
+        self._offer_remove(self.tabs.mapToGlobal(pos))

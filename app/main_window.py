@@ -9,7 +9,7 @@ from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBo
 import paths
 import settings as app_settings
 from course import Library
-from course.packs import PackImportError, install, preview_import, remove_pack
+from course.packs import MY_LESSONS_ID, PackImportError, install, preview_import, remove_pack
 from progress import ProgressStore
 
 from completion import word_at
@@ -282,6 +282,7 @@ class MainWindow(QMainWindow):
             return
         self.library.reload()
         self.show_home()
+        self.home.show_pack(pack.id if preview.kind == "pack" else MY_LESSONS_ID)   # open its tab
         self.statusBar().showMessage(f"Imported “{pack.name if preview.kind == 'pack' else pack.lessons[0].title}”.", 5000)
 
     def remove_pack(self, pack_id: str):

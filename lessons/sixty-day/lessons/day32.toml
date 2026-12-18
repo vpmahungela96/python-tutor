@@ -1,0 +1,65 @@
+id = "day-32"
+title = "JSON Data"
+unit = "Files and Practical Python"
+order = 4
+
+explanation = '''
+JSON is a text format for data, and websites and apps use it everywhere. It looks very much like Python dictionaries and lists.
+json.dump(data, f) saves to a file and json.load(f) reads it back.
+json.dumps(data) turns data into a string, and json.loads(text) turns a string back into data.
+Use indent=2 to make the file easy to read. JSON keys are always strings.
+
+```python
+import json
+
+learners = {
+    "Aya": {"grade": 12, "marks": [70, 85]},
+    "Ben": {"grade": 11, "marks": [45, 60]},
+}
+with open("learners.json", "w", encoding="utf-8") as f:
+    json.dump(learners, f, indent=2)
+
+with open("learners.json", encoding="utf-8") as f:
+    data = json.load(f)
+for name, info in data.items():
+    print(name, sum(info["marks"]) / len(info["marks"]))
+```
+
+**More practice**
+- Save the Day 28 marks book to JSON when the program closes and load it when it starts.
+- Turn a CSV file into a JSON file.
+'''
+
+[exercise]
+task = "Save the small periodic table to elements.json, load it back and print the name and molar mass of 'Na'."
+starter_code = '''
+import json
+
+elements = {
+    "H": {"name": "Hydrogen", "number": 1, "mass": 1.008},
+    "Na": {"name": "Sodium", "number": 11, "mass": 22.99},
+}
+# save, load and look up here
+'''
+hints = [
+  "json.dump(elements, f, indent=2) saves the data.",
+  "data = json.load(f), then data[\"Na\"][\"name\"]",
+]
+solution = '''
+import json
+
+elements = {
+    "H": {"name": "Hydrogen", "number": 1, "mass": 1.008},
+    "Na": {"name": "Sodium", "number": 11, "mass": 22.99},
+}
+with open("elements.json", "w", encoding="utf-8") as f:
+    json.dump(elements, f, indent=2)
+
+with open("elements.json", encoding="utf-8") as f:
+    data = json.load(f)
+print(data["Na"]["name"], data["Na"]["mass"])
+'''
+
+[tests]
+expected_output = "Sodium 22.99"
+must_use = ["dump", "load"]

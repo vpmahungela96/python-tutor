@@ -1,0 +1,41 @@
+id = "day-01"
+title = "Setup and Your First Program"
+unit = "Foundations"
+order = 1
+
+explanation = '''
+Python is a language whose instructions read almost like English. Install it from python.org,
+and on Windows tick 'Add Python to PATH'. Then install an editor such as VS Code.
+A Python program is a text file that ends in .py. You run it with: python day01.py
+print() shows text on the screen. Text goes inside quotes and is called a string.
+Lines that start with # are comments. Python ignores them, and they are notes for humans.
+
+```python
+# My first program
+print("Hello, world!")
+print("I am learning Python.")
+print("2 + 3 =", 2 + 3)
+```
+
+**More practice**
+- Print your name, your school and your favourite subject on three separate lines.
+- Open the interactive shell (type python in a terminal) and use it as a calculator for 5 calculations.
+'''
+
+[exercise]
+task = "Print 'Hello, Python!' on one line, then print 17 x 23 with a label, e.g. 17 x 23 = 391."
+starter_code = '''
+# write your two print lines here
+'''
+hints = [
+  "You need two print() calls.",
+  "print() can take a label and a value separated by a comma: print(\"17 x 23 =\", 17 * 23)",
+]
+solution = '''
+print("Hello, Python!")
+print("17 x 23 =", 17 * 23)
+'''
+
+[tests]
+expected_output = "Hello, Python!\n17 x 23 = 391"
+must_use = ["print"]

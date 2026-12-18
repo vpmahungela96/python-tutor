@@ -1,0 +1,45 @@
+id = "day-06"
+title = "User Input and Type Conversion"
+unit = "Foundations"
+order = 6
+
+explanation = '''
+input("prompt") always returns a string, even when the user types a number.
+Convert it with int(), float() or str(). For example: age = int(input("Age: "))
+If the text isn't a valid number, Python raises a ValueError. You'll learn to handle that on Day 26.
+bool() turns values into True or False. 0, "" and empty containers count as False.
+
+```python
+name = input("What is your name? ")
+mass = float(input("Mass in kg: "))
+height = float(input("Height in m: "))
+
+energy = mass * 9.8 * height
+print(f"{name}, the potential energy is {energy:.2f} J")
+```
+
+**More practice**
+- Ask for two numbers and print their sum, difference, product and quotient.
+- Ask for a learner's mark out of 150 and print the percentage to 1 decimal place.
+'''
+
+[exercise]
+task = "The variable text holds a temperature in Celsius as a string. Convert it to a number and print the temperature in Fahrenheit (F = C * 9/5 + 32)."
+starter_code = '''
+text = "25"   # pretend this came from input()
+# convert and print the Fahrenheit value
+'''
+hints = [
+  "input() and text from files are always strings, so use float() first.",
+  "float(\"25\") gives 25.0",
+]
+solution = '''
+text = "25"
+celsius = float(text)
+fahrenheit = celsius * 9 / 5 + 32
+print(f"{celsius} C = {fahrenheit} F")
+'''
+
+[tests]
+expected_output = "25.0 C = 77.0 F"
+must_use = ["float"]

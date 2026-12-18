@@ -1,0 +1,52 @@
+id = "day-17"
+title = "Dictionaries"
+unit = "Data Structures and Functions"
+order = 3
+
+explanation = '''
+A dictionary maps keys to values: atomic = {"H": 1, "He": 2}.
+Look a value up with atomic["H"]. Use .get(key, default) to avoid an error when the key is missing.
+Add or update with d[key] = value. Remove with del d[key] or .pop(key).
+Loop with: for key, value in d.items():   You can also use .keys() and .values().
+Keys must be immutable (strings, numbers, tuples). Values can be anything.
+
+```python
+molar_mass = {"H": 1.008, "C": 12.011, "O": 15.999, "Na": 22.99, "Cl": 35.45}
+
+water = 2 * molar_mass["H"] + molar_mass["O"]
+print(f"Molar mass of H2O: {water:.3f} g/mol")
+
+molar_mass["N"] = 14.007
+for symbol, mass in molar_mass.items():
+    print(f"{symbol:>3}: {mass}")
+print(molar_mass.get("Fe", "unknown"))
+```
+
+**More practice**
+- Make a dictionary of 5 learners and their marks. Print the learner with the highest mark.
+- Calculate the molar mass of NaCl and CO2 using the dictionary in the example.
+'''
+
+[exercise]
+task = "Count how often each letter appears in 'chromatography' using a dictionary, then print the dictionary."
+starter_code = '''
+word = "chromatography"
+counts = {}
+# count the letters here
+print(counts)
+'''
+hints = [
+  "Loop through each letter of the word.",
+  "counts[letter] = counts.get(letter, 0) + 1",
+]
+solution = '''
+word = "chromatography"
+counts = {}
+for letter in word:
+    counts[letter] = counts.get(letter, 0) + 1
+print(counts)
+'''
+
+[tests]
+expected_output = "{'c': 1, 'h': 2, 'r': 2, 'o': 2, 'm': 1, 'a': 2, 't': 1, 'g': 1, 'p': 1, 'y': 1}"
+must_use = ["for"]

@@ -1,0 +1,63 @@
+id = "day-31"
+title = "Working with CSV Files"
+unit = "Files and Practical Python"
+order = 3
+
+explanation = '''
+CSV (comma-separated values) files are simple spreadsheets. Excel can open and save them.
+csv.reader gives each row as a list, and csv.DictReader gives each row as a dictionary that uses the header row as keys.
+csv.writer and csv.DictWriter write rows.
+Open CSV files with newline="" to avoid blank lines appearing on Windows.
+Everything you read from a CSV is a string, so convert numbers yourself.
+
+```python
+import csv
+
+rows = [{"name": "Aya", "test1": 70, "test2": 80},
+        {"name": "Ben", "test1": 45, "test2": 58}]
+
+with open("marks.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["name", "test1", "test2"])
+    writer.writeheader()
+    writer.writerows(rows)
+
+with open("marks.csv", newline="", encoding="utf-8") as f:
+    for row in csv.DictReader(f):
+        avg = (int(row["test1"]) + int(row["test2"])) / 2
+        print(f"{row['name']}: {avg}")
+```
+
+**More practice**
+- Add an 'average' column and save the result as a new CSV file.
+- Read a CSV of experimental data (time, distance) and calculate the speed for each row.
+'''
+
+[exercise]
+task = "Write the rows to marks.csv, read the file back with csv.DictReader and print the class average."
+starter_code = '''
+import csv
+
+rows = [{"name": "Aya", "mark": 70}, {"name": "Ben", "mark": 45}, {"name": "Cara", "mark": 88}]
+# write marks.csv, then read it and print the average
+'''
+hints = [
+  "Use csv.DictWriter with fieldnames=[\"name\", \"mark\"].",
+  "Values read from a CSV are strings, so use int(row[\"mark\"]).",
+]
+solution = '''
+import csv
+
+rows = [{"name": "Aya", "mark": 70}, {"name": "Ben", "mark": 45}, {"name": "Cara", "mark": 88}]
+with open("marks.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.DictWriter(f, fieldnames=["name", "mark"])
+    writer.writeheader()
+    writer.writerows(rows)
+
+with open("marks.csv", newline="", encoding="utf-8") as f:
+    marks = [int(row["mark"]) for row in csv.DictReader(f)]
+print("Average:", round(sum(marks) / len(marks), 1))
+'''
+
+[tests]
+expected_output = "Average: 67.7"
+must_use = ["DictReader"]

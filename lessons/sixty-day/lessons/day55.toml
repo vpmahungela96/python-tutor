@@ -1,0 +1,68 @@
+id = "day-55"
+title = "Plotting Graphs with matplotlib"
+unit = "Intermediate Python"
+order = 7
+
+explanation = '''
+matplotlib (pip install matplotlib) draws graphs. The usual import is: import matplotlib.pyplot as plt
+plt.plot(x, y) draws a line, plt.scatter draws points, plt.bar draws bars and plt.hist draws a histogram.
+Always label your axes and add a title, just as you'd expect learners to.
+plt.savefig("graph.png") saves the graph and plt.show() opens a window with it.
+
+```python
+import numpy as np
+import matplotlib.pyplot as plt
+
+x = np.linspace(-3, 5, 200)
+y = x ** 2 - 2 * x - 3
+
+plt.plot(x, y, label="y = x^2 - 2x - 3")
+plt.axhline(0, color="gray", linewidth=0.8)
+plt.axvline(0, color="gray", linewidth=0.8)
+plt.scatter([-1, 3], [0, 0], color="red", zorder=3, label="roots")
+plt.xlabel("x"); plt.ylabel("y"); plt.title("Parabola")
+plt.legend(); plt.grid(alpha=0.3)
+plt.savefig("parabola.png", dpi=150)
+plt.show()
+```
+
+**More practice**
+- Draw a bar chart of the achievement levels in a class.
+- Plot your Day 48 projectile paths for angles of 30, 45 and 60 degrees on one graph.
+'''
+
+[exercise]
+task = "Plot the velocity-time graph of a ball thrown upwards at 15 m/s (v = 15 - 9.8t) for t from 0 to 3 s. Label the axes and save it as vt_graph.png."
+starter_code = '''
+import matplotlib
+matplotlib.use("Agg")   # save to a file without opening a window
+import matplotlib.pyplot as plt
+import numpy as np
+
+t = np.linspace(0, 3, 100)
+# calculate v, plot, label and save
+'''
+hints = [
+  "v = 15 - 9.8 * t works on the whole array at once.",
+  "plt.xlabel(), plt.ylabel(), plt.title(), then plt.savefig(\"vt_graph.png\")",
+]
+solution = '''
+import matplotlib
+matplotlib.use("Agg")
+import matplotlib.pyplot as plt
+import numpy as np
+
+t = np.linspace(0, 3, 100)
+v = 15 - 9.8 * t
+plt.plot(t, v)
+plt.axhline(0, color="gray", linewidth=0.8)
+plt.xlabel("Time (s)")
+plt.ylabel("Velocity (m/s)")
+plt.title("Ball thrown upwards")
+plt.savefig("vt_graph.png")
+print("Saved vt_graph.png")
+'''
+
+[tests]
+expected_output = "Saved vt_graph.png"
+must_use = ["savefig"]

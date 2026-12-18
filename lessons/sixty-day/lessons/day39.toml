@@ -1,0 +1,55 @@
+id = "day-39"
+title = "Clean Code: Docstrings, Type Hints and PEP 8"
+unit = "Files and Practical Python"
+order = 11
+
+explanation = '''
+PEP 8 is Python's style guide: 4-space indents, snake_case names, spaces around operators and lines kept reasonably short.
+A docstring is a string on the first line of a function that explains what it does. help(func) shows it.
+Type hints show the expected types: def f(x: float) -> float:. Python doesn't enforce them, but editors use them to warn you.
+Tools: ruff or black format your code automatically (pip install ruff, then run ruff format .).
+
+```python
+def average_speed(distance: float, time: float) -> float:
+    """Return the average speed in m/s.
+
+    Args:
+        distance: distance travelled in metres.
+        time: time taken in seconds (must be > 0).
+    """
+    if time <= 0:
+        raise ValueError("time must be positive")
+    return distance / time
+
+help(average_speed)
+```
+
+**More practice**
+- Install ruff and run ruff check on your folder. Fix what it reports.
+- Rename badly named variables (x1, temp2, data) in an old exercise to meaningful names.
+'''
+
+[exercise]
+task = "Rename the function and its variables to meaningful names, add type hints and a docstring, then print the docstring with print(average_speed.__doc__)."
+starter_code = '''
+def f(a, b):
+    return a / b
+
+print(f(100, 20))
+'''
+hints = [
+  "A good name: def average_speed(distance: float, time: float) -> float:",
+  "The docstring is a string on the first line inside the function.",
+]
+solution = '''
+def average_speed(distance: float, time: float) -> float:
+    """Return the average speed in m/s from distance (m) and time (s)."""
+    return distance / time
+
+print(average_speed(100, 20))
+print(average_speed.__doc__)
+'''
+
+[tests]
+expected_output = "5.0\nReturn the average speed in m/s from distance (m) and time (s)."
+must_use = ["def"]

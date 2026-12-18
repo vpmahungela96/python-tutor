@@ -1,0 +1,59 @@
+id = "day-51"
+title = "Context Managers"
+unit = "Intermediate Python"
+order = 3
+
+explanation = '''
+with makes sure that set-up and clean-up both happen, even when an error occurs. Files are the most common example.
+You can write your own context manager with a class (__enter__ and __exit__) or, more simply, with @contextmanager from contextlib.
+Everything before yield is the set-up, and everything after it is the clean-up.
+
+```python
+from contextlib import contextmanager
+import time
+
+@contextmanager
+def stopwatch(label):
+    start = time.perf_counter()
+    yield
+    print(f"{label}: {time.perf_counter() - start:.3f}s")
+
+with stopwatch("Sum of squares"):
+    total = sum(n * n for n in range(1_000_000))
+print(total)
+```
+
+**More practice**
+- Write a context manager that changes into a folder and changes back afterwards (use os.chdir).
+- Open two files at once in one with statement and copy one into the other.
+'''
+
+[exercise]
+task = "Write a class-based context manager Experiment that prints 'Experiment started' when entering and 'Experiment ended' when leaving."
+starter_code = '''
+class Experiment:
+    pass  # add __enter__ and __exit__
+
+with Experiment():
+    print("Measuring...")
+'''
+hints = [
+  "__enter__(self) runs at the start of the with block.",
+  "__exit__(self, exc_type, exc, tb) runs at the end, even if an error happens.",
+]
+solution = '''
+class Experiment:
+    def __enter__(self):
+        print("Experiment started")
+        return self
+
+    def __exit__(self, exc_type, exc, tb):
+        print("Experiment ended")
+
+with Experiment():
+    print("Measuring...")
+'''
+
+[tests]
+expected_output = "Experiment started\nMeasuring...\nExperiment ended"
+must_use = ["def"]

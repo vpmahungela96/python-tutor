@@ -1,0 +1,54 @@
+id = "day-34"
+title = "Dates and Times"
+unit = "Files and Practical Python"
+order = 6
+
+explanation = '''
+from datetime import date, datetime, timedelta
+date.today() gives today's date and datetime.now() gives the date and time.
+Subtracting two dates gives a timedelta. Add a timedelta to move forward in time.
+Format a date as text with .strftime("%d %B %Y"). Turn text into a date with datetime.strptime(text, format).
+
+```python
+from datetime import date, timedelta
+
+today = date.today()
+exam = date(today.year, 10, 28)
+if exam < today:
+    exam = date(today.year + 1, 10, 28)
+days_left = (exam - today).days
+print(f"{days_left} days until the exam on {exam.strftime('%A %d %B %Y')}")
+print("Revision starts:", (exam - timedelta(weeks=6)).strftime("%d/%m/%Y"))
+```
+
+**More practice**
+- Ask for a birth date and work out the person's age in days.
+- Work out how many school days (Monday to Friday) there are between two dates.
+'''
+
+[exercise]
+task = "Print the dates of the first 8 Mondays from 1 January 2027 onwards, in the format dd/mm/yyyy."
+starter_code = '''
+from datetime import date, timedelta
+
+day = date(2027, 1, 1)
+# move forward to the first Monday, then print 8 Mondays
+'''
+hints = [
+  "day.weekday() is 0 for Monday.",
+  "After the first Monday, add timedelta(weeks=1) each time.",
+]
+solution = '''
+from datetime import date, timedelta
+
+day = date(2027, 1, 1)
+while day.weekday() != 0:
+    day += timedelta(days=1)
+for _ in range(8):
+    print(day.strftime("%d/%m/%Y"))
+    day += timedelta(weeks=1)
+'''
+
+[tests]
+expected_output = "04/01/2027\n11/01/2027\n18/01/2027\n25/01/2027\n01/02/2027\n08/02/2027\n15/02/2027\n22/02/2027"
+must_use = ["while", "strftime"]

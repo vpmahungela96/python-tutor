@@ -1,0 +1,65 @@
+id = "day-58"
+title = "Capstone: Build the Core"
+unit = "Capstone"
+order = 2
+
+explanation = '''
+Build the simplest version that works from start to finish. Don't make it pretty yet.
+Work in small steps: write a little, run it, check it, then commit or back up.
+If you get stuck for more than 20 minutes, write down exactly what you expected and what actually happened, then debug it the way you learned on Day 37.
+
+```python
+# main.py - the core loop should be short and readable
+from storage import load_questions, save_result
+from quiz import Quiz
+
+def main():
+    quiz = Quiz(load_questions("questions.json"), count=10)
+    score = quiz.run()
+    save_result(score)
+    print(f"You scored {score}/10")
+
+if __name__ == "__main__":
+    main()
+```
+
+**More practice**
+- Get the minimum version running from start to finish.
+- Write at least 3 tests for the core logic.
+- Make a list of the bugs and rough edges you notice, to fix tomorrow.
+'''
+
+[exercise]
+task = "Finish the Quiz class: score(answers) should return how many of the given answers match the questions' correct answers."
+starter_code = '''
+class Quiz:
+    def __init__(self, questions):
+        self.questions = questions
+
+    def score(self, answers):
+        pass  # replace this line
+
+questions = [{"q": "2 + 2?", "answer": "B"}, {"q": "Unit of force?", "answer": "A"}, {"q": "g on Earth?", "answer": "C"}]
+quiz = Quiz(questions)
+print(quiz.score(["B", "A", "D"]))
+'''
+hints = [
+  "zip(self.questions, answers) pairs each question with an answer.",
+  "Count the pairs where question[\"answer\"] == given.",
+]
+solution = '''
+class Quiz:
+    def __init__(self, questions):
+        self.questions = questions
+
+    def score(self, answers):
+        return sum(1 for q, given in zip(self.questions, answers) if q["answer"] == given)
+
+questions = [{"q": "2 + 2?", "answer": "B"}, {"q": "Unit of force?", "answer": "A"}, {"q": "g on Earth?", "answer": "C"}]
+quiz = Quiz(questions)
+print(quiz.score(["B", "A", "D"]))
+'''
+
+[tests]
+expected_output = "2"
+must_use = ["def"]

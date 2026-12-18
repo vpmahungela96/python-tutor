@@ -1,0 +1,86 @@
+id = "day-46"
+title = "Encapsulation and Properties"
+unit = "Object-Oriented Programming"
+order = 6
+
+explanation = '''
+By convention, a name starting with _ (such as _balance) means 'internal, please don't touch from outside'.
+@property lets a method be read like an attribute, and a matching .setter can check values before they're saved.
+This keeps an object's data valid at all times.
+
+```python
+class Thermometer:
+    def __init__(self, celsius=0):
+        self.celsius = celsius   # goes through the setter
+
+    @property
+    def celsius(self):
+        return self._celsius
+
+    @celsius.setter
+    def celsius(self, value):
+        if value < -273.15:
+            raise ValueError("Below absolute zero!")
+        self._celsius = value
+
+    @property
+    def kelvin(self):
+        return self._celsius + 273.15
+
+t = Thermometer(25)
+print(t.kelvin)
+t.celsius = -300   # raises ValueError
+```
+
+**More practice**
+- Add a read-only 'area' property to Rectangle.
+- Make BankAccount's balance read-only, so it can only change through deposit and withdraw.
+'''
+
+[exercise]
+task = "Give Learner a 'mark' property that rejects values outside 0-100 with a ValueError."
+starter_code = '''
+class Learner:
+    def __init__(self, name, mark):
+        self.name = name
+        self.mark = mark
+    # add the property and setter here
+
+aya = Learner("Aya", 75)
+print(aya.mark)
+try:
+    aya.mark = 120
+except ValueError as err:
+    print("Error:", err)
+'''
+hints = [
+  "Use @property for the getter and store the value in self._mark.",
+  "Use @mark.setter and raise ValueError if not 0 <= value <= 100.",
+]
+solution = '''
+class Learner:
+    def __init__(self, name, mark):
+        self.name = name
+        self.mark = mark
+
+    @property
+    def mark(self):
+        return self._mark
+
+    @mark.setter
+    def mark(self, value):
+        if not 0 <= value <= 100:
+            raise ValueError("mark must be between 0 and 100")
+        self._mark = value
+
+aya = Learner("Aya", 75)
+print(aya.mark)
+try:
+    aya.mark = 120
+except ValueError as err:
+    print("Error:", err)
+'''
+
+[tests]
+expected_output = "75\nError: mark must be between 0 and 100"
+must_use = ["if"]

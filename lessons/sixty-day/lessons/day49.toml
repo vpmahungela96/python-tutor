@@ -1,0 +1,62 @@
+id = "day-49"
+title = "Iterators and Generators"
+unit = "Intermediate Python"
+order = 1
+
+explanation = '''
+An iterable is anything you can loop over. iter() turns it into an iterator, and next() gets the next item.
+A generator function uses yield instead of return. It produces values one at a time and pauses in between.
+Generators save memory, because they don't build a whole list in advance.
+A generator expression looks like a list comprehension but uses round brackets: (x**2 for x in range(10)).
+
+```python
+def fibonacci(limit):
+    a, b = 0, 1
+    while a <= limit:
+        yield a
+        a, b = b, a + b
+
+print(list(fibonacci(100)))
+
+def geometric(first, ratio, n):
+    term = first
+    for _ in range(n):
+        yield term
+        term *= ratio
+
+print(sum(geometric(3, 2, 10)))   # S10 of 3, 6, 12, ...
+```
+
+**More practice**
+- Write a generator that reads a huge file one line at a time and yields only the non-empty lines.
+- Compare the size of a list and a generator of 1,000,000 squares using sys.getsizeof.
+'''
+
+[exercise]
+task = "Write a generator primes() that yields prime numbers forever. Print the first 20 primes."
+starter_code = '''
+def primes():
+    pass  # replace with your generator
+
+gen = primes()
+print([next(gen) for _ in range(20)])
+'''
+hints = [
+  "Start at n = 2 and use while True:",
+  "Check whether n has a divisor from 2 up to its square root, and yield n if it has none.",
+]
+solution = '''
+def primes():
+    n = 2
+    while True:
+        if all(n % d != 0 for d in range(2, int(n ** 0.5) + 1)):
+            yield n
+        n += 1
+
+gen = primes()
+print([next(gen) for _ in range(20)])
+'''
+
+[tests]
+expected_output = "[2, 3, 5, 7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47, 53, 59, 61, 67, 71]"
+must_use = ["def"]

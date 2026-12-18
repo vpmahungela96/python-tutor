@@ -1,0 +1,54 @@
+id = "day-59"
+title = "Capstone: Features, Errors and Tests"
+unit = "Capstone"
+order = 3
+
+explanation = '''
+Add your 'nice to have' features one at a time, and run your tests after each one.
+Go through every input and file operation and ask: what happens if this goes wrong? Handle each case.
+Add docstrings and type hints, then run ruff format.
+
+```python
+def ask_choice(prompt: str, valid: set[str]) -> str:
+    """Keep asking until the user types one of the valid options."""
+    while True:
+        answer = input(prompt).strip().upper()
+        if answer in valid:
+            return answer
+        print(f"Please choose one of: {', '.join(sorted(valid))}")
+```
+
+**More practice**
+- Add at least 2 extra features from your plan.
+- Try to break your program with bad input and missing files, then fix every crash.
+- Bring your test count up to at least 8.
+'''
+
+[exercise]
+task = "Write first_valid(entries, valid) that returns the first entry (cleaned with strip and upper) that is in valid, or None if there isn't one. This is how you'd test input checking without typing."
+starter_code = '''
+def first_valid(entries, valid):
+    pass  # replace this line
+
+print(first_valid(["  x", "7", " b "], {"A", "B", "C", "D"}))
+print(first_valid(["q", "z"], {"A", "B"}))
+'''
+hints = [
+  "Loop through entries and clean each one with .strip().upper().",
+  "Return as soon as you find a match; return None after the loop.",
+]
+solution = '''
+def first_valid(entries, valid):
+    for entry in entries:
+        cleaned = entry.strip().upper()
+        if cleaned in valid:
+            return cleaned
+    return None
+
+print(first_valid(["  x", "7", " b "], {"A", "B", "C", "D"}))
+print(first_valid(["q", "z"], {"A", "B"}))
+'''
+
+[tests]
+expected_output = "B\nNone"
+must_use = ["for", "return"]

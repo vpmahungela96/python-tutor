@@ -1,0 +1,50 @@
+id = "day-35"
+title = "Text Processing and Regular Expressions"
+unit = "Files and Practical Python"
+order = 7
+
+explanation = '''
+A regular expression (regex) describes a pattern in text.
+Common symbols: \d (a digit), \w (a letter, digit or _), \s (a space), + (one or more), * (zero or more), ? (optional), [abc] (any one of these), ^ (start), $ (end).
+re.findall(pattern, text) finds all matches, re.search finds the first one, and re.sub replaces matches.
+Write patterns as raw strings, r"...", so backslashes work as expected.
+
+```python
+import re
+
+text = "Call 082 555 1234 or 071-222-9876. Email: info@school.co.za"
+phones = re.findall(r"0\d{2}[ -]?\d{3}[ -]?\d{4}", text)
+emails = re.findall(r"[\w.]+@[\w.]+", text)
+print(phones, emails)
+
+formula = "C6H12O6"
+print(re.findall(r"([A-Z][a-z]?)(\d*)", formula))
+```
+
+**More practice**
+- Check whether a string is a valid South African cellphone number (10 digits starting with 0).
+- Use the formula pattern above to calculate the molar mass of any chemical formula.
+'''
+
+[exercise]
+task = "Pull every number, including decimals, out of the text with re.findall and print the list."
+starter_code = '''
+import re
+
+text = "The car moved 12.5 m in 3 s, then 40 m in 4.25 s."
+# find all the numbers here
+'''
+hints = [
+  "\\d+ matches one or more digits.",
+  "Make the decimal part optional: r\"\\d+(?:\\.\\d+)?\"",
+]
+solution = '''
+import re
+
+text = "The car moved 12.5 m in 3 s, then 40 m in 4.25 s."
+print(re.findall(r"\d+(?:\.\d+)?", text))
+'''
+
+[tests]
+expected_output = "['12.5', '3', '40', '4.25']"
+must_use = ["findall"]

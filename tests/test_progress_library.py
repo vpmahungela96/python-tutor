@@ -59,7 +59,11 @@ class LibraryTests(unittest.TestCase):
     def test_continue(self):
         self.assertIs(self.lib.continue_lesson(None, set()), self.seq[0])
         self.assertIs(self.lib.continue_lesson(self.seq[0].key, {self.seq[0].key}), self.seq[1])
-        everything = {l.key for l in self.seq}
+        # The whole course done: on to the next pack (the 60-day plan), then nothing new.
+        course_done = {l.key for l in self.seq}
+        nxt = self.lib.continue_lesson(self.seq[-1].key, course_done)
+        self.assertEqual(nxt.pack_id, "sixty-day")
+        everything = {l.key for p in self.lib.packs for l in p.lessons}
         self.assertIs(self.lib.continue_lesson(self.seq[-1].key, everything), self.seq[-1])
 
     def test_next_and_position(self):

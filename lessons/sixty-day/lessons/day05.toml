@@ -1,0 +1,47 @@
+id = "day-05"
+title = "String Methods and f-strings"
+unit = "Foundations"
+order = 5
+
+explanation = '''
+Methods are functions that belong to a value. You call them with a dot: text.upper().
+Useful ones: .upper() .lower() .title() .strip() .replace(a, b) .split() .count(x) .find(x) .startswith(x)
+An f-string puts values straight into text: f"Mass = {m} kg".
+Formatting inside the braces: {x:.2f} gives 2 decimals, {x:,} adds thousands separators and {x:>10} right-aligns.
+
+```python
+name = "  thandi mokoena  "
+clean = name.strip().title()
+print(clean)                       # Thandi Mokoena
+
+mark = 67.456
+print(f"{clean} scored {mark:.1f}%")
+sentence = "force equals mass times acceleration"
+print(sentence.split())            # list of words
+print(sentence.count("a"))
+print(sentence.replace("equals", "="))
+```
+
+**More practice**
+- Use an f-string to print 'Density: 2.70 g/cm3' from mass = 27 and volume = 10.
+- Count how many words are in the sentence 'Energy cannot be created or destroyed'.
+'''
+
+[exercise]
+task = "Clean up the messy string so it prints exactly: Physical Sciences"
+starter_code = '''
+subject = "  PHYSICAL sciences "
+# clean it up and print it
+'''
+hints = [
+  ".strip() removes spaces at the start and end.",
+  ".title() capitalises the first letter of each word.",
+]
+solution = '''
+subject = "  PHYSICAL sciences "
+print(subject.strip().title())
+'''
+
+[tests]
+expected_output = "Physical Sciences"
+must_use = ["strip", "title"]

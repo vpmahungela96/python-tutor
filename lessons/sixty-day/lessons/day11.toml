@@ -1,0 +1,53 @@
+id = "day-11"
+title = "for Loops and range()"
+unit = "Foundations"
+order = 11
+
+explanation = '''
+A for loop goes through each item in a sequence: for letter in "abc":
+range(n) gives 0 to n-1. range(a, b) gives a to b-1. range(a, b, step) counts in steps, and a negative step counts down.
+Use for when you know what you're looping over, and while when you're waiting for a condition.
+enumerate(seq) gives you the index and the item together.
+
+```python
+# Multiplication table
+n = 7
+for i in range(1, 11):
+    print(f"{n} x {i} = {n * i}")
+
+# Sum of the first 100 natural numbers
+total = 0
+for k in range(1, 101):
+    total += k
+print("Sum:", total)
+
+for i, el in enumerate(["H", "He", "Li"], start=1):
+    print(i, el)
+```
+
+**More practice**
+- Print all the even numbers from 2 to 50.
+- Print the first 15 terms of the arithmetic sequence 3, 7, 11, ... and their sum.
+'''
+
+[exercise]
+task = "Calculate 10! (10 factorial = 1 x 2 x 3 x ... x 10) using a for loop and print it."
+starter_code = '''
+result = 1
+# use a for loop here
+print(result)
+'''
+hints = [
+  "range(1, 11) gives 1 to 10.",
+  "Multiply: result *= n",
+]
+solution = '''
+result = 1
+for n in range(1, 11):
+    result *= n
+print(result)
+'''
+
+[tests]
+expected_output = "3628800"
+must_use = ["for"]

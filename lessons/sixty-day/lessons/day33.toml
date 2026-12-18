@@ -1,0 +1,53 @@
+id = "day-33"
+title = "Paths and Folders with pathlib"
+unit = "Files and Practical Python"
+order = 5
+
+explanation = '''
+pathlib.Path represents a file or folder. Join paths with the / operator: Path("data") / "marks.csv".
+Useful parts: .exists() .is_file() .mkdir(exist_ok=True) .glob("*.csv") .name .stem .suffix .read_text() .write_text()
+Path.cwd() is the current folder and Path.home() is your user folder.
+Paths written this way work on Windows, Mac and Linux alike.
+
+```python
+from pathlib import Path
+
+folder = Path("term_reports")
+folder.mkdir(exist_ok=True)
+for grade in [10, 11, 12]:
+    (folder / f"grade{grade}.txt").write_text(f"Report for Grade {grade}\n")
+
+for file in sorted(folder.glob("*.txt")):
+    print(file.name, file.stat().st_size, "bytes")
+```
+
+**More practice**
+- List every .py file in your learning folder along with its size.
+- Write a script that sorts files in a folder into subfolders by file extension.
+'''
+
+[exercise]
+task = "Inside a folder called weeks, create the folders week01 to week09, then print their names in order."
+starter_code = '''
+from pathlib import Path
+
+base = Path("weeks")
+# create the folders and print their names
+'''
+hints = [
+  "f\"week{n:02d}\" gives week01, week02, ...",
+  "Use .mkdir(parents=True, exist_ok=True), then sorted(base.iterdir()).",
+]
+solution = '''
+from pathlib import Path
+
+base = Path("weeks")
+for n in range(1, 10):
+    (base / f"week{n:02d}").mkdir(parents=True, exist_ok=True)
+for folder in sorted(base.iterdir()):
+    print(folder.name)
+'''
+
+[tests]
+expected_output = "week01\nweek02\nweek03\nweek04\nweek05\nweek06\nweek07\nweek08\nweek09"
+must_use = ["mkdir"]

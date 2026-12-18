@@ -1,0 +1,61 @@
+id = "day-36"
+title = "Virtual Environments and pip"
+unit = "Files and Practical Python"
+order = 8
+
+explanation = '''
+pip installs packages from PyPI, the Python Package Index: pip install requests
+A virtual environment is a private folder of packages for one project, so projects don't clash.
+  python -m venv .venv          creates it
+  .venv\Scripts\activate        activates it on Windows
+  source .venv/bin/activate     activates it on Mac and Linux
+pip freeze > requirements.txt saves a list of your packages, and pip install -r requirements.txt installs them again.
+
+```python
+# Run in the terminal (not in Python):
+#   python -m venv .venv
+#   (activate it)
+#   pip install rich
+# Then in day36.py:
+from rich import print
+from rich.table import Table
+
+table = Table(title="Results")
+table.add_column("Learner"); table.add_column("Mark")
+for name, mark in [("Aya", "78"), ("Ben", "45")]:
+    table.add_row(name, mark)
+print(table)
+```
+
+**More practice**
+- Create a virtual environment, install 'rich' and print a coloured table.
+- Save a requirements.txt file, delete the .venv folder and rebuild it from the file.
+- Browse pypi.org and find 3 packages that would be useful for teaching.
+'''
+
+[exercise]
+task = "For each package name in the list, print whether it's installed, using importlib.util.find_spec (it returns None when a package is missing)."
+starter_code = '''
+import importlib.util
+
+packages = ["json", "math", "not_a_real_package"]
+# check each package here
+'''
+hints = [
+  "Loop through the list.",
+  "if importlib.util.find_spec(name) is None: the package is missing.",
+]
+solution = '''
+import importlib.util
+
+packages = ["json", "math", "not_a_real_package"]
+for name in packages:
+    if importlib.util.find_spec(name) is None:
+        print(f"{name}: not installed (pip install {name})")
+    else:
+        print(f"{name}: installed")
+'''
+
+[tests]
+expected_output = "json: installed\nmath: installed\nnot_a_real_package: not installed (pip install not_a_real_package)"
+must_use = ["find_spec"]

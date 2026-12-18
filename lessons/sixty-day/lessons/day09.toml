@@ -1,0 +1,58 @@
+id = "day-09"
+title = "Decisions: if, elif, else"
+unit = "Foundations"
+order = 9
+
+explanation = '''
+if runs a block only when its condition is True. elif checks the next condition, and else catches everything left over.
+Python uses indentation (4 spaces) to mark blocks, so the indentation is part of the code, not just style.
+Only the first true branch runs. Put the most specific conditions first.
+
+```python
+mark = float(input("Mark (%): "))
+
+if mark >= 80:
+    level = 7
+elif mark >= 70:
+    level = 6
+elif mark >= 60:
+    level = 5
+elif mark >= 50:
+    level = 4
+elif mark >= 40:
+    level = 3
+elif mark >= 30:
+    level = 2
+else:
+    level = 1
+print(f"Achievement level: {level}")
+```
+
+**More practice**
+- Ask for three sides of a triangle and say whether it's equilateral, isosceles or scalene.
+- Improve the Day 7 converter so it converts only the option the user chose.
+'''
+
+[exercise]
+task = "Given a pH value, print 'acidic' if it's below 7, 'neutral' if it's exactly 7, and 'basic' otherwise."
+starter_code = '''
+ph = 3.5
+# use if / elif / else here
+'''
+hints = [
+  "Start with if ph < 7:",
+  "Use elif ph == 7: for neutral and else: for basic.",
+]
+solution = '''
+ph = 3.5
+if ph < 7:
+    print("acidic")
+elif ph == 7:
+    print("neutral")
+else:
+    print("basic")
+'''
+
+[tests]
+expected_output = "acidic"
+must_use = ["if"]

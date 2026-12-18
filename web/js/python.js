@@ -27,6 +27,7 @@ class PythonWorker {
     this.shared = null;
     this.busy = null;            // {id, reason, timer, timeLimit}
     this.onProgress = () => {};
+    this.onLoading = () => {};   // (text) while a library downloads, then (null)
     this.handlers = {};
   }
 
@@ -62,6 +63,14 @@ class PythonWorker {
       case "progress": this.onProgress(msg.text); break;
       case "ready": this.data = msg.data; resolveReady(msg.data); break;
       case "out": this.handlers.onOutput?.(msg.text, msg.kind); break;
+      case "loading":                      // downloading NumPy or matplotlib: not part of the time limit
+        if (this.busy) clearTimeout(this.busy.timer);
+        this.onLoading(msg.text);
+        break;
+      case "loaded":
+        this._restartTimer();
+        this.onLoading(null);
+        break;
       case "need-input":
         this._restartTimer();
         this.handlers.onNeedInput?.();

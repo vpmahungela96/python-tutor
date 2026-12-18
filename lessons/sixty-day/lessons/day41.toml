@@ -1,0 +1,62 @@
+id = "day-41"
+title = "Classes and Objects"
+unit = "Object-Oriented Programming"
+order = 1
+
+explanation = '''
+A class is a blueprint, and an object (instance) is one thing built from that blueprint.
+For example, Learner is a class, and Aya and Ben are objects of that class.
+Objects bundle data (attributes) and behaviour (methods) together.
+__init__ runs when you create an object and sets up its attributes. self refers to the object itself.
+
+```python
+class Learner:
+    def __init__(self, name, grade):
+        self.name = name
+        self.grade = grade
+        self.marks = []
+
+aya = Learner("Aya", 12)
+ben = Learner("Ben", 11)
+aya.marks.append(78)
+print(aya.name, aya.grade, aya.marks)
+print(ben.name, ben.marks)
+```
+
+**More practice**
+- Create a Book class with a title, author and number of pages, and make 3 books.
+- Store several Learner objects in a list and print every name.
+'''
+
+[exercise]
+task = "Create an Element class with symbol, name, atomic_number and molar_mass. Make two elements and print their names and masses."
+starter_code = '''
+class Element:
+    pass  # write __init__ here
+
+h = Element("H", "Hydrogen", 1, 1.008)
+o = Element("O", "Oxygen", 8, 15.999)
+print(h.name, h.molar_mass)
+print(o.name, o.molar_mass)
+'''
+hints = [
+  "def __init__(self, symbol, name, atomic_number, molar_mass):",
+  "Store each value: self.symbol = symbol and so on.",
+]
+solution = '''
+class Element:
+    def __init__(self, symbol, name, atomic_number, molar_mass):
+        self.symbol = symbol
+        self.name = name
+        self.atomic_number = atomic_number
+        self.molar_mass = molar_mass
+
+h = Element("H", "Hydrogen", 1, 1.008)
+o = Element("O", "Oxygen", 8, 15.999)
+print(h.name, h.molar_mass)
+print(o.name, o.molar_mass)
+'''
+
+[tests]
+expected_output = "Hydrogen 1.008\nOxygen 15.999"
+must_use = ["def"]

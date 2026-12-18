@@ -1,0 +1,55 @@
+id = "day-30"
+title = "Writing Text Files"
+unit = "Files and Practical Python"
+order = 2
+
+explanation = '''
+Modes: "w" writes and replaces the file, "a" adds to the end, and "x" creates a file but fails if it already exists.
+.write(text) doesn't add a newline for you, so add one yourself at the end of each line.
+print(..., file=f) also writes to a file and adds the newline for you.
+
+```python
+results = {"Aya": 78, "Ben": 45, "Cara": 92}
+
+with open("report.txt", "w", encoding="utf-8") as f:
+    f.write("CLASS REPORT\n")
+    f.write("=" * 20 + "\n")
+    for name, mark in results.items():
+        status = "PASS" if mark >= 50 else "FAIL"
+        print(f"{name:<10}{mark:>5}  {status}", file=f)
+
+with open("log.txt", "a", encoding="utf-8") as f:
+    f.write("Report generated\n")
+```
+
+**More practice**
+- Make a simple diary program that appends today's entry to diary.txt.
+- Read numbers from one file and write their squares to another file.
+'''
+
+[exercise]
+task = "Write the multiplication tables from 1 to 12 (each up to x 12) to tables.txt, one line per calculation. Then print the first 3 lines of the file."
+starter_code = '''
+# write the file here
+
+# then read it back and print the first 3 lines
+'''
+hints = [
+  "Open with mode \"w\" and use two nested loops.",
+  "Remember to add \\n at the end of each line you write.",
+]
+solution = '''
+with open("tables.txt", "w", encoding="utf-8") as f:
+    for a in range(1, 13):
+        for b in range(1, 13):
+            f.write(f"{a} x {b} = {a * b}\n")
+
+with open("tables.txt", encoding="utf-8") as f:
+    lines = f.readlines()
+for line in lines[:3]:
+    print(line.strip())
+'''
+
+[tests]
+expected_output = "1 x 1 = 1\n1 x 2 = 2\n1 x 3 = 3"
+must_use = ["for", "open"]

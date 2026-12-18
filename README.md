@@ -65,6 +65,7 @@ course/              lesson format, validation, library, pack import,
                      answer checking (quiz, predict), lesson verification
 progress/            SQLite store: progress, practice schedule, daily activity
 lessons/core/        the built-in course (80 lessons, 8 units)
+lessons/sixty-day/   the 60-Day Python Plan (60 lessons, 6 units), on its own Home tab
 examples/            an example lesson pack
 docs/                guides for lesson authors and AI setup
 tools/make_pack.py   validate + build .pypack files
@@ -99,6 +100,9 @@ node web/tests/find.test.mjs          # Find / Replace in the web editor
   One-time setup on GitHub: Settings → Pages → Source: **GitHub Actions**.
 - 👣 Step and the live mistake underline run the desktop app's own `tracer/script.py` and
   `completion.find_syntax_error` in the browser (`js/step.js`, `js/editor.js`).
+- Each lesson pack has its own tab on Home, in both apps.
+- NumPy and matplotlib (used by the 60-day plan) are copied into `site/pyodide/`, but a device
+  only downloads them the first time code imports them (`worker.js`, `loadImports`).
   Hover help uses `completion.describe_word`, so it says the same as the desktop app.
 - Not in the web version yet: AI helper, spaced practice, opening and saving `.py` files.
 

@@ -1,0 +1,70 @@
+id = "day-47"
+title = "Dataclasses"
+unit = "Object-Oriented Programming"
+order = 7
+
+explanation = '''
+from dataclasses import dataclass, field
+@dataclass writes __init__, __repr__ and __eq__ for you, based on the attributes you list.
+Use field(default_factory=list) for a default value that is a list.
+frozen=True makes instances unchangeable. order=True lets you sort them.
+
+```python
+from dataclasses import dataclass, field
+
+@dataclass(order=True)
+class Element:
+    atomic_number: int
+    symbol: str
+    name: str
+    molar_mass: float = 0.0
+    isotopes: list = field(default_factory=list)
+
+table = [Element(8, "O", "Oxygen", 16.0),
+         Element(1, "H", "Hydrogen", 1.008),
+         Element(6, "C", "Carbon", 12.011)]
+for el in sorted(table):
+    print(el)
+```
+
+**More practice**
+- Rewrite the Day 41 Learner class as a dataclass.
+- Load a list of Element dataclasses from the JSON file you made on Day 32.
+'''
+
+[exercise]
+task = "Make a frozen Point dataclass with x and y. Create a point, print it, then try to change x and print the error type."
+starter_code = '''
+from dataclasses import dataclass
+
+# write the Point dataclass here
+
+p = Point(3, 4)
+print(p)
+try:
+    p.x = 10
+except Exception as err:
+    print(type(err).__name__)
+'''
+hints = [
+  "Use @dataclass(frozen=True)",
+  "List the fields with type hints: x: float",
+]
+solution = '''
+from dataclasses import dataclass
+
+@dataclass(frozen=True)
+class Point:
+    x: float
+    y: float
+
+p = Point(3, 4)
+print(p)
+try:
+    p.x = 10
+except Exception as err:
+    print(type(err).__name__)
+'''
+
+[tests]
+expected_output = "Point(x=3, y=4)\nFrozenInstanceError"

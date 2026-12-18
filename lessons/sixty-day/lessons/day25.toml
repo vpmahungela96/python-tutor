@@ -1,0 +1,56 @@
+id = "day-25"
+title = "Modules and the Standard Library"
+unit = "Data Structures and Functions"
+order = 11
+
+explanation = '''
+A module is a .py file full of code you can reuse. Python comes with many built-in modules (the standard library).
+import math            then use math.sqrt(16)
+from math import pi    then use pi directly
+import statistics as st  gives the module a short alias
+To make your own module, save functions in physics.py and write import physics in another file in the same folder.
+The line if __name__ == "__main__": holds code that runs only when you run that file directly, not when you import it.
+
+```python
+import math
+import random
+import statistics as st
+
+print(math.sqrt(2), math.pi, math.sin(math.radians(30)))
+print(random.randint(1, 6))
+marks = [random.randint(30, 100) for _ in range(30)]
+print("Mean:", st.mean(marks), "Median:", st.median(marks))
+print("Std dev:", round(st.stdev(marks), 2))
+```
+
+**More practice**
+- Create formulas.py with 3 physics functions and import it into another file.
+- Use math to find the length of the hypotenuse and an angle in a right-angled triangle.
+'''
+
+[exercise]
+task = "Simulate 1000 rolls of a die and count how often each number from 1 to 6 comes up. Print the counts."
+starter_code = '''
+import random
+random.seed(1)   # makes the 'random' results repeatable
+counts = {n: 0 for n in range(1, 7)}
+# roll 1000 times here
+print(counts)
+'''
+hints = [
+  "random.randint(1, 6) gives one roll.",
+  "counts[roll] += 1 inside a loop of range(1000).",
+]
+solution = '''
+import random
+random.seed(1)
+counts = {n: 0 for n in range(1, 7)}
+for _ in range(1000):
+    roll = random.randint(1, 6)
+    counts[roll] += 1
+print(counts)
+'''
+
+[tests]
+expected_output = "{1: 160, 2: 166, 3: 165, 4: 163, 5: 183, 6: 163}"
+must_use = ["for", "randint"]

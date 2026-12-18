@@ -1,0 +1,81 @@
+id = "day-43"
+title = "Class Attributes and Special Methods"
+unit = "Object-Oriented Programming"
+order = 3
+
+explanation = '''
+A class attribute is shared by every instance: g = 9.8 inside the class body.
+Special 'dunder' (double underscore) methods let your objects work with Python's built-in features:
+  __str__   controls what print(obj) shows
+  __repr__  gives a developer-friendly description
+  __eq__    controls ==
+  __add__   controls +
+  __len__   controls len(obj)
+
+```python
+class Vector:
+    dimensions = 2   # class attribute
+
+    def __init__(self, x, y):
+        self.x, self.y = x, y
+
+    def __add__(self, other):
+        return Vector(self.x + other.x, self.y + other.y)
+
+    def __abs__(self):
+        return (self.x ** 2 + self.y ** 2) ** 0.5
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+f1 = Vector(3, 0)
+f2 = Vector(0, 4)
+resultant = f1 + f2
+print(f"Resultant {resultant}, magnitude {abs(resultant)}")
+```
+
+**More practice**
+- Add __sub__ and __mul__ (multiplying by a number) to Vector.
+- Make a Fraction class that supports + and == and simplifies itself using math.gcd.
+'''
+
+[exercise]
+task = "Give Learner a __str__ method so that print(aya) shows: Aya (Gr 12): 65.0%"
+starter_code = '''
+class Learner:
+    def __init__(self, name, grade, marks):
+        self.name = name
+        self.grade = grade
+        self.marks = marks
+
+    def average(self):
+        return sum(self.marks) / len(self.marks)
+    # add __str__ here
+
+aya = Learner("Aya", 12, [60, 70, 65])
+print(aya)
+'''
+hints = [
+  "__str__ must return a string, not print it.",
+  "Use an f-string with {self.average():.1f}",
+]
+solution = '''
+class Learner:
+    def __init__(self, name, grade, marks):
+        self.name = name
+        self.grade = grade
+        self.marks = marks
+
+    def average(self):
+        return sum(self.marks) / len(self.marks)
+
+    def __str__(self):
+        return f"{self.name} (Gr {self.grade}): {self.average():.1f}%"
+
+aya = Learner("Aya", 12, [60, 70, 65])
+print(aya)
+'''
+
+[tests]
+expected_output = "Aya (Gr 12): 65.0%"
+must_use = ["def", "return"]

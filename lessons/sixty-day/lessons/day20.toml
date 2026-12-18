@@ -1,0 +1,59 @@
+id = "day-20"
+title = "Functions: The Basics"
+unit = "Data Structures and Functions"
+order = 6
+
+explanation = '''
+A function is a named, reusable block of code. You define it with def and run it by calling its name with brackets.
+Functions stop you repeating yourself, make code easier to test and give each task a clear name.
+Name functions with verbs: calculate_force, print_report.
+A function that has no return statement returns None.
+
+```python
+def greet(name):
+    print(f"Welcome to Physical Sciences, {name}!")
+
+def kinetic_energy(mass, velocity):
+    return 0.5 * mass * velocity ** 2
+
+greet("Lerato")
+ek = kinetic_energy(2, 3)
+print(f"Ek = {ek} J")
+```
+
+**More practice**
+- Write is_even(n) that returns True or False.
+- Write a function that prints a box of * of any width and height.
+'''
+
+[exercise]
+task = "Write a function area_of_circle(r) that returns the area of a circle. Print the area for r = 3, rounded to 2 decimals."
+starter_code = '''
+import math
+
+def area_of_circle(r):
+    pass  # replace this line
+
+print(round(area_of_circle(3), 2))
+'''
+hints = [
+  "Use math.pi for pi.",
+  "return math.pi * r ** 2",
+]
+solution = '''
+import math
+
+def area_of_circle(r):
+    return math.pi * r ** 2
+
+print(round(area_of_circle(3), 2))
+'''
+
+[tests]
+function = "area_of_circle"
+cases = [
+  { args = [3], expect = 28.274333882308138 },
+  { args = [1], expect = 3.141592653589793 },
+  { args = [0.5], expect = 0.7853981633974483 },
+]
+must_use = ["def", "return"]

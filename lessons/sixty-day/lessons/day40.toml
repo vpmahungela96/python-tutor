@@ -1,0 +1,63 @@
+id = "day-40"
+title = "Project Day: Learner Records Manager"
+unit = "Files and Practical Python"
+order = 12
+
+explanation = '''
+Combine everything from Phase 3. The program should:
+- load learners from learners.json when it starts (or start empty)
+- import marks from a CSV exported from Excel
+- show reports, and save a report to a .txt file named with today's date
+- save back to JSON when it closes
+Split it into modules: storage.py (loading and saving), reports.py (calculations) and main.py (the menu).
+
+```python
+# storage.py
+import json
+from pathlib import Path
+
+DATA = Path("learners.json")
+
+def load() -> dict:
+    if DATA.exists():
+        return json.loads(DATA.read_text(encoding="utf-8"))
+    return {}
+
+def save(learners: dict) -> None:
+    DATA.write_text(json.dumps(learners, indent=2), encoding="utf-8")
+```
+
+**Project:** Build the full Learner Records Manager described above, with at least 5 pytest tests for reports.py.
+
+**More practice**
+- Add a log file that records every change with a timestamp.
+- Ask a colleague to use it and try to break it, then fix whatever they find.
+'''
+
+[exercise]
+task = "Write every learner with a mark below 40 to at_risk.csv (columns: name, mark), then print how many learners were written."
+starter_code = '''
+import csv
+
+learners = {"Aya": 78, "Ben": 35, "Cara": 92, "Dumi": 28, "Eli": 51}
+# write at_risk.csv here
+'''
+hints = [
+  "Build a list first: [(n, m) for n, m in learners.items() if m < 40]",
+  "csv.writer(f).writerow([\"name\", \"mark\"]) writes the header.",
+]
+solution = '''
+import csv
+
+learners = {"Aya": 78, "Ben": 35, "Cara": 92, "Dumi": 28, "Eli": 51}
+at_risk = [(name, mark) for name, mark in learners.items() if mark < 40]
+with open("at_risk.csv", "w", newline="", encoding="utf-8") as f:
+    writer = csv.writer(f)
+    writer.writerow(["name", "mark"])
+    writer.writerows(at_risk)
+print(f"{len(at_risk)} learners written to at_risk.csv")
+'''
+
+[tests]
+expected_output = "2 learners written to at_risk.csv"
+must_use = ["writerow"]

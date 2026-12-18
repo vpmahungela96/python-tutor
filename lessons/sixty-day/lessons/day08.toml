@@ -1,0 +1,44 @@
+id = "day-08"
+title = "Booleans and Comparisons"
+unit = "Foundations"
+order = 8
+
+explanation = '''
+Comparisons give True or False:  ==  !=  <  >  <=  >=
+Remember: = assigns a value, while == compares two values.
+Logical operators: and (both must be true), or (at least one is true), not (flips the result).
+Python lets you chain comparisons: 0 <= mark <= 100.
+in checks membership: "a" in "cat" is True.
+
+```python
+mark = 72
+print(mark >= 50)              # True
+print(50 <= mark < 80)         # True
+print(mark > 80 or mark == 72) # True
+print(not mark > 50)           # False
+print("Na" in ["Na", "K", "Li"])
+```
+
+**More practice**
+- Write an expression that is True if a number is even and greater than 10.
+- Predict the output of (5 > 3) and (2 > 4) or not False, then run it to check.
+'''
+
+[exercise]
+task = "Write an expression that is True if year is a leap year: divisible by 4 and (not divisible by 100, or divisible by 400). Print it."
+starter_code = '''
+year = 2024
+# print True if year is a leap year
+'''
+hints = [
+  "Use % to test divisibility: year % 4 == 0",
+  "Combine with and/or and use brackets around the or part.",
+]
+solution = '''
+year = 2024
+is_leap = year % 4 == 0 and (year % 100 != 0 or year % 400 == 0)
+print(is_leap)
+'''
+
+[tests]
+expected_output = "True"

@@ -1,0 +1,46 @@
+id = "day-24"
+title = "Lambda, map, filter and Sorting with key"
+unit = "Data Structures and Functions"
+order = 10
+
+explanation = '''
+A lambda is a one-line function with no name: square = lambda x: x ** 2.
+They're most useful as arguments to other functions:
+  sorted(items, key=lambda x: x[1])  sorts by the second item
+  map(f, items)                     applies f to every item
+  filter(f, items)                  keeps the items where f gives True
+Comprehensions are usually clearer than map and filter, but you'll see both in other people's code.
+
+```python
+learners = [("Aya", 78), ("Ben", 45), ("Cara", 92), ("Dan", 63)]
+by_mark = sorted(learners, key=lambda pair: pair[1], reverse=True)
+print(by_mark)
+
+marks = [m for _, m in learners]
+print(list(map(lambda m: m + 5, marks)))       # moderated by +5
+print(list(filter(lambda m: m >= 50, marks)))
+```
+
+**More practice**
+- Sort a list of (element, atomic_number) tuples by atomic number.
+- Use filter to keep only the prime numbers from 1 to 50 (reuse a function from Day 12).
+'''
+
+[exercise]
+task = "Sort the list of words by their length (shortest first) and print the result."
+starter_code = '''
+words = ["momentum", "force", "acceleration", "mass", "velocity"]
+# sort by length here
+'''
+hints = [
+  "sorted() takes a key argument.",
+  "key=len or key=lambda w: len(w)",
+]
+solution = '''
+words = ["momentum", "force", "acceleration", "mass", "velocity"]
+print(sorted(words, key=len))
+'''
+
+[tests]
+expected_output = "['mass', 'force', 'momentum', 'velocity', 'acceleration']"
+must_use = ["sorted"]

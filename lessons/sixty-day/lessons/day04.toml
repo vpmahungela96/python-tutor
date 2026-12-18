@@ -1,0 +1,44 @@
+id = "day-04"
+title = "Strings: The Basics"
+unit = "Foundations"
+order = 4
+
+explanation = '''
+Strings can use single or double quotes. Triple quotes allow several lines.
++ joins strings together, and * repeats them: "ha" * 3 gives "hahaha".
+Every character has an index starting at 0. word[0] is the first character and word[-1] is the last.
+Slicing: word[start:stop] gives the characters from start up to, but not including, stop.
+len(word) gives the number of characters. Strings are immutable, which means you can't change one in place.
+
+```python
+element = "Hydrogen"
+print(element[0])      # H
+print(element[-1])     # n
+print(element[0:5])    # Hydro
+print(element[::-1])   # negorkdyH (reversed)
+print(len(element))    # 8
+print("Element: " + element)
+```
+
+**More practice**
+- Store your full name. Print the first letter, the last letter and the length.
+- Print the word 'photosynthesis' reversed, then print only every second letter.
+'''
+
+[exercise]
+task = "Check whether the word stored in word is a palindrome (reads the same backwards). Print True or False."
+starter_code = '''
+word = "level"
+# print whether word is a palindrome
+'''
+hints = [
+  "word[::-1] gives the word reversed.",
+  "Compare the word with its reverse using ==.",
+]
+solution = '''
+word = "level"
+print(word == word[::-1])
+'''
+
+[tests]
+expected_output = "True"

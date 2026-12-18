@@ -6,6 +6,8 @@
 //   {type: "call", id, fn, args}              call a function in web_bridge.py, reply {type: "result"}
 //   {type: "run", id, code, inputs}           run learner code; output arrives as {type: "out"}
 //   {type: "import", id, name, bytes}         check a .pypack/.toml file, reply with what's in it
+// Code that imports NumPy or matplotlib gets them first ({type: "loading"} / {type: "loaded"}
+// tell the page, so the download doesn't count towards the time limit).
 // Imported packs live in /packs, saved in IndexedDB so they survive reloads.
 // While a program waits on input() the worker posts {type: "need-input"} and
 // sleeps until the page writes the typed line into the shared buffer.
@@ -66,6 +68,8 @@ import sys, time
 sys.path.insert(0, "/tutor")
 import tutor_js
 time.sleep = lambda seconds: tutor_js.sleep(max(0, seconds) * 1000)
+import os
+os.environ["MPLBACKEND"] = "Agg"      # no screen in here: graphs are saved to files
 import web_bridge
 `);
   await mountPacks();
@@ -108,6 +112,29 @@ function previewFile(name, bytes) {
   return bridge.preview(path);
 }
 
+// The libraries that are downloaded only when code needs them, by the name code imports.
+const ON_DEMAND = { numpy: "numpy", matplotlib: "matplotlib", mpl_toolkits: "matplotlib" };
+
+async function loadImports(code) {
+  if (typeof code !== "string" || !/\b(numpy|matplotlib|mpl_toolkits)\b/.test(code)) return;
+  let names = [];
+  try {
+    const found = pyodide.pyimport("pyodide.code").find_imports(code);
+    names = found.toJs();
+    found.destroy();
+  } catch { return; }      // not valid Python: running it will show the error
+  const wanted = [...new Set(names.map((n) => ON_DEMAND[n]).filter((p) => p && !pyodide.loadedPackages[p]))];
+  if (!wanted.length) return;
+  postMessage({ type: "loading", text: `Getting ${wanted.join(" and ")} ready… The first time, this downloads it.` });
+  try {
+    await pyodide.loadPackage(wanted, { messageCallback: () => {}, errorCallback: (m) => console.warn(m) });
+    // The first import is slow (matplotlib sets up its fonts): do it now, outside the time limit.
+    pyodide.runPython(wanted.map((p) => (p === "matplotlib" ? "import matplotlib.pyplot" : `import ${p}`)).join("\n"));
+  } finally {
+    postMessage({ type: "loaded" });
+  }
+}
+
 function send(text, kind) {
   postMessage({ type: "out", text, kind });
 }
@@ -120,6 +147,8 @@ self.onmessage = async (event) => {
       postMessage({ type: "ready", data });
     } else if (msg.type === "call") {
       if (shared) shared.interrupt[0] = 0;
+      if (msg.fn === "check") await loadImports(msg.args[2]);
+      else if (msg.fn === "trace") await loadImports(msg.args[0]);
       const value = bridge[msg.fn](...msg.args);
       if (msg.fn === "install_pending" || msg.fn === "remove") await syncPacks(false);
       postMessage({ type: "result", id: msg.id, value: JSON.parse(value) });
@@ -128,6 +157,7 @@ self.onmessage = async (event) => {
     } else if (msg.type === "run") {
       if (shared) shared.interrupt[0] = 0;
       queuedInputs = [...(msg.inputs || [])];
+      await loadImports(msg.code);
       const status = bridge.run(msg.code, send, readLine);
       postMessage({ type: "result", id: msg.id, value: status });
     }

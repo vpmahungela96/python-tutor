@@ -1,0 +1,58 @@
+id = "day-26"
+title = "Handling Errors: try and except"
+unit = "Data Structures and Functions"
+order = 12
+
+explanation = '''
+When something goes wrong, Python raises an exception. If nothing handles it, the program stops.
+try: holds the risky code. except SomeError: handles that error. else: runs if there was no error. finally: always runs.
+Catch specific errors such as ValueError, ZeroDivisionError, KeyError and FileNotFoundError, not every error at once.
+Read a traceback from the bottom up: the last line tells you what went wrong, and the lines above it tell you where.
+
+```python
+while True:
+    try:
+        mass = float(input("Mass (kg): "))
+        volume = float(input("Volume (m3): "))
+        density = mass / volume
+    except ValueError:
+        print("Please enter numbers only.")
+    except ZeroDivisionError:
+        print("Volume can't be zero.")
+    else:
+        print(f"Density = {density:.2f} kg/m3")
+        break
+```
+
+**More practice**
+- Make the Day 6 temperature converter keep asking until the input is valid.
+- Look up a key that doesn't exist in a dictionary and handle the KeyError.
+'''
+
+[exercise]
+task = "Write safe_divide(a, b) that returns a / b, but returns None instead of crashing when b is 0."
+starter_code = '''
+def safe_divide(a, b):
+    pass  # replace this line
+
+print(safe_divide(10, 2))
+print(safe_divide(5, 0))
+'''
+hints = [
+  "Put the division inside try:",
+  "except ZeroDivisionError: return None",
+]
+solution = '''
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return None
+
+print(safe_divide(10, 2))
+print(safe_divide(5, 0))
+'''
+
+[tests]
+expected_output = "5.0\nNone"
+must_use = ["def"]

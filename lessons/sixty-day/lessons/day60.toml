@@ -1,0 +1,57 @@
+id = "day-60"
+title = "Capstone: Polish, Review and Next Steps"
+unit = "Capstone"
+order = 4
+
+explanation = '''
+Write a README.md that explains what the project does, how to install it (pip install -r requirements.txt) and how to use it.
+Read all your code once more and tidy up names, remove dead code and add comments where the reason for something isn't obvious.
+Look back at your Day 7 code. The difference shows you how far you've come.
+Next steps, depending on your goals:
+  - Web apps: Flask or Django (useful for your own tutoring sites)
+  - Data: pandas, then Jupyter notebooks
+  - Desktop apps: tkinter or PySide6
+  - Version control: Git and GitHub
+  - Practice: exercism.org, Advent of Code, Project Euler
+
+```python
+# README.md
+# Revision Quiz
+# A command-line quiz for Grade 12 Physical Sciences.
+#
+# Install:   pip install -r requirements.txt
+# Run:       python main.py
+# Test:      pytest
+# Add questions by editing questions.json.
+```
+
+**Project:** Finish the capstone: README, requirements.txt, all tests passing and code formatted. Show it to someone and get their feedback.
+
+**More practice**
+- Write the README and requirements.txt.
+- Redo one exercise from Day 7 or Day 14 using everything you now know, and compare the two versions.
+- Choose your next learning path and write a 30-day goal for it.
+'''
+
+[exercise]
+task = "Write make_readme(title, description, run_command) that returns README text with a heading, the description and a 'How to run' section. Print it."
+starter_code = '''
+def make_readme(title, description, run_command):
+    pass  # replace this line
+
+print(make_readme("Revision Quiz", "A quiz for Grade 12 Physical Sciences.", "python main.py"))
+'''
+hints = [
+  "Build the text with an f-string that uses \\n for new lines.",
+  "Start the heading with # so it's a Markdown title.",
+]
+solution = '''
+def make_readme(title, description, run_command):
+    return f"# {title}\n\n{description}\n\n## How to run\n\n{run_command}\n"
+
+print(make_readme("Revision Quiz", "A quiz for Grade 12 Physical Sciences.", "python main.py"))
+'''
+
+[tests]
+expected_output = "# Revision Quiz\n\nA quiz for Grade 12 Physical Sciences.\n\n## How to run\n\npython main.py"
+must_use = ["fstring"]

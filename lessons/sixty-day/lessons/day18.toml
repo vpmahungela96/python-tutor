@@ -1,0 +1,47 @@
+id = "day-18"
+title = "Sets"
+unit = "Data Structures and Functions"
+order = 4
+
+explanation = '''
+A set is an unordered collection with no duplicates: s = {1, 2, 3}. An empty set is set(), because {} is an empty dictionary.
+Set operations: a | b (union), a & b (intersection), a - b (difference), a ^ b (in one but not both).
+Checking membership with 'in' is very fast for sets.
+
+```python
+maths   = {"Aya", "Bongani", "Chen", "Dineo"}
+science = {"Bongani", "Dineo", "Eli"}
+
+print("Both:", maths & science)
+print("Either:", maths | science)
+print("Maths only:", maths - science)
+
+duplicates = [3, 1, 3, 2, 1, 3]
+print(sorted(set(duplicates)))
+```
+
+**More practice**
+- Given a list of 20 random registrations with repeats, count the unique learners.
+- Write the sets A = multiples of 3 below 30 and B = multiples of 4 below 30, then find A & B.
+'''
+
+[exercise]
+task = "Print the letters that appear in both 'physics' and 'chemistry', sorted alphabetically."
+starter_code = '''
+a = "physics"
+b = "chemistry"
+# find the common letters
+'''
+hints = [
+  "set(\"physics\") gives the unique letters.",
+  "& gives the intersection; sorted() turns it into a sorted list.",
+]
+solution = '''
+a = "physics"
+b = "chemistry"
+print(sorted(set(a) & set(b)))
+'''
+
+[tests]
+expected_output = "['c', 'h', 'i', 's', 'y']"
+must_use = ["set"]

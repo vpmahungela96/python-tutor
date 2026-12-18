@@ -1,1 +1,4 @@
 PySide6>=6.6
+# Used by lessons (the 60-Day Python Plan's NumPy and graphs days)
+numpy
+matplotlib

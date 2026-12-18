@@ -1,0 +1,88 @@
+id = "day-45"
+title = "Polymorphism"
+unit = "Object-Oriented Programming"
+order = 5
+
+explanation = '''
+Polymorphism means 'many forms': different classes can share a method name, and each class does it in its own way.
+So you can loop through mixed objects and call the same method on each of them.
+Python uses 'duck typing': if an object has the method you need, it works, whatever its class.
+Abstract base classes (from abc import ABC, abstractmethod) force child classes to provide certain methods.
+
+```python
+from abc import ABC, abstractmethod
+import math
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): ...
+
+class Circle(Shape):
+    def __init__(self, r): self.r = r
+    def area(self): return math.pi * self.r ** 2
+
+class Rectangle(Shape):
+    def __init__(self, w, h): self.w, self.h = w, h
+    def area(self): return self.w * self.h
+
+shapes = [Circle(2), Rectangle(3, 4), Circle(1)]
+for s in shapes:
+    print(f"{type(s).__name__:<10} {s.area():.2f}")
+print("Total:", round(sum(s.area() for s in shapes), 2))
+```
+
+**More practice**
+- Create Question classes (MultipleChoice, TrueFalse, NumericAnswer) that each have check(answer).
+- Try to create a Shape() directly and read the error message.
+'''
+
+[exercise]
+task = "Add a Triangle(base, height) class to the shapes without changing the loop at the bottom."
+starter_code = '''
+from abc import ABC, abstractmethod
+import math
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): ...
+
+class Circle(Shape):
+    def __init__(self, r): self.r = r
+    def area(self): return math.pi * self.r ** 2
+
+# add Triangle here
+
+shapes = [Circle(1), Triangle(4, 3)]
+for s in shapes:
+    print(f"{type(s).__name__:<10} {s.area():.2f}")
+'''
+hints = [
+  "class Triangle(Shape): needs an __init__ and an area method.",
+  "Area of a triangle = 0.5 * base * height",
+]
+solution = '''
+from abc import ABC, abstractmethod
+import math
+
+class Shape(ABC):
+    @abstractmethod
+    def area(self): ...
+
+class Circle(Shape):
+    def __init__(self, r): self.r = r
+    def area(self): return math.pi * self.r ** 2
+
+class Triangle(Shape):
+    def __init__(self, base, height):
+        self.base, self.height = base, height
+    def area(self):
+        return 0.5 * self.base * self.height
+
+shapes = [Circle(1), Triangle(4, 3)]
+for s in shapes:
+    print(f"{type(s).__name__:<10} {s.area():.2f}")
+'''
+
+[tests]
+expected_output = "Circle     3.14\nTriangle   6.00"
+must_use = ["def"]

@@ -49,6 +49,14 @@ function stepThrough(code, inputs) {
   return openStepView(code, inputs, { openModal, askForInputs, codeSize: store.settings.codeSize });
 }
 
+// While NumPy or matplotlib downloads (the first time code imports them), say so.
+let loadingNote = null;
+python.onLoading = (text) => {
+  loadingNote?.remove();
+  loadingNote = text ? el(`<div class="toast" role="status">${escapeHtml(text)}</div>`) : null;
+  if (loadingNote) document.body.append(loadingNote);
+};
+
 async function main() {
   applySettings();
   const status = $("#loading-status");
@@ -284,55 +292,47 @@ window.visualViewport?.addEventListener("scroll", positionKeybar);
 
 // ----- home screen --------------------------------------------------------------------------
 
+// One tab per lesson pack, like the desktop app. The tab showing is remembered on this device.
+const HOME_TAB_KEY = "pytutor.homeTab";
+
+function homeTab() {
+  let id = null;
+  try { id = localStorage.getItem(HOME_TAB_KEY); } catch { /* storage blocked */ }
+  if (!course.packs.some((p) => p.id === id)) id = lessons.get(store.last)?.pack.id ?? course.packs[0]?.id;
+  return id;
+}
+
+function setHomeTab(id) {
+  try { localStorage.setItem(HOME_TAB_KEY, id); } catch { /* storage blocked */ }
+}
+
 class HomeScreen {
   constructor() {
     titleEl.textContent = "Python Tutor";
     document.title = "Python Tutor";
     const passed = store.passedKeys();
-    const helped = store.helpedKeys();
-    const total = lessons.size;
-    const done = [...lessons.keys()].filter((k) => passed.has(k)).length;
-    const target = continueLesson(passed);
     const streak = store.streak();
     const week = store.completedSince(today(-6));
     const stats = [];
     if (streak) stats.push(`🔥 ${streak}-day streak` + (store.solvedToday() ? "" : " (solve something today to keep it)"));
     if (week) stats.push(`✓ ${week} lesson${week !== 1 ? "s" : ""} completed this week`);
-
-    let units = "";
-    for (const pack of course.packs) {
-      const packDone = pack.units.flatMap((u) => u.lessons).filter((l) => passed.has(l.key)).length;
-      const packTotal = pack.units.reduce((n, u) => n + u.lessons.length, 0);
-      const remove = pack.builtin ? "" : `<button class="small remove-pack" data-pack="${escapeHtml(pack.id)}"
-          title="Remove this lesson pack">Remove</button>`;
-      units += `<h2 class="pack-name"><span>${escapeHtml(pack.name)} <span class="muted small">${packDone}/${packTotal} done</span></span>${remove}</h2>`;
-      for (const unit of pack.units) {
-        const unitDone = unit.lessons.every((l) => passed.has(l.key));
-        const rows = unit.lessons.map((l) => {
-          const status = helped.has(l.key) ? ["✓ Done (with help)", "helped"] : passed.has(l.key) ? ["✓ Done", "done"]
-            : ["Ready", "ready"];
-          const icon = KIND_ICONS[l.kind] ? ` <span title="${escapeHtml(l.kind_label)}">${KIND_ICONS[l.kind]}</span>` : "";
-          return `<li><button class="lesson-row ${status[1]}" data-key="${escapeHtml(l.key)}">
-              <span class="lesson-title">${escapeHtml(l.title)}${icon}</span><span class="lesson-status">${status[0]}</span></button></li>`;
-        }).join("");
-        units += `<details class="unit" ${unitDone ? "" : "open"}>
-            <summary><span>${escapeHtml(unit.name)}</span><span class="unit-status">${unitDone ? "✓ Done" : ""}</span></summary>
-            <ul class="lesson-list">${rows}</ul></details>`;
-      }
-    }
+    const tabId = homeTab();
+    const tabs = course.packs.length > 1 ? `<div class="pack-tabs" role="tablist">${course.packs.map((p) => {
+      const n = p.units.reduce((sum, u) => sum + u.lessons.length, 0);
+      const d = p.units.flatMap((u) => u.lessons).filter((l) => passed.has(l.key)).length;
+      return `<button role="tab" class="pack-tab" data-pack="${escapeHtml(p.id)}" aria-selected="${p.id === tabId}"
+        title="${escapeHtml(`${p.name} — by ${p.author}, version ${p.version}`)}">${escapeHtml(p.name)}
+        <span class="pack-tab-count">${d}/${n}</span></button>`;
+    }).join("")}</div>` : "";
 
     view.innerHTML = `
       <section class="home">
         <h1>Learn Python, step by step</h1>
-        <p class="muted">${escapeHtml(course.packs[0]?.description || "")}</p>
         ${course.errors.length ? `<pre class="warning">${escapeHtml(course.errors.join("\n\n"))}</pre>` : ""}
-        <div class="progress-box">
-          <div class="progress-label">${done} of ${total} lessons completed</div>
-          <div class="progress-bar"><div style="width:${total ? (100 * done) / total : 0}%"></div></div>
-          ${stats.length ? `<div class="stats">${stats.join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>` : ""}
-        </div>
+        ${tabs}
+        <div class="pack-view" role="tabpanel"></div>
+        ${stats.length ? `<div class="stats">${stats.join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>` : ""}
         <div class="home-actions">
-          ${target ? `<button class="primary big" id="continue">${done === 0 ? "Start" : "Continue"}: ${escapeHtml(target.title)}</button>` : ""}
           <button id="playground">🧪 Playground</button>
           <button id="reference">📖 Reference</button>
           <button id="import" title="Add a lesson pack (.pypack) or a single lesson (.toml)">📥 Import lessons</button>
@@ -340,9 +340,8 @@ class HomeScreen {
           <input type="file" id="import-file" accept=".pypack,.toml" hidden>
         </div>
         <p class="muted small hint">Tap a lesson to open it. You can do the lessons in any order.</p>
-        ${units}
+        <div class="pack-lessons"></div>
       </section>`;
-    $("#continue")?.addEventListener("click", () => go(`/lesson/${target.key}`));
     $("#playground").onclick = () => go("/playground");
     $("#reference").onclick = () => go("/reference");
     $("#install").onclick = async () => {
@@ -354,7 +353,61 @@ class HomeScreen {
     };
     $("#import").onclick = () => $("#import-file").click();
     $("#import-file").onchange = (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) importLessons(file); };
-    view.querySelectorAll(".remove-pack").forEach((b) => { b.onclick = () => removePack(b.dataset.pack); });
+    view.querySelectorAll(".pack-tab").forEach((b) => {
+      b.onclick = () => this.showPack(b.dataset.pack, true);
+      b.onkeydown = (e) => {                     // ← → move between tabs
+        const all = [...view.querySelectorAll(".pack-tab")];
+        const i = all.indexOf(b) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
+        if (i !== all.indexOf(b) && all[i]) { e.preventDefault(); all[i].focus(); all[i].click(); }
+      };
+    });
+    this.showPack(tabId, false);
+  }
+
+  // Show one pack: its progress, its Continue button and its lessons.
+  showPack(packId, remember) {
+    const pack = course.packs.find((p) => p.id === packId) || course.packs[0];
+    if (!pack) return;
+    if (remember) setHomeTab(pack.id);
+    view.querySelectorAll(".pack-tab").forEach((b) => {
+      const on = b.dataset.pack === pack.id;
+      b.setAttribute("aria-selected", String(on));
+      b.tabIndex = on ? 0 : -1;
+    });
+    const passed = store.passedKeys();
+    const helped = store.helpedKeys();
+    const all = pack.units.flatMap((u) => u.lessons);
+    const done = all.filter((l) => passed.has(l.key)).length;
+    const target = all.find((l) => !passed.has(l.key));
+    const remove = pack.builtin ? "" : `<button class="small remove-pack" title="Remove this lesson pack">🗑 Remove pack</button>`;
+    $(".pack-view", view).innerHTML = `
+      <p class="muted pack-description">${escapeHtml(pack.description || "")}</p>
+      <div class="progress-box">
+        <div class="progress-label">${done} of ${all.length} lessons completed</div>
+        <div class="progress-bar"><div style="width:${all.length ? (100 * done) / all.length : 0}%"></div></div>
+      </div>
+      <div class="home-actions">
+        ${target ? `<button class="primary big" id="continue">${done === 0 ? "Start" : "Continue"}: ${escapeHtml(target.title)}</button>`
+          : `<span class="all-done">✓ All done in ${escapeHtml(pack.name)}!</span>`}
+        ${remove}
+      </div>`;
+    let units = "";
+    for (const unit of pack.units) {
+      const unitDone = unit.lessons.every((l) => passed.has(l.key));
+      const rows = unit.lessons.map((l) => {
+        const status = helped.has(l.key) ? ["✓ Done (with help)", "helped"] : passed.has(l.key) ? ["✓ Done", "done"]
+          : ["Ready", "ready"];
+        const icon = KIND_ICONS[l.kind] ? ` <span title="${escapeHtml(l.kind_label)}">${KIND_ICONS[l.kind]}</span>` : "";
+        return `<li><button class="lesson-row ${status[1]}" data-key="${escapeHtml(l.key)}">
+            <span class="lesson-title">${escapeHtml(l.title)}${icon}</span><span class="lesson-status">${status[0]}</span></button></li>`;
+      }).join("");
+      units += `<details class="unit" ${unitDone ? "" : "open"}>
+          <summary><span>${escapeHtml(unit.name)}</span><span class="unit-status">${unitDone ? "✓ Done" : ""}</span></summary>
+          <ul class="lesson-list">${rows}</ul></details>`;
+    }
+    $(".pack-lessons", view).innerHTML = units;
+    $("#continue")?.addEventListener("click", () => go(`/lesson/${target.key}`));
+    $(".remove-pack", view)?.addEventListener("click", () => removePack(pack.id));
     view.querySelectorAll(".lesson-row").forEach((b) => { b.onclick = () => go(`/lesson/${b.dataset.key}`); });
   }
 }
@@ -398,15 +451,19 @@ async function importLessons(file) {
   const label = preview.kind === "pack" ? preview.name : preview.lesson_title;
   openModal("Import lessons", body, [
     { label: "Cancel" },
-    { label: "Import", primary: true, action: () => { finishImport(label); } },
+    { label: "Import", primary: true, action: () => { finishImport(label, preview); } },
   ]);
 }
 
-async function finishImport(label) {
+async function finishImport(label, preview) {
   try {
     const data = await python.call("install_pending");
     if (data.ok === false) throw new Error(data.problems.join("\n"));
     setCourse(data);
+    // Open the new pack's tab (a single lesson goes to "My lessons").
+    const added = preview.kind === "pack" ? course.packs.find((p) => !p.builtin && p.name === preview.name)
+      : course.packs.find((p) => p.id === "my-lessons");
+    if (added) setHomeTab(added.id);
     if (location.hash && location.hash !== "#/") go("/"); else route();
     toast(`Imported “${label}”.`);
   } catch (err) {

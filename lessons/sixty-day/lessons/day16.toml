@@ -1,0 +1,50 @@
+id = "day-16"
+title = "Tuples and Unpacking"
+unit = "Data Structures and Functions"
+order = 2
+
+explanation = '''
+A tuple is like a list but immutable: point = (3, 4). Use tuples for fixed groups of values such as coordinates.
+Unpacking assigns each item to its own variable: x, y = point.
+Functions often return tuples. The * symbol collects 'the rest': first, *rest = [1, 2, 3, 4].
+
+```python
+point_a = (1, 2)
+point_b = (4, 6)
+x1, y1 = point_a
+x2, y2 = point_b
+distance = ((x2 - x1) ** 2 + (y2 - y1) ** 2) ** 0.5
+gradient = (y2 - y1) / (x2 - x1)
+print(f"Distance: {distance}, gradient: {gradient:.2f}")
+
+first, *middle, last = [10, 20, 30, 40, 50]
+print(first, middle, last)
+```
+
+**More practice**
+- Store 3 vertices of a triangle as tuples and calculate its perimeter.
+- Try to change an item in a tuple and read the error message carefully.
+'''
+
+[exercise]
+task = "Find the midpoint of the two points stored as tuples and print it as a tuple."
+starter_code = '''
+a = (2, 3)
+b = (8, 11)
+# calculate and print the midpoint
+'''
+hints = [
+  "Unpack first: x1, y1 = a",
+  "Midpoint = ((x1 + x2) / 2, (y1 + y2) / 2)",
+]
+solution = '''
+a = (2, 3)
+b = (8, 11)
+x1, y1 = a
+x2, y2 = b
+midpoint = ((x1 + x2) / 2, (y1 + y2) / 2)
+print(midpoint)
+'''
+
+[tests]
+expected_output = "(5.0, 7.0)"

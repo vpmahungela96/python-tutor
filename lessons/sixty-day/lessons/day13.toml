@@ -1,0 +1,51 @@
+id = "day-13"
+title = "Lists: The Basics"
+unit = "Foundations"
+order = 13
+
+explanation = '''
+A list stores many values in order: marks = [55, 72, 81].
+Lists are mutable, so you can change them: marks[0] = 60.
+.append(x) adds an item at the end. len(), sum(), min() and max() work on lists of numbers.
+A list can hold mixed types, but it's usually clearer to keep one type per list.
+
+```python
+marks = [55, 72, 81, 46, 90]
+marks.append(67)
+print("Count:", len(marks))
+print("Average:", round(sum(marks) / len(marks), 1))
+print("Highest:", max(marks), "Lowest:", min(marks))
+
+passed = 0
+for m in marks:
+    if m >= 50:
+        passed += 1
+print(f"{passed} out of {len(marks)} passed")
+```
+
+**More practice**
+- Store 7 daily temperatures in a list and print the average, highest and lowest.
+- Ask the user for 5 numbers, store them in a list and then print them in the order they were entered.
+'''
+
+[exercise]
+task = "Build a list of the squares of the numbers 1 to 10 using a loop and .append(), then print the list."
+starter_code = '''
+squares = []
+# fill the list here
+print(squares)
+'''
+hints = [
+  "Loop with for n in range(1, 11):",
+  "squares.append(n ** 2)",
+]
+solution = '''
+squares = []
+for n in range(1, 11):
+    squares.append(n ** 2)
+print(squares)
+'''
+
+[tests]
+expected_output = "[1, 4, 9, 16, 25, 36, 49, 64, 81, 100]"
+must_use = ["for", "append"]

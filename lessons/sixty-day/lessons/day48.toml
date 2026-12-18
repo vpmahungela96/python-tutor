@@ -1,0 +1,87 @@
+id = "day-48"
+title = "Project Day: Projectile Motion Simulator"
+unit = "Object-Oriented Programming"
+order = 8
+
+explanation = '''
+Model a projectile with a class. It should store its position and velocity, move forward in small time steps (dt)
+and record the path it follows. This is how real physics simulations work: they apply the equations of motion step by step.
+
+```python
+from dataclasses import dataclass, field
+import math
+
+@dataclass
+class Projectile:
+    speed: float
+    angle_deg: float
+    g: float = 9.8
+    path: list = field(default_factory=list)
+
+    def simulate(self, dt=0.01):
+        a = math.radians(self.angle_deg)
+        x, y = 0.0, 0.0
+        vx, vy = self.speed * math.cos(a), self.speed * math.sin(a)
+        while y >= 0:
+            self.path.append((x, y))
+            x += vx * dt
+            vy -= self.g * dt
+            y += vy * dt
+        return x
+
+p = Projectile(20, 45)
+print(f"Range: {p.simulate():.2f} m, max height: {max(y for _, y in p.path):.2f} m")
+```
+
+**Project:** Extend the simulator: compare angles from 15 to 75 degrees, find the angle with the greatest range, add simple air resistance and save each path to a CSV.
+
+**More practice**
+- Add a Planet dataclass (name, g) and compare the range on Earth, the Moon and Mars.
+- Write pytest tests for the simulator.
+'''
+
+[exercise]
+task = "Check the simulated range against the formula R = v**2 * sin(2 * angle) / g. Print both values to 2 decimals."
+starter_code = '''
+import math
+
+def simulate(speed, angle_deg, g=9.8, dt=0.001):
+    a = math.radians(angle_deg)
+    x, y = 0.0, 0.0
+    vx, vy = speed * math.cos(a), speed * math.sin(a)
+    while y >= 0:
+        x += vx * dt
+        vy -= g * dt
+        y += vy * dt
+    return x
+
+speed, angle = 20, 45
+# print the simulated range and the formula range
+'''
+hints = [
+  "The simulated range is simulate(speed, angle).",
+  "Use math.sin(math.radians(2 * angle)) in the formula.",
+]
+solution = '''
+import math
+
+def simulate(speed, angle_deg, g=9.8, dt=0.001):
+    a = math.radians(angle_deg)
+    x, y = 0.0, 0.0
+    vx, vy = speed * math.cos(a), speed * math.sin(a)
+    while y >= 0:
+        x += vx * dt
+        vy -= g * dt
+        y += vy * dt
+    return x
+
+speed, angle = 20, 45
+simulated = simulate(speed, angle)
+formula = speed ** 2 * math.sin(math.radians(2 * angle)) / 9.8
+print(f"Simulated: {simulated:.2f} m")
+print(f"Formula:   {formula:.2f} m")
+'''
+
+[tests]
+expected_output = "Simulated: 40.81 m\nFormula:   40.82 m"
+must_use = ["sin"]

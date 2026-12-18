@@ -1,0 +1,51 @@
+id = "day-07"
+title = "Project Day: Unit Converter"
+unit = "Foundations"
+order = 7
+
+explanation = '''
+Today you're building something real with no new concepts. Plan before you code:
+write the steps as comments first, then fill in the code under each comment.
+This 'comment first' habit is one of the best habits a programmer can build.
+
+```python
+# 1. Show a menu
+print("1) km to miles   2) kg to pounds   3) Celsius to Kelvin")
+# 2. Get the choice and the value
+choice = input("Choose 1-3: ")
+value = float(input("Value: "))
+# 3. Convert and show the result (decisions come on Day 9; for now, print all three)
+print(f"{value} km = {value * 0.621371:.2f} miles")
+print(f"{value} kg = {value * 2.20462:.2f} lb")
+print(f"{value} C = {value + 273.15:.2f} K")
+```
+
+**Project:** Build a science unit converter that asks for one value and prints it in at least 5 different units (metres, cm, mm, km, inches and so on).
+
+**More practice**
+- Add 3 more conversions to the example.
+- Make the output line up neatly in columns using f-string alignment ({x:>10}).
+- Go back over Days 1-6 and redo any exercise you found hard.
+'''
+
+[exercise]
+task = "For value = 2.5 kilometres, print the distance in metres, centimetres, millimetres and miles, one per line."
+starter_code = '''
+value = 2.5   # km
+# print the four conversions
+'''
+hints = [
+  "1 km = 1000 m, 1 m = 100 cm, 1 m = 1000 mm.",
+  "1 km = 0.621371 miles. Use an f-string to format the output.",
+]
+solution = '''
+value = 2.5
+print(f"{value} km = {value * 1000} m")
+print(f"{value} km = {value * 100_000} cm")
+print(f"{value} km = {value * 1_000_000} mm")
+print(f"{value} km = {value * 0.621371:.2f} miles")
+'''
+
+[tests]
+expected_output = "2.5 km = 2500.0 m\n2.5 km = 250000.0 cm\n2.5 km = 2500000.0 mm\n2.5 km = 1.55 miles"
+must_use = ["fstring"]

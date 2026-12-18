@@ -1,0 +1,52 @@
+id = "day-03"
+title = "Numbers and Arithmetic"
+unit = "Foundations"
+order = 3
+
+explanation = '''
+Operators: +  -  *  /  (always gives a float),  // (floor division),  % (remainder),  ** (power).
+Python follows the usual order of operations (BODMAS). Use brackets to make your meaning clear.
+round(x, 2) rounds to 2 decimal places. abs(x) gives the absolute value.
+Shortcut operators: x += 1 means x = x + 1. The same works for -=, *= and /=.
+
+```python
+u = 0       # initial velocity (m/s)
+a = 9.8     # acceleration (m/s^2)
+t = 3       # time (s)
+
+v = u + a * t
+s = u * t + 0.5 * a * t ** 2
+print("Final velocity:", v, "m/s")
+print("Displacement:", round(s, 2), "m")
+
+print(17 // 5, 17 % 5)   # 3 and 2
+```
+
+**More practice**
+- Given 135 minutes, use // and % to print it as hours and minutes.
+- Use the quadratic formula to solve x**2 - 5x + 6 = 0. Tip: use ** 0.5 for the square root.
+'''
+
+[exercise]
+task = "Calculate the area and circumference of a circle with radius 7 (use pi = 3.14159). Print both rounded to 2 decimals."
+starter_code = '''
+pi = 3.14159
+r = 7
+# calculate area and circumference here
+'''
+hints = [
+  "Area = pi * r ** 2",
+  "Circumference = 2 * pi * r, and round(x, 2) rounds to 2 decimals.",
+]
+solution = '''
+pi = 3.14159
+r = 7
+area = pi * r ** 2
+circumference = 2 * pi * r
+print("Area:", round(area, 2))
+print("Circumference:", round(circumference, 2))
+'''
+
+[tests]
+expected_output = "Area: 153.94\nCircumference: 43.98"
+must_use = ["round"]

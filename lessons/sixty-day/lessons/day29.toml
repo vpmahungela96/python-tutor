@@ -1,0 +1,52 @@
+id = "day-29"
+title = "Reading Text Files"
+unit = "Files and Practical Python"
+order = 1
+
+explanation = '''
+open(path, "r") opens a file for reading. Always use with, which closes the file for you even if an error happens.
+.read() gives the whole file as one string, .readlines() gives a list of lines, and looping over the file gives one line at a time.
+Lines end with a newline character. Use .strip() to remove it.
+Give an encoding to avoid strange characters: open(path, encoding="utf-8").
+
+```python
+# First create readings.txt with one number per line, e.g. 4.2, 3.9, 5.1
+with open("readings.txt", encoding="utf-8") as f:
+    values = [float(line.strip()) for line in f if line.strip()]
+
+print("Readings:", values)
+print("Average:", sum(values) / len(values))
+```
+
+**More practice**
+- Read a list of names from a file and print them in alphabetical order.
+- Handle FileNotFoundError with a friendly message.
+'''
+
+[exercise]
+task = "Read the file notes.txt and print how many lines, words and characters it has."
+starter_code = '''
+# This creates the file for you:
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("Energy is conserved.\nMomentum is conserved too.\n")
+
+# read the file and count here
+'''
+hints = [
+  "Read everything with text = f.read()",
+  "len(text.splitlines()), len(text.split()) and len(text)",
+]
+solution = '''
+with open("notes.txt", "w", encoding="utf-8") as f:
+    f.write("Energy is conserved.\nMomentum is conserved too.\n")
+
+with open("notes.txt", encoding="utf-8") as f:
+    text = f.read()
+print("Lines:", len(text.splitlines()))
+print("Words:", len(text.split()))
+print("Characters:", len(text))
+'''
+
+[tests]
+expected_output = "Lines: 2\nWords: 7\nCharacters: 48"
+must_use = ["open"]

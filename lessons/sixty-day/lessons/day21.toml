@@ -1,0 +1,54 @@
+id = "day-21"
+title = "Parameters, Defaults and Return Values"
+unit = "Data Structures and Functions"
+order = 7
+
+explanation = '''
+Parameters can have default values: def f(x, g=9.8).
+When you call a function you can name the arguments: f(x=2, g=10). Named arguments can come in any order.
+Put parameters with defaults after the ones without.
+return a, b actually returns a tuple, so you can unpack it straight away.
+Don't use a mutable default such as def f(lst=[]). Use None and create the list inside the function.
+
+```python
+def projectile(v0, t, g=9.8):
+    height = v0 * t - 0.5 * g * t ** 2
+    velocity = v0 - g * t
+    return height, velocity
+
+h, v = projectile(20, 1.5)
+print(f"Height {h:.2f} m, velocity {v:.2f} m/s")
+h_moon, _ = projectile(20, 1.5, g=1.62)
+print(f"On the Moon: {h_moon:.2f} m")
+```
+
+**More practice**
+- Write solve_quadratic(a, b, c) that returns both roots (assume they're real).
+- Write power(base, exponent=2) and call it with and without the exponent.
+'''
+
+[exercise]
+task = "Write stats(numbers) that returns the mean, minimum and maximum of a list. Unpack the result and print all three."
+starter_code = '''
+def stats(numbers):
+    pass  # replace this line
+
+mean, low, high = stats([55, 72, 81, 46, 90])
+print(mean, low, high)
+'''
+hints = [
+  "Mean = sum(numbers) / len(numbers)",
+  "return mean, min(numbers), max(numbers) returns a tuple.",
+]
+solution = '''
+def stats(numbers):
+    mean = sum(numbers) / len(numbers)
+    return mean, min(numbers), max(numbers)
+
+mean, low, high = stats([55, 72, 81, 46, 90])
+print(mean, low, high)
+'''
+
+[tests]
+expected_output = "68.8 46 90"
+must_use = ["def", "return"]

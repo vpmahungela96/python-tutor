@@ -1,0 +1,58 @@
+id = "day-23"
+title = "*args and **kwargs"
+unit = "Data Structures and Functions"
+order = 9
+
+explanation = '''
+*args collects extra positional arguments into a tuple.
+**kwargs collects extra keyword arguments into a dictionary.
+The names are only a convention. The * and ** are what matter.
+You can also unpack when calling a function: f(*my_list) or f(**my_dict).
+
+```python
+def average(*numbers):
+    return sum(numbers) / len(numbers)
+
+print(average(70, 80, 90))
+print(average(55, 65))
+
+def learner_card(name, **details):
+    print(f"--- {name} ---")
+    for key, value in details.items():
+        print(f"{key}: {value}")
+
+learner_card("Sipho", grade=12, subject="Maths", mark=84)
+```
+
+**More practice**
+- Write total_resistance_parallel(*resistors) using 1/R = 1/R1 + 1/R2 + ...
+- Write build_profile(**info) that returns a nicely formatted string.
+'''
+
+[exercise]
+task = "Write total_resistance_series(*resistors) that adds up any number of resistances. Print the total for 10, 20 and 30 ohms."
+starter_code = '''
+def total_resistance_series(*resistors):
+    pass  # replace this line
+
+print(total_resistance_series(10, 20, 30))
+'''
+hints = [
+  "resistors is a tuple inside the function.",
+  "sum() works on tuples.",
+]
+solution = '''
+def total_resistance_series(*resistors):
+    return sum(resistors)
+
+print(total_resistance_series(10, 20, 30))
+'''
+
+[tests]
+function = "total_resistance_series"
+cases = [
+  { args = [10, 20, 30], expect = 60 },
+  { args = [5], expect = 5 },
+  { args = [1.5, 2.5], expect = 4.0 },
+]
+must_use = ["def"]

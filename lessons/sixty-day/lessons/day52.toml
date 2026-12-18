@@ -1,0 +1,66 @@
+id = "day-52"
+title = "Recursion"
+unit = "Intermediate Python"
+order = 4
+
+explanation = '''
+A recursive function solves a problem by calling itself on a smaller version of the same problem.
+Every recursive function needs:
+  1. a base case, which stops the recursion
+  2. a recursive case, which moves towards the base case
+Python has a limit on how deep recursion can go (about 1000 calls). Many recursive solutions can also be written with loops.
+
+```python
+def factorial(n):
+    if n <= 1:              # base case
+        return 1
+    return n * factorial(n - 1)
+
+def gcd(a, b):              # Euclid's algorithm
+    return a if b == 0 else gcd(b, a % b)
+
+def hanoi(n, start="A", end="C", spare="B"):
+    if n == 1:
+        print(f"Move disc 1 {start}->{end}"); return
+    hanoi(n - 1, start, spare, end)
+    print(f"Move disc {n} {start}->{end}")
+    hanoi(n - 1, spare, end, start)
+
+print(factorial(6), gcd(84, 36))
+hanoi(3)
+```
+
+**More practice**
+- Write a recursive power(base, exp) function.
+- Write a recursive function that lists every file in a folder and all its subfolders.
+'''
+
+[exercise]
+task = "Write a recursive function digit_sum(n) that adds up the digits of a number, e.g. digit_sum(4721) = 14."
+starter_code = '''
+def digit_sum(n):
+    pass  # replace this line
+
+print(digit_sum(4721))
+'''
+hints = [
+  "Base case: if n < 10, return n.",
+  "Recursive case: n % 10 + digit_sum(n // 10)",
+]
+solution = '''
+def digit_sum(n):
+    if n < 10:
+        return n
+    return n % 10 + digit_sum(n // 10)
+
+print(digit_sum(4721))
+'''
+
+[tests]
+function = "digit_sum"
+cases = [
+  { args = [4721], expect = 14 },
+  { args = [7], expect = 7 },
+  { args = [99999], expect = 45 },
+]
+must_use = ["return"]

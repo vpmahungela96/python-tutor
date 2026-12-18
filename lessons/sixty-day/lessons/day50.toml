@@ -1,0 +1,75 @@
+id = "day-50"
+title = "Decorators"
+unit = "Intermediate Python"
+order = 2
+
+explanation = '''
+In Python, functions are objects: you can pass them to other functions and return them from functions.
+A decorator is a function that takes a function and returns a new function that adds behaviour around it.
+@decorator above a def is a shortcut for func = decorator(func).
+Common uses are timing, logging, caching and checking inputs. Use functools.wraps to keep the original function's name.
+
+```python
+import time
+from functools import wraps, lru_cache
+
+def timer(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        start = time.perf_counter()
+        result = func(*args, **kwargs)
+        print(f"{func.__name__} took {time.perf_counter() - start:.4f}s")
+        return result
+    return wrapper
+
+@timer
+@lru_cache(maxsize=None)
+def fib(n):
+    return n if n < 2 else fib(n - 1) + fib(n - 2)
+
+print(fib(80))
+```
+
+**More practice**
+- Time fib(30) with and without @lru_cache and compare.
+- Write a @positive_args decorator that raises ValueError if any argument is negative.
+'''
+
+[exercise]
+task = "Write a @log decorator that prints the function's name and arguments before the function runs."
+starter_code = '''
+from functools import wraps
+
+def log(func):
+    pass  # write the decorator here
+
+@log
+def force(mass, acceleration):
+    return mass * acceleration
+
+print(force(5, 2))
+'''
+hints = [
+  "Inside log, define wrapper(*args, **kwargs) and return it.",
+  "In wrapper: print(func.__name__, args, kwargs), then return func(*args, **kwargs)",
+]
+solution = '''
+from functools import wraps
+
+def log(func):
+    @wraps(func)
+    def wrapper(*args, **kwargs):
+        print(f"Calling {func.__name__} with {args} {kwargs}")
+        return func(*args, **kwargs)
+    return wrapper
+
+@log
+def force(mass, acceleration):
+    return mass * acceleration
+
+print(force(5, 2))
+'''
+
+[tests]
+expected_output = "Calling force with (5, 2) {}\n10"
+must_use = ["def", "return"]

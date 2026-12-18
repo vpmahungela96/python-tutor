@@ -1,0 +1,59 @@
+id = "day-28"
+title = "Project Day: Class Marks Analyser"
+unit = "Data Structures and Functions"
+order = 14
+
+explanation = '''
+Build a menu-driven program that stores learners and their marks in a dictionary.
+Write a separate function for each menu option. The main loop should only show the menu and call functions.
+
+```python
+import statistics as st
+
+def add_learner(book):
+    name = input("Name: ").strip().title()
+    try:
+        book[name] = float(input("Mark: "))
+    except ValueError:
+        print("Invalid mark.")
+
+def report(book):
+    if not book:
+        print("No learners yet."); return
+    marks = list(book.values())
+    print(f"Mean {st.mean(marks):.1f} | Top: {max(book, key=book.get)}")
+
+book = {}
+while True:
+    choice = input("1) Add  2) Report  3) Quit: ")
+    if choice == "1": add_learner(book)
+    elif choice == "2": report(book)
+    elif choice == "3": break
+```
+
+**Project:** Add these options: remove a learner, search by name, show the pass rate, show the achievement level for every learner and list them from highest to lowest.
+
+**More practice**
+- Store several marks per learner (a dictionary of lists) and work out each learner's average.
+- Make sure no input can crash the program.
+'''
+
+[exercise]
+task = "Print a text bar chart: one line per learner showing the name and one * for every 10 marks."
+starter_code = '''
+book = {"Aya": 78, "Ben": 45, "Cara": 92}
+# print the bar chart here
+'''
+hints = [
+  "mark // 10 gives the number of stars.",
+  "\"*\" * 7 gives *******",
+]
+solution = '''
+book = {"Aya": 78, "Ben": 45, "Cara": 92}
+for name, mark in book.items():
+    print(f"{name:<6}{'*' * (mark // 10)} {mark}")
+'''
+
+[tests]
+expected_output = "Aya   ******* 78\nBen   **** 45\nCara  ********* 92"
+must_use = ["for"]

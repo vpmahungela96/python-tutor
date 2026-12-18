@@ -1,0 +1,64 @@
+id = "day-22"
+title = "Variable Scope"
+unit = "Data Structures and Functions"
+order = 8
+
+explanation = '''
+A variable created inside a function is local: it exists only while the function runs.
+Variables created outside any function are global. A function can read them, but assigning to one creates a new local variable instead.
+The 'global' keyword lets you change a global variable, but avoid it. Pass values in as parameters and return results instead.
+Python looks up names in this order: Local, Enclosing, Global, Built-in (LEGB).
+
+```python
+g = 9.8   # global
+
+def weight(mass):
+    result = mass * g     # reads the global g
+    return result
+
+print(weight(10))
+# print(result)  -> NameError: result only existed inside the function
+
+counter = 0
+def add_one(value):
+    return value + 1      # better than using 'global'
+counter = add_one(counter)
+print(counter)
+```
+
+**More practice**
+- Predict the output of a function that assigns x = 5 when a global x = 10 exists. Then run it.
+- Write a nested function (a function inside a function) and print a variable from the outer one.
+'''
+
+[exercise]
+task = "Rewrite add_points so it doesn't use 'global'. It should take the current score as a parameter and return the new score."
+starter_code = '''
+score = 0
+
+def add_points(points):
+    global score
+    score = score + points
+
+add_points(10)
+add_points(5)
+print(score)
+'''
+hints = [
+  "Change the definition to def add_points(score, points):",
+  "Call it like this: score = add_points(score, 10)",
+]
+solution = '''
+score = 0
+
+def add_points(score, points):
+    return score + points
+
+score = add_points(score, 10)
+score = add_points(score, 5)
+print(score)
+'''
+
+[tests]
+expected_output = "15"
+must_use = ["return"]

@@ -1,0 +1,57 @@
+id = "day-56"
+title = "Getting Data from the Internet: APIs"
+unit = "Intermediate Python"
+order = 8
+
+explanation = '''
+An API is a way for programs to talk to each other over the internet, and most of them send back JSON.
+requests (pip install requests) makes web requests: response = requests.get(url, params={...}, timeout=10)
+Check response.status_code (200 means OK) or call response.raise_for_status(), then read response.json().
+Never put secret API keys in your code. Use environment variables instead.
+
+```python
+import requests
+
+# Open-Meteo is a free weather API that doesn't need a key
+url = "https://api.open-meteo.com/v1/forecast"
+params = {"latitude": -26.2, "longitude": 28.05, "current_weather": True}
+try:
+    r = requests.get(url, params=params, timeout=10)
+    r.raise_for_status()
+    weather = r.json()["current_weather"]
+    print(f"Johannesburg: {weather['temperature']} C, wind {weather['windspeed']} km/h")
+except requests.RequestException as err:
+    print("Request failed:", err)
+```
+
+**More practice**
+- Fetch the weather for your own town and print it nicely.
+- Fetch a 7-day forecast and plot the daily maximum temperatures with matplotlib.
+- Save the API results to a JSON file, so the program still works offline using the last saved data.
+'''
+
+[exercise]
+task = "The text below is a weather API response. Use json.loads to read it and print the temperature and wind speed."
+starter_code = '''
+import json
+
+response_text = '{"current_weather": {"temperature": 24.3, "windspeed": 11.2}}'
+# read the JSON and print the values
+'''
+hints = [
+  "data = json.loads(response_text) turns the text into a dictionary.",
+  "data[\"current_weather\"][\"temperature\"]",
+]
+solution = '''
+import json
+
+response_text = '{"current_weather": {"temperature": 24.3, "windspeed": 11.2}}'
+data = json.loads(response_text)
+weather = data["current_weather"]
+print(f"Temperature: {weather['temperature']} C")
+print(f"Wind: {weather['windspeed']} km/h")
+'''
+
+[tests]
+expected_output = "Temperature: 24.3 C\nWind: 11.2 km/h"
+must_use = ["loads"]

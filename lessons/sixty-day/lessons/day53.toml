@@ -1,0 +1,71 @@
+id = "day-53"
+title = "Searching and Sorting Algorithms"
+unit = "Intermediate Python"
+order = 5
+
+explanation = '''
+An algorithm is a step-by-step method for solving a problem. Efficiency describes how the time it takes grows as the input grows.
+Linear search checks every item, so it takes time proportional to n. Binary search halves a sorted list each step, so it takes about log n steps, which is much faster.
+Bubble sort takes about n squared steps and is slow. Merge sort takes about n log n steps and is fast.
+In real code you'd use sorted(), but writing these yourself builds strong problem-solving skills.
+
+```python
+def binary_search(items, target):
+    lo, hi = 0, len(items) - 1
+    while lo <= hi:
+        mid = (lo + hi) // 2
+        if items[mid] == target: return mid
+        if items[mid] < target: lo = mid + 1
+        else: hi = mid - 1
+    return -1
+
+def merge_sort(items):
+    if len(items) <= 1: return items
+    mid = len(items) // 2
+    left, right = merge_sort(items[:mid]), merge_sort(items[mid:])
+    merged = []
+    while left and right:
+        merged.append(left.pop(0) if left[0] <= right[0] else right.pop(0))
+    return merged + left + right
+
+data = merge_sort([38, 27, 43, 3, 9, 82, 10])
+print(data, binary_search(data, 43))
+```
+
+**More practice**
+- Time bubble sort against merge sort for 5,000 random numbers.
+- Use bisection (the same idea as binary search) to find the root of x**3 - x - 2 = 0 to 6 decimal places.
+'''
+
+[exercise]
+task = "Implement bubble sort. Return the sorted list and the number of swaps it made, then print both."
+starter_code = '''
+def bubble_sort(items):
+    items = items.copy()
+    swaps = 0
+    # sort here
+    return items, swaps
+
+print(bubble_sort([5, 1, 4, 2, 8]))
+'''
+hints = [
+  "Use two loops: for i in range(len(items)) and for j in range(len(items) - 1 - i).",
+  "If items[j] > items[j + 1], swap them and add 1 to swaps.",
+]
+solution = '''
+def bubble_sort(items):
+    items = items.copy()
+    swaps = 0
+    for i in range(len(items)):
+        for j in range(len(items) - 1 - i):
+            if items[j] > items[j + 1]:
+                items[j], items[j + 1] = items[j + 1], items[j]
+                swaps += 1
+    return items, swaps
+
+print(bubble_sort([5, 1, 4, 2, 8]))
+'''
+
+[tests]
+expected_output = "([1, 2, 4, 5, 8], 4)"
+must_use = ["for", "if"]

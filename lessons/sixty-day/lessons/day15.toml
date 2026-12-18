@@ -1,0 +1,54 @@
+id = "day-15"
+title = "List Methods and Slicing"
+unit = "Data Structures and Functions"
+order = 1
+
+explanation = '''
+Useful list methods: .insert(i, x) .remove(x) .pop(i) .sort() .reverse() .index(x) .count(x) .extend(other)
+sorted(lst) returns a new sorted list and leaves the original alone. lst.sort() changes the list itself.
+Slicing works the same way as with strings: lst[1:4] and lst[::-1].
+Watch out: b = a doesn't copy a list, because both names point to the same list. Use b = a.copy() or a[:].
+
+```python
+elements = ["O", "H", "C", "N"]
+elements.insert(0, "He")
+elements.remove("C")
+last = elements.pop()
+print(elements, "popped:", last)
+
+nums = [5, 2, 9, 1]
+print(sorted(nums), nums)   # new list, original unchanged
+nums.sort(reverse=True)
+print(nums)
+
+a = [1, 2, 3]
+b = a           # same list!
+c = a.copy()    # real copy
+a.append(4)
+print(b, c)
+```
+
+**More practice**
+- Sort a list of learner surnames alphabetically, then in reverse.
+- Remove all the zeros from [0, 3, 0, 5, 0, 7] (tip: a while loop with .remove()).
+'''
+
+[exercise]
+task = "Print the top 3 and the bottom 3 marks from the list using sorting and slicing."
+starter_code = '''
+marks = [55, 72, 81, 46, 90, 63, 38, 77, 59, 84]
+# print the top 3 and bottom 3
+'''
+hints = [
+  "sorted(marks, reverse=True) puts the highest first.",
+  "[:3] takes the first three items.",
+]
+solution = '''
+marks = [55, 72, 81, 46, 90, 63, 38, 77, 59, 84]
+print("Top 3:", sorted(marks, reverse=True)[:3])
+print("Bottom 3:", sorted(marks)[:3])
+'''
+
+[tests]
+expected_output = "Top 3: [90, 84, 81]\nBottom 3: [38, 46, 55]"
+must_use = ["sorted"]

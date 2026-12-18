@@ -1,0 +1,52 @@
+id = "day-02"
+title = "Variables and Data Types"
+unit = "Foundations"
+order = 2
+
+explanation = '''
+A variable is a name that points to a value: mass = 5. The = sign means 'assign', not 'equals'.
+The main basic types are:
+  int   - whole numbers (10, -3)
+  float - decimals (9.8, 3.14)
+  str   - text ("hello")
+  bool  - True or False
+type(x) tells you a value's type. Variable names should be lowercase with underscores, e.g. final_velocity.
+A name can't start with a digit and can't be a keyword such as if or for.
+
+```python
+mass = 2.5          # float, in kg
+learners = 32       # int
+subject = "Physics" # str
+passed = True       # bool
+
+print(type(mass), type(learners), type(subject), type(passed))
+weight = mass * 9.8
+print("Weight in newtons:", weight)
+```
+
+**More practice**
+- Create variables for a learner's name, age, height in metres and whether they're in Grade 12. Print each with its type.
+- Store the speed of light (3e8 m/s) in a variable and print it.
+'''
+
+[exercise]
+task = "Swap the values of a and b so that a becomes 9 and b becomes 5, then print them."
+starter_code = '''
+a = 5
+b = 9
+# swap them here
+print(a, b)
+'''
+hints = [
+  "You could use a third variable, e.g. temp = a.",
+  "Python can swap in one line: a, b = b, a",
+]
+solution = '''
+a = 5
+b = 9
+a, b = b, a
+print(a, b)
+'''
+
+[tests]
+expected_output = "9 5"

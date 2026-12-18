@@ -1,0 +1,53 @@
+id = "day-12"
+title = "break, continue and Nested Loops"
+unit = "Foundations"
+order = 12
+
+explanation = '''
+break leaves the loop straight away. continue skips to the next round of the loop.
+A loop can have an else block that runs only if the loop finished without a break, which is useful for searches.
+Nested loops put one loop inside another. The inner loop runs completely for every round of the outer loop.
+
+```python
+# Prime numbers up to 50
+for n in range(2, 51):
+    for d in range(2, int(n ** 0.5) + 1):
+        if n % d == 0:
+            break
+    else:
+        print(n, end=" ")
+print()
+
+# Skip negative readings
+for reading in [4.2, -1, 3.8, -5, 6.1]:
+    if reading < 0:
+        continue
+    print("Valid:", reading)
+```
+
+**More practice**
+- Find the first number above 1000 that is divisible by both 7 and 13, and use break.
+- Print a 10x10 multiplication grid with neatly aligned columns.
+'''
+
+[exercise]
+task = "Print a right-angled triangle of * with 6 rows (1 star on the first row, 6 on the last) using nested loops."
+starter_code = '''
+rows = 6
+# use two loops here
+'''
+hints = [
+  "The outer loop counts rows from 1 to 6.",
+  "The inner loop prints one * per column using print(\"*\", end=\"\"), then print() ends the row.",
+]
+solution = '''
+rows = 6
+for r in range(1, rows + 1):
+    for c in range(r):
+        print("*", end="")
+    print()
+'''
+
+[tests]
+expected_output = "*\n**\n***\n****\n*****\n******"
+must_use = ["for"]

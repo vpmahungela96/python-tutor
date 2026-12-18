@@ -1,0 +1,55 @@
+id = "day-14"
+title = "Project Day: Multiple-Choice Quiz Marker"
+unit = "Foundations"
+order = 14
+
+explanation = '''
+This project pulls Phase 1 together. You'll compare a learner's answers with a memo, one question at a time.
+Use zip(a, b) to walk through two lists side by side.
+
+```python
+memo    = ["B", "D", "A", "C", "B", "A", "D", "C", "B", "A"]
+answers = ["B", "D", "C", "C", "B", "A", "A", "C", "B", "B"]
+
+score = 0
+for q, (correct, given) in enumerate(zip(memo, answers), start=1):
+    if correct == given:
+        score += 1
+    else:
+        print(f"Q{q}: answered {given}, correct is {correct}")
+print(f"Score: {score}/{len(memo)} = {score / len(memo) * 100:.0f}%")
+```
+
+**Project:** Extend the marker so the user types in the answers, it prints the score, percentage and achievement level, and it lists the questions that were answered wrongly.
+
+**More practice**
+- Mark 3 learners whose answers are stored as a list of lists.
+- Print which question the most learners got wrong.
+'''
+
+[exercise]
+task = "Mark the learner's answers against the memo. The learner wrote in lowercase, which must still count as correct. Print the score out of 10."
+starter_code = '''
+memo    = ["B", "D", "A", "C", "B", "A", "D", "C", "B", "A"]
+answers = ["b", "d", "c", "c", "b", "a", "a", "c", "b", "b"]
+score = 0
+# mark the answers here
+print(f"Score: {score}/{len(memo)}")
+'''
+hints = [
+  "Use zip(memo, answers) to loop over both lists together.",
+  "Compare given.upper() with the correct answer.",
+]
+solution = '''
+memo    = ["B", "D", "A", "C", "B", "A", "D", "C", "B", "A"]
+answers = ["b", "d", "c", "c", "b", "a", "a", "c", "b", "b"]
+score = 0
+for correct, given in zip(memo, answers):
+    if given.upper() == correct:
+        score += 1
+print(f"Score: {score}/{len(memo)}")
+'''
+
+[tests]
+expected_output = "Score: 7/10"
+must_use = ["for", "upper"]

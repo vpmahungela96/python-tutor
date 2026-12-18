@@ -6,7 +6,8 @@
 What goes into site/:
     web/*            the page, styles, JavaScript, service worker, icons
     python.zip       the desktop app's own Python modules + the lessons, run in the browser
-    pyodide/         Python for the browser (downloaded once, checked, then cached in tools/.cache)
+    pyodide/         Python for the browser (downloaded once, checked, then cached in tools/.cache),
+                     plus NumPy and matplotlib, which the browser fetches only when code imports them
 
 Only the Python standard library is needed to run this.
 """
@@ -29,6 +30,11 @@ CACHE = ROOT / "tools" / ".cache"
 
 PYODIDE_VERSION = "314.0.8"       # Python 3.14, the same as the desktop app
 PYODIDE_FILES = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_stdlib.zip", "pyodide-lock.json"]
+
+# Extra libraries some lessons use (the 60-day plan's NumPy and graphs days). They are
+# copied next to Pyodide, but a device only downloads them when code imports them.
+EXTRA_PACKAGES = ["numpy", "matplotlib"]
+PACKAGE_CDN = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full/"
 
 # The desktop app's modules that also run in the browser (no Qt in any of them).
 PYTHON_MODULES = ["course", "checker/harness.py", "checker/evaluate.py", "friendly_errors.py", "explain_code.py",
@@ -64,6 +70,32 @@ def copy_pyodide(dest: Path) -> None:
             (dest / name).write_bytes(tar.extractfile(member).read())
 
 
+def copy_packages(dest: Path) -> list[str]:
+    """EXTRA_PACKAGES and everything they need, checked against Pyodide's own SHA-256 list."""
+    lock = json.loads((dest / "pyodide-lock.json").read_text(encoding="utf-8"))["packages"]
+    names, todo = [], list(EXTRA_PACKAGES)
+    while todo:
+        name = todo.pop()
+        if name not in names:
+            names.append(name)
+            todo += lock[name]["depends"]
+    cache = CACHE / "packages"
+    files = []
+    for name in sorted(names):
+        info = lock[name]
+        path = cache / info["file_name"]
+        if not path.exists():
+            print(f"Downloading {info['file_name']}...")
+            data = fetch(PACKAGE_CDN + info["file_name"])
+            if hashlib.sha256(data).hexdigest() != info["sha256"]:
+                sys.exit(f"The {name} download doesn't match Pyodide's checksum. Not using it.")
+            cache.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(data)
+        shutil.copyfile(path, dest / info["file_name"])
+        files.append(f"pyodide/{info['file_name']}")
+    return files
+
+
 def build_python_zip(dest: Path) -> None:
     """The bridge, the shared modules and every lesson file, in one zip."""
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
@@ -89,12 +121,13 @@ def build() -> Path:
     shutil.copytree(WEB, OUT, ignore=shutil.ignore_patterns("py", "tests", "__pycache__", ".*"))
     build_python_zip(OUT / "python.zip")
     copy_pyodide(OUT / "pyodide")
+    on_demand = set(copy_packages(OUT / "pyodide"))   # cached on a device only once it uses them
     (OUT / ".nojekyll").write_text("")          # serve files as they are
 
     files = sorted(p.relative_to(OUT).as_posix() for p in OUT.rglob("*")
                    if p.is_file() and p.name not in ("sw.js", ".nojekyll"))
-    large = [f for f in files if f.startswith("pyodide/") or f == "python.zip"]
-    shell = ["./"] + [f for f in files if f not in large]
+    large = [f for f in files if (f.startswith("pyodide/") or f == "python.zip") and f not in on_demand]
+    shell = ["./"] + [f for f in files if f not in large and f not in on_demand]
     digest = hashlib.sha256()
     for f in files:
         digest.update(f.encode() + (OUT / f).read_bytes())

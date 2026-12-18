@@ -1,0 +1,7 @@
+id = "sixty-day"
+name = "60-Day Python Plan"
+author = "Python Tutor"
+version = "1.0"
+description = "One lesson a day for 60 days: from your first program to classes, files, NumPy, graphs and a capstone project."
+units = ["Foundations", "Data Structures and Functions", "Files and Practical Python",
+         "Object-Oriented Programming", "Intermediate Python", "Capstone"]

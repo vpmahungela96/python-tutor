@@ -1,0 +1,71 @@
+id = "day-42"
+title = "Methods"
+unit = "Object-Oriented Programming"
+order = 2
+
+explanation = '''
+A method is a function defined inside a class. Its first parameter is always self.
+Methods can read and change the object's attributes.
+You call a method with obj.method(). Python passes the object in as self automatically.
+
+```python
+class Learner:
+    def __init__(self, name):
+        self.name = name
+        self.marks = []
+
+    def add_mark(self, mark):
+        self.marks.append(mark)
+
+    def average(self):
+        return sum(self.marks) / len(self.marks) if self.marks else 0
+
+    def passed(self):
+        return self.average() >= 50
+
+aya = Learner("Aya")
+for m in [65, 72, 58]:
+    aya.add_mark(m)
+print(f"{aya.name}: {aya.average():.1f}%, passed={aya.passed()}")
+```
+
+**More practice**
+- Write a BankAccount class with deposit, withdraw (no overdraft allowed) and balance methods.
+- Write a Circuit class that stores resistors and has total_series() and total_parallel() methods.
+'''
+
+[exercise]
+task = "Write a Rectangle class with area() and perimeter() methods. Print both for a 4 x 6 rectangle."
+starter_code = '''
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+    # add area() and perimeter() here
+
+r = Rectangle(4, 6)
+print(r.area(), r.perimeter())
+'''
+hints = [
+  "Methods take self as the first parameter.",
+  "return self.width * self.height",
+]
+solution = '''
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+    def perimeter(self):
+        return 2 * (self.width + self.height)
+
+r = Rectangle(4, 6)
+print(r.area(), r.perimeter())
+'''
+
+[tests]
+expected_output = "24 20"
+must_use = ["def", "return"]

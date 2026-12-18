@@ -1,0 +1,78 @@
+id = "day-38"
+title = "Testing Your Code"
+unit = "Files and Practical Python"
+order = 10
+
+explanation = '''
+A test is code that checks your other code. assert condition stops the program if the condition is False.
+pytest (pip install pytest) finds files called test_*.py and runs every function whose name starts with test_.
+Test normal cases, edge cases (0, empty, very large) and error cases (with pytest.raises).
+Tests let you change code with confidence, because they tell you straight away if you broke something.
+
+```python
+# physics.py
+def kinetic_energy(m, v):
+    if m < 0:
+        raise ValueError("mass can't be negative")
+    return 0.5 * m * v ** 2
+
+# test_physics.py  (run with: pytest)
+import pytest
+from physics import kinetic_energy
+
+def test_basic():
+    assert kinetic_energy(2, 3) == 9
+
+def test_zero_speed():
+    assert kinetic_energy(5, 0) == 0
+
+def test_negative_mass():
+    with pytest.raises(ValueError):
+        kinetic_energy(-1, 2)
+```
+
+**More practice**
+- Write tests for the percentage() function from Day 27, including the error cases.
+- Write a test first for a function that doesn't exist yet, then write the function so the test passes.
+'''
+
+[exercise]
+task = "Write two test functions for solve_quadratic using assert, then call them. Print 'All tests passed' at the end."
+starter_code = '''
+def solve_quadratic(a, b, c):
+    d = (b ** 2 - 4 * a * c) ** 0.5
+    return (-b + d) / (2 * a), (-b - d) / (2 * a)
+
+def test_two_roots():
+    pass  # x**2 - 5x + 6 = 0 has roots 3 and 2
+
+def test_one_root():
+    pass  # x**2 - 4x + 4 = 0 has the root 2 (twice)
+
+test_two_roots()
+test_one_root()
+print("All tests passed")
+'''
+hints = [
+  "assert solve_quadratic(1, -5, 6) == (3, 2)",
+  "If an assert fails, Python stops with an AssertionError.",
+]
+solution = '''
+def solve_quadratic(a, b, c):
+    d = (b ** 2 - 4 * a * c) ** 0.5
+    return (-b + d) / (2 * a), (-b - d) / (2 * a)
+
+def test_two_roots():
+    assert solve_quadratic(1, -5, 6) == (3, 2)
+
+def test_one_root():
+    assert solve_quadratic(1, -4, 4) == (2, 2)
+
+test_two_roots()
+test_one_root()
+print("All tests passed")
+'''
+
+[tests]
+expected_output = "All tests passed"
+must_use = ["def", "assert"]

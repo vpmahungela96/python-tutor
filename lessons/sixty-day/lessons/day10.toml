@@ -1,0 +1,49 @@
+id = "day-10"
+title = "while Loops"
+unit = "Foundations"
+order = 10
+
+explanation = '''
+A while loop repeats its block as long as its condition stays True.
+Something inside the loop must eventually make the condition False, or the loop runs forever. Press Ctrl+C to stop it.
+while loops are good when you don't know in advance how many times to repeat, e.g. 'keep asking until the answer is valid'.
+
+```python
+# Half-life: how many years until less than 1 g remains?
+mass = 100.0
+years = 0
+half_life = 5
+while mass >= 1:
+    mass = mass / 2
+    years += half_life
+print(f"After {years} years, {mass:.3f} g remains")
+```
+
+**More practice**
+- Print the numbers 1 to 10 using a while loop.
+- Keep asking for a password until the user types 'python123'.
+'''
+
+[exercise]
+task = "A ball bounces to 70% of its previous height. Starting at 10 m, count the bounces until the height is below 0.5 m. Print the count."
+starter_code = '''
+height = 10.0
+bounces = 0
+# use a while loop here
+'''
+hints = [
+  "Loop while height >= 0.5.",
+  "Inside the loop: height = height * 0.7 and bounces += 1",
+]
+solution = '''
+height = 10.0
+bounces = 0
+while height >= 0.5:
+    height = height * 0.7
+    bounces += 1
+print("Bounces:", bounces)
+'''
+
+[tests]
+expected_output = "Bounces: 9"
+must_use = ["while"]

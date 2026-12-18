@@ -14,6 +14,9 @@ pyodide.FS.mkdirTree("/packs");          // the page keeps this in IndexedDB
 pyodide.registerJsModule("tutor_js", { sleep: () => {} });
 pyodide.runPython(`import sys; sys.path.insert(0, "/tutor"); import web_bridge`);
 const bridge = pyodide.pyimport("web_bridge");
+// The libraries the site downloads on demand (worker.js loads them when code imports them).
+await pyodide.loadPackage(["numpy", "matplotlib"], { messageCallback: () => {} });
+pyodide.runPython(`import os; os.environ["MPLBACKEND"] = "Agg"`);
 
 let failures = 0;
 const fail = (msg) => { failures++; console.log("FAIL", msg); };

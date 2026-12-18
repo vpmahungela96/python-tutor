@@ -1,0 +1,57 @@
+id = "day-37"
+title = "Debugging"
+unit = "Files and Practical Python"
+order = 9
+
+explanation = '''
+Bugs are normal, and debugging is a skill you can learn.
+1. Read the whole error message, starting from the bottom.
+2. Reproduce the bug with the smallest input you can.
+3. Use print() to see what the values really are, not what you think they are.
+4. Use breakpoint() to pause the program. Then type p variable to look at a value, n to go to the next line, c to continue and q to quit.
+5. VS Code has a visual debugger too: click in the margin to set a breakpoint, then press F5.
+Explaining your code line by line out loud, often called 'rubber duck debugging', also works surprisingly well.
+
+```python
+# This function has a bug. Find it with print() or breakpoint().
+def average(marks):
+    total = 0
+    for i in range(1, len(marks)):
+        total += marks[i]
+    return total / len(marks)
+
+print(average([80, 60, 70]))   # expected 70.0
+```
+
+**More practice**
+- Use breakpoint() to step through your Day 12 prime-number code.
+- Deliberately cause 5 different error types and write down what each message means.
+'''
+
+[exercise]
+task = "This function should return 70.0 but it doesn't. Find the bug and fix it."
+starter_code = '''
+def average(marks):
+    total = 0
+    for i in range(1, len(marks)):
+        total += marks[i]
+    return total / len(marks)
+
+print(average([80, 60, 70]))   # expected 70.0
+'''
+hints = [
+  "Print i inside the loop. Which index never appears?",
+  "List indexes start at 0, not 1.",
+]
+solution = '''
+def average(marks):
+    total = 0
+    for i in range(0, len(marks)):
+        total += marks[i]
+    return total / len(marks)
+
+print(average([80, 60, 70]))
+'''
+
+[tests]
+expected_output = "70.0"

@@ -1,0 +1,62 @@
+id = "day-57"
+title = "Capstone: Plan Your Project"
+unit = "Capstone"
+order = 1
+
+explanation = '''
+Pick ONE project that you'd actually use. Some ideas:
+  - a CAPS-style revision quiz app that saves scores to JSON and shows progress graphs
+  - a practical-results analyser: load experiment CSVs, calculate values, plot graphs and export a report
+  - a worksheet generator that creates random maths problems with a separate memo file
+  - a class results dashboard: import Excel CSVs and produce statistics, charts and an at-risk list
+Write down: what it does (features), what data it stores, which modules or classes you'll need and a 'minimum version' you can finish in one day.
+
+```python
+# PLAN.md (write this before any code)
+# Project: Revision Quiz
+# Must have: load questions from JSON, ask 10 random questions, score, save results
+# Nice to have: topics, timer, progress graph
+# Files: questions.json, quiz.py (Question, Quiz classes), storage.py, stats.py, main.py
+# Data: {"topic": "Momentum", "question": "...", "options": [...], "answer": "B"}
+```
+
+**More practice**
+- Write your PLAN.md with a list of features, the data format and the file structure.
+- Create the project folder, a virtual environment and empty files with docstrings.
+- Write the data file (for example 20 questions or a sample CSV) that you'll test with.
+'''
+
+[exercise]
+task = "Write is_valid_question(q) that returns True only if q has the keys topic, question, options and answer, and the answer is one of 'A', 'B', 'C' or 'D'."
+starter_code = '''
+def is_valid_question(q):
+    pass  # replace this line
+
+good = {"topic": "Momentum", "question": "Unit of momentum?", "options": ["kg.m/s", "N", "J", "W"], "answer": "A"}
+bad = {"topic": "Momentum", "question": "Unit of momentum?", "answer": "E"}
+print(is_valid_question(good), is_valid_question(bad))
+'''
+hints = [
+  "all(key in q for key in [...]) checks every key.",
+  "Then check q[\"answer\"] in \"ABCD\".",
+]
+solution = '''
+def is_valid_question(q):
+    required = ["topic", "question", "options", "answer"]
+    if not all(key in q for key in required):
+        return False
+    return q["answer"] in ["A", "B", "C", "D"]
+
+good = {"topic": "Momentum", "question": "Unit of momentum?", "options": ["kg.m/s", "N", "J", "W"], "answer": "A"}
+bad = {"topic": "Momentum", "question": "Unit of momentum?", "answer": "E"}
+print(is_valid_question(good), is_valid_question(bad))
+'''
+
+[tests]
+function = "is_valid_question"
+cases = [
+  { args = [{ topic = "Momentum", question = "Unit of momentum?", options = ["kg.m/s", "N", "J", "W"], answer = "A" }], expect = true },
+  { args = [{ topic = "Momentum", question = "Unit of momentum?", answer = "E" }], expect = false },
+  { args = [{ topic = "Waves", question = "Unit of frequency?", options = ["Hz", "m", "s", "J"], answer = "E" }], expect = false },
+]
+must_use = ["def"]
