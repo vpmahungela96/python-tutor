@@ -30,7 +30,7 @@ from course.answers import check_prediction
 from course.compare import render as render_comparison
 from course.library import Library
 from course.packs import PackImportError, install, preview_import, remove_pack
-from completion import find_syntax_error
+from completion import describe_word, find_syntax_error
 from course.reference import load_reference
 from explain_code import explain_lines
 from friendly_errors import ErrorInfo, explain, guide_text, parse_traceback, reading_guide, user_traceback
@@ -208,6 +208,11 @@ def live_check(code: str) -> str:
     guide = guide.replace(" (highlighted in your code)", " (underlined in your code)")
     return json.dumps({"line": e.line, "start": e.start, "end": e.end, "type": e.type,
                        "message": e.message, "python_says": python_says, "guide": guide})
+
+
+def describe(code: str, pos: int) -> str:
+    """Help for the word under the mouse (pos counts characters), or null."""
+    return json.dumps(describe_word(code, pos))
 
 
 # ----- running ------------------------------------------------------------------

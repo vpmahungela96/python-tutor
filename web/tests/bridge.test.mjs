@@ -89,6 +89,22 @@ console.log("live check:", JSON.stringify({ ...live, guide: live.guide.slice(0, 
 if (live.line !== 2 || live.end <= live.start || !live.python_says.includes("SyntaxError") || !live.guide.includes("underlined")) fail("live check: missing colon");
 if (bridge.live_check('import os\nos.remove("x")\nprint(1/0)\n') !== "null") fail("live check ran the code?");
 
+// Help for the word under the mouse (the same text as the desktop app's hover help).
+const helpCode = 'name = input("Who? ")\nprint(name.upper())\n# print in a comment\n';
+const helpAt = (word, nth = 0) => {
+  let at = -1;
+  for (let i = 0; i <= nth; i++) at = helpCode.indexOf(word, at + 1);
+  return JSON.parse(bridge.describe(helpCode, at + 1));
+};
+console.log("describe print:", JSON.stringify(helpAt("print")));
+if (!helpAt("print")?.includes("Example:")) fail("describe: print");
+if (!helpAt("name", 1)?.includes("first made on line 1")) fail("describe: your variable");
+if (!helpAt("upper")?.includes("upper")) fail("describe: method");
+if (helpAt("print", 1) !== null) fail("describe: word in a comment");
+if (helpAt("Who") !== null) fail("describe: word in a string");
+// Positions count characters, as in Python: an emoji before the word mustn't shift it.
+if (!JSON.parse(bridge.describe('s = "😀"; print(s)', 11))?.includes("print")) fail("describe after an emoji");
+
 // Importing and removing a lesson pack, and a single lesson, like the desktop app.
 pyodide.FS.mkdirTree("/tmp/import");
 pyodide.FS.writeFile("/tmp/import/loops_extra.pypack", new Uint8Array(readFileSync(path.join(site, "../examples/loops_extra.pypack"))));

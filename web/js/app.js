@@ -19,7 +19,7 @@ const DEFAULT_TASKS = {
   order: "Put the lines in the order that makes the program work.",
   fix: "The program has a bug. Find it and fix it.",
 };
-const KEYBAR_KEYS = ["⇥", "(", ")", ":", '"', "'", "=", "[", "]", "{", "}", "#", "+", "-", "*", "/",
+const KEYBAR_KEYS = ["🔍", "⇥", "(", ")", ":", '"', "'", "=", "[", "]", "{", "}", "#", "+", "-", "*", "/",
   "<", ">", "_", ",", ".", "!", "%"];
 
 const $ = (sel, root = document) => root.querySelector(sel);
@@ -43,6 +43,7 @@ function applySettings() {
 
 // The live underline: compile (never run) the code in Python, if the setting is on.
 const liveCheck = (code) => (store.settings.liveChecks ? python.quickCall("live_check", code) : null);
+const describe = (code, pos) => (store.settings.hoverHelp ? python.quickCall("describe", code, pos) : null);
 
 function stepThrough(code, inputs) {
   return openStepView(code, inputs, { openModal, askForInputs, codeSize: store.settings.codeSize });
@@ -250,12 +251,13 @@ async function runCode(code, output, { inputs = [], onLine = () => {} } = {}) {
 // Shows extra symbol keys above a phone keyboard while the editor is focused.
 function setupKeybar(editor) {
   const bar = $("#keybar");
-  bar.innerHTML = KEYBAR_KEYS.map((k) => `<button type="button" tabindex="-1">${escapeHtml(k)}</button>`).join("");
+  bar.innerHTML = KEYBAR_KEYS.map((k) => `<button type="button" tabindex="-1"${k === "🔍" ? ' title="Find and replace" aria-label="Find and replace"' : ""}>${escapeHtml(k)}</button>`).join("");
   bar.onpointerdown = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     e.preventDefault();                       // keep the keyboard open
-    editor.insert(b.textContent === "⇥" ? "\t" : b.textContent);
+    if (b.textContent === "🔍") editor.openFind(!editor.readOnly);   // Find / Replace
+    else editor.insert(b.textContent === "⇥" ? "\t" : b.textContent);
   };
   const coarse = window.matchMedia("(pointer: coarse)").matches;
   let hideTimer = 0;
@@ -494,7 +496,7 @@ class LessonScreen {
     this.lessonPane = $(".lesson-pane", this.root);
     this.output = new Output($(".output-pane", this.root));
     this.editor = new CodeEditor($(".editor-host", this.root), {
-      onChange: () => this._changed(), canSuggest: () => store.settings.suggestions, liveCheck });
+      onChange: () => this._changed(), canSuggest: () => store.settings.suggestions, liveCheck, describe });
     this.editor.setFontSize(store.settings.codeSize);
     setupKeybar(this.editor);
     this.prediction = $("#prediction");
@@ -1005,6 +1007,7 @@ class PlaygroundScreen {
       canSuggest: () => store.settings.suggestions,
       onChange: (text) => localStorage.setItem(PLAYGROUND_KEY, text),
       liveCheck,
+      describe,
     });
     this.editor.setFontSize(store.settings.codeSize);
     this.editor.value = localStorage.getItem(PLAYGROUND_KEY) ??
@@ -1138,6 +1141,9 @@ function openSettings() {
       Underline mistakes while typing</label>
     <p class="muted small">After a pause in typing, a mistake Python would stop at gets a wavy red line.
       Point at it (or put the cursor on it) to see what Python says and what it means.</p>
+    <label class="check"><input type="checkbox" class="hover-help" ${s.hoverHelp ? "checked" : ""}>
+      Explain words when the mouse is over them</label>
+    <p class="muted small">Hold the mouse over print, range, while, .append… to see what it does and a small example.</p>
     <h3>Your progress</h3>
     <p class="muted small">Progress is saved on this device only. Download a backup to move it to another device.</p>
     <div class="row-buttons">
@@ -1156,6 +1162,7 @@ function openSettings() {
   $(".code-size", modal).oninput = (e) => { set("codeSize", Number(e.target.value)); $(".code-size-val", modal).textContent = `${e.target.value}px`; };
   $(".suggestions", modal).onchange = (e) => set("suggestions", e.target.checked);
   $(".live-checks", modal).onchange = (e) => set("liveChecks", e.target.checked);
+  $(".hover-help", modal).onchange = (e) => set("hoverHelp", e.target.checked);
   $(".text-size", modal).oninput = (e) => { set("textSize", Number(e.target.value)); $(".text-size-val", modal).textContent = `${e.target.value}px`; };
   $(".export", modal).onclick = () => {
     const a = document.createElement("a");

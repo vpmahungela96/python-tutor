@@ -266,6 +266,36 @@ main { flex: 1; display: flex; flex-direction: column; min-height: 0; }
 }
 .live-tip pre { margin: 4px 0 6px; font-family: var(--code-font); white-space: pre-wrap; color: var(--out-fail); }
 .live-guide { white-space: pre-wrap; }
+/* Help for the word under the mouse. */
+.live-tip.help { width: max-content; }
+.help-text { white-space: pre-wrap; }
+.help-example-label { margin-top: 6px; color: var(--muted); font-size: 0.9em; }
+.live-tip pre.help-example {
+  margin: 2px 0 0; padding: 4px 6px; border-radius: 3px; white-space: pre;
+  overflow-x: auto; color: var(--editor-fg); background: var(--editor-bg); font-size: 0.95em;
+}
+
+/* Find / Replace bar, over the top right of the code (like VS Code). */
+.find-bar {
+  position: absolute; top: 4px; right: 18px; z-index: 22; width: min(440px, calc(100% - 26px));
+  display: flex; flex-direction: column; gap: 4px; padding: 6px;
+  background: var(--tooltip-bg); border: 1px solid var(--tooltip-border); border-radius: 4px;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35); font-family: var(--ui-font); font-size: 0.85em;
+}
+.find-bar[hidden], .find-row[hidden] { display: none; }
+.find-row { display: flex; align-items: center; gap: 4px; }
+.find-row input {
+  flex: 1; min-width: 0; padding: 3px 6px; border-radius: 3px; font-family: var(--code-font);
+  background: var(--input-bg); border: 1px solid var(--panel-border); color: var(--editor-fg);
+}
+.find-row button { padding: 2px 8px; white-space: nowrap; }
+.find-status { min-width: 4.5em; color: var(--muted); white-space: nowrap; }
+.find-status.not-found { color: var(--out-fail); }
+.find-case { display: flex; align-items: center; gap: 4px; color: var(--muted); }
+.find-marks { position: absolute; inset: 0; pointer-events: none; z-index: 0; }
+.find-mark { position: absolute; height: var(--code-line); background: var(--find-match, rgba(234, 179, 8, 0.28)); border-radius: 2px; }
+.find-mark.current { background: var(--find-current, rgba(234, 179, 8, 0.55)); outline: 1px solid rgba(234, 179, 8, 0.9); }
+@media (pointer: coarse) { .find-row button { min-height: 34px; } .find-row input { min-height: 32px; } }
 
 /* Suggestions while typing, like VS Code's list. */
 .suggest {

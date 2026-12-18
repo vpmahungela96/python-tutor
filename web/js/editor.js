@@ -6,16 +6,19 @@
 // Tab / Shift+Tab indent, Backspace removes a whole indent, Ctrl+/ comments lines,
 // brackets and quotes close themselves with the cursor in the middle (pairs.js).
 // Like the desktop app: a list of suggested words while typing (complete.js), and
-// syntax mistakes underlined after a pause in typing (the check itself runs in Python).
-// Like the desktop app: a list of suggested words while typing (complete.js).
+// syntax mistakes underlined after a pause in typing (the check itself runs in Python),
+// help for the word under the mouse (also from Python), and Find / Replace (find.js).
 
 import { suggest, insertion, wordBefore } from "./complete.js";
 import { CONTROL, escapeHtml, highlightLines, nameKind } from "./highlight.js";
 import { typePair, isEmptyPair } from "./pairs.js";
+import { FindBar } from "./find.js";
 
 const INDENT = "    ";
 const VISIBLE_ROWS = 8;
 const LIVE_CHECK_DELAY_MS = 800;   // wait for a pause in typing, like the desktop app
+const HOVER_DELAY_MS = 500;        // how long the mouse rests on a word before its help shows
+const WORD_CHAR = /[\p{L}\p{N}_]/u;
 
 // The syntax colour a suggested name would have in the code (as on the desktop).
 function kindColour(s) {
@@ -27,10 +30,11 @@ function kindColour(s) {
 }
 
 export class CodeEditor {
-  constructor(host, { onChange = () => {}, readOnly = false, canSuggest = () => true, liveCheck = null } = {}) {
+  constructor(host, { onChange = () => {}, readOnly = false, canSuggest = () => true, liveCheck = null, describe = null } = {}) {
     this.onChange = onChange;
     this.canSuggest = canSuggest;
     this.liveCheck = liveCheck;   // async (code) -> {line, start, end, python_says, guide} or null
+    this.describe = describe;     // async (code, characterPosition) -> help text or null
     host.classList.add("editor");
     host.innerHTML = `
       <div class="editor-scroll">
@@ -75,17 +79,23 @@ export class CodeEditor {
     this._liveTimer = 0;
     this._liveRun = 0;
     this._tipFromMouse = false;
+    this._tipKind = null;         // "error" or "help" while the tip box shows
+    this._helpKey = null;         // the word the mouse rests on
+    this._helpTimer = 0;
 
     this.input.addEventListener("input", (e) => {
+      this._cancelHelp();
       this.clearErrorLine();
       this._schedule();
       this._revealCaret();
       this._afterInput(e);
       this._scheduleLiveCheck();
+      this.findBar?.refresh();
       this.onChange(this.value);
     });
     this.input.addEventListener("mousemove", (e) => this._hoverTip(e));
-    this.input.addEventListener("mouseleave", () => { if (this._tipFromMouse) this._showTip(false); });
+    this.input.addEventListener("mouseleave", () => { this._cancelHelp(); if (this._tipFromMouse) this._hideTip(); });
+    this.input.addEventListener("mousedown", () => this._cancelHelp());
     this.input.addEventListener("blur", () => { this._showTip(false); this._scheduleLiveCheck(0); });
     // Tapping or clicking a suggestion must not take the focus from the code.
     this.popup.addEventListener("pointerdown", (e) => e.preventDefault());
@@ -99,7 +109,8 @@ export class CodeEditor {
     this.input.addEventListener("pointerdown", () => this.hideSuggestions());
     this.scroll.addEventListener("scroll", () => {
       if (this.suggestionsVisible() && performance.now() - this._shownAt > 150) this.hideSuggestions();
-      if (!this.liveTip.hidden) this._showTip(false);
+      this._cancelHelp();
+      if (!this.liveTip.hidden) this._hideTip();
     });
     this.input.addEventListener("beforeinput", (e) => this._beforeInput(e));
     this.input.addEventListener("keydown", (e) => this._keyDown(e));
@@ -109,6 +120,7 @@ export class CodeEditor {
     document.addEventListener("selectionchange", () => {
       if (document.activeElement === this.input) { this._updateCurrentLine(); this._caretTip(); }
     });
+    this.findBar = new FindBar(this);
     this.setFontSize(14);
     this._render();
   }
@@ -141,6 +153,7 @@ export class CodeEditor {
     if (readOnly) this.hideSuggestions();
     if (readOnly) this.setLiveError(null);
     else if (this.readOnly) this._scheduleLiveCheck(0);
+    this.findBar.setReplaceAllowed(!readOnly);
     this.readOnly = readOnly;
     this.input.readOnly = readOnly;
     this.host.classList.toggle("read-only", readOnly);
@@ -152,6 +165,7 @@ export class CodeEditor {
     this.lineHeight = Math.round(px * 1.5);
     this._render();
     this._placeSquiggle();
+    this.findBar?.refresh();
   }
 
   // ----- mistakes underlined while typing (like the desktop app) ----------------
@@ -179,7 +193,7 @@ export class CodeEditor {
 
   setLiveError(error) {
     this.liveError = error || null;
-    if (!error) this._showTip(false);
+    if (!error && this._tipKind === "error") this._hideTip();
     this._placeSquiggle();
     this._caretTip();
   }
@@ -222,39 +236,97 @@ export class CodeEditor {
     this._showTip(on, false);
   }
 
-  _hoverTip(event) {
-    if (!this.liveError) return;
+  // Where the mouse is in the code: {line, column, text, past} (past: beyond the end of the line).
+  _pointAt(event) {
     const pad = parseFloat(getComputedStyle(this.host).getPropertyValue("--code-pad")) || 6;
     const line = Math.floor((event.offsetY - pad) / this.lineHeight) + 1;
-    const text = this.value.split("\n")[line - 1] ?? "";
+    const lines = this.value.split("\n");
+    const text = line >= 1 && line <= lines.length ? lines[line - 1] : "";
     const screenColumn = Math.floor((event.offsetX - 4) / this._charWidth());
     let column = 0;
     while (column < text.length && this._screenColumn(text, column + 1) <= screenColumn) column++;
-    const over = this._inError(line, column) && screenColumn <= this._screenColumn(text, text.length);
-    if (over) this._showTip(true, true);
-    else if (this._tipFromMouse) { this._showTip(false); this._caretTip(); }
+    const past = line < 1 || line > lines.length || screenColumn < 0 || screenColumn >= this._screenColumn(text, text.length);
+    return { line, column, text, past };
+  }
+
+  _hoverTip(event) {
+    if (event.buttons) return;                             // selecting with the mouse
+    const { line, column, text, past } = this._pointAt(event);
+    if (this.liveError && !past && this._inError(line, column)) {
+      this._cancelHelp();
+      this._showTip(true, true);
+      return;
+    }
+    if (this._tipKind === "error" && this._tipFromMouse) { this._hideTip(); this._caretTip(); }
+    this._hoverHelp(line, column, text, past);
+  }
+
+  // Help for the word under the mouse, after it rests there a moment (like the desktop app).
+  _hoverHelp(line, column, text, past) {
+    let start = column, end = column;
+    if (this.describe && !past && WORD_CHAR.test(text[column] ?? "")) {
+      while (start > 0 && WORD_CHAR.test(text[start - 1])) start--;
+      while (end < text.length && WORD_CHAR.test(text[end])) end++;
+    }
+    const key = end > start ? `${line}:${start}` : null;
+    if (key === this._helpKey) return;                     // still on the same word
+    this._cancelHelp();
+    if (!key) return;
+    this._helpKey = key;
+    this._helpTimer = setTimeout(async () => {
+      const code = this.value;
+      const lineStart = code.split("\n").slice(0, line - 1).reduce((n, l) => n + l.length + 1, 0);
+      const pos = Array.from(code.slice(0, lineStart + column)).length;   // Python counts characters
+      let help = null;
+      try { help = await this.describe(code, pos); } catch { help = null; }
+      if (!help || this._helpKey !== key || code !== this.value || this.suggestionsVisible()) return;
+      const [about, example] = help.split("\n\nExample:\n");
+      let html = `<div class="help-text">${escapeHtml(about)}</div>`;
+      if (example) html += `<div class="help-example-label">Example:</div><pre class="help-example">${highlightLines(example).join("\n")}</pre>`;
+      this._tipFromMouse = true;
+      this._placeTip("help", html, line, start);
+    }, HOVER_DELAY_MS);
+  }
+
+  _cancelHelp() {
+    clearTimeout(this._helpTimer);
+    this._helpKey = null;
+    if (this._tipKind === "help") this._hideTip();
   }
 
   _showTip(on, fromMouse = false) {
     const e = this.liveError;
     if (!on || !e) {
-      this.liveTip.hidden = true;
-      this._tipFromMouse = false;
+      if (this._tipKind !== "help") this._hideTip();
       return;
     }
-    if (!this.liveTip.hidden && this._tipFromMouse === fromMouse) return;
+    if (!this.liveTip.hidden && this._tipKind === "error" && this._tipFromMouse === fromMouse) return;
     this._tipFromMouse = fromMouse;
-    this.liveTip.innerHTML = `<b>Python says:</b><pre>${escapeHtml(e.python_says)}</pre>`
-      + `<div class="live-guide">${escapeHtml(e.guide)}</div>`;
+    this._placeTip("error", `<b>Python says:</b><pre>${escapeHtml(e.python_says)}</pre>`
+      + `<div class="live-guide">${escapeHtml(e.guide)}</div>`, e.line, e.start);
+  }
+
+  _hideTip() {
+    this.liveTip.hidden = true;
+    this._tipFromMouse = false;
+    this._tipKind = null;
+  }
+
+  // Show the tip box under a line (or above it when there's no room below).
+  _placeTip(kind, html, line, column) {
+    this._tipKind = kind;
+    this.liveTip.classList.toggle("help", kind === "help");
+    this.liveTip.innerHTML = html;
     this.liveTip.hidden = false;
-    // Under the underlined line (or above it when there's no room below).
-    const text = this.value.split("\n")[e.line - 1] ?? "";
-    const x = this.gutter.offsetWidth + 4 + this._screenColumn(text, e.start) * this._charWidth() - this.scroll.scrollLeft;
+    const text = this.value.split("\n")[line - 1] ?? "";
+    const x = this.gutter.offsetWidth + 4 + this._screenColumn(text, column) * this._charWidth() - this.scroll.scrollLeft;
     const pad = parseFloat(getComputedStyle(this.host).getPropertyValue("--code-pad")) || 6;
-    const lineTop = pad + (e.line - 1) * this.lineHeight - this.scroll.scrollTop;
-    const width = Math.min(480, this.host.clientWidth - 8);
-    this.liveTip.style.width = `${width}px`;
-    this.liveTip.style.left = `${Math.max(4, Math.min(x, this.host.clientWidth - width - 4))}px`;
+    const lineTop = pad + (line - 1) * this.lineHeight - this.scroll.scrollTop;
+    const width = Math.min(kind === "help" ? 420 : 480, this.host.clientWidth - 8);
+    this.liveTip.style.width = kind === "help" ? "" : `${width}px`;
+    this.liveTip.style.maxWidth = `${width}px`;
+    const tipWidth = this.liveTip.offsetWidth;
+    this.liveTip.style.left = `${Math.max(4, Math.min(x, this.host.clientWidth - tipWidth - 4))}px`;
     const below = lineTop + this.lineHeight + 4;
     const height = this.liveTip.offsetHeight;
     this.liveTip.style.top = `${below + height > this.host.clientHeight && lineTop - height - 4 > 0 ? lineTop - height - 4 : below}px`;
@@ -262,6 +334,39 @@ export class CodeEditor {
 
   focus() {
     this.input.focus();
+  }
+
+  // Find / Replace (Ctrl+F / Ctrl+H, or the 🔍 key on a phone).
+  openFind(replace = false) {
+    this.findBar.open(replace);
+  }
+
+  // Replace part of the code, undoable with Ctrl+Z.
+  replaceRange(from, to, text) {
+    this.input.focus({ preventScroll: true });
+    this.input.setSelectionRange(from, to);
+    this._accepting = true;                    // no suggestion list for replaced text
+    try { this._insert(text); } finally { this._accepting = false; }
+    this.hideSuggestions();
+  }
+
+  // Scroll so the text from start to end shows (not under the find bar).
+  revealRange(start, end) {
+    const line = this.value.slice(0, start).split("\n").length - 1;
+    const lineStart = this._lineStart(start);
+    const text = this.value.slice(lineStart, this.value.indexOf("\n", start) < 0 ? undefined : this.value.indexOf("\n", start));
+    const pad = parseFloat(getComputedStyle(this.host).getPropertyValue("--code-pad")) || 6;
+    const top = pad + line * this.lineHeight;
+    const covered = this.findBar.isOpen ? this.findBar.bar.offsetHeight + 4 : 0;
+    const view = this.scroll.clientHeight;
+    if (top < this.scroll.scrollTop + covered || top + this.lineHeight > this.scroll.scrollTop + view) {
+      this.scroll.scrollTop = Math.max(0, top - Math.max(covered, view / 3));
+    }
+    const cw = this._charWidth(), gutter = this.gutter.offsetWidth;
+    const x1 = gutter + 4 + this._screenColumn(text, start - lineStart) * cw;
+    const x2 = gutter + 4 + this._screenColumn(text, end - lineStart) * cw;
+    const left = this.scroll.scrollLeft, width = this.scroll.clientWidth;
+    if (x1 < left + gutter || x2 > left + width - 2 * cw) this.scroll.scrollLeft = Math.max(0, x1 - gutter - 4 * cw);
   }
 
   // Type text at the cursor (the phone keyboard helper bar uses this).
@@ -385,6 +490,17 @@ export class CodeEditor {
   }
 
   _keyDown(e) {
+    this._cancelHelp();
+    if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === "f" || e.key === "h")) {
+      e.preventDefault();
+      this.openFind(e.key === "h");
+      return;
+    }
+    if (e.key === "Escape" && this.findBar.isOpen && !this.suggestionsVisible()) {
+      e.preventDefault();
+      this.findBar.close();
+      return;
+    }
     if (this.readOnly) return;
     if (this._suggestionKey(e)) return;
     if (e.key === "Tab") {
@@ -464,6 +580,7 @@ export class CodeEditor {
       <li data-index="${i}" role="option"><span class="tk-${kindColour(s)}">${escapeHtml(s.text)}${s.call ? "()" : ""}</span>
         <span class="suggest-kind">${s.kind}</span></li>`).join("");
     this.popup.hidden = false;
+    this._cancelHelp();
     this._showTip(false);
     this._shownAt = performance.now();
     this._select(0);

@@ -50,6 +50,9 @@ jobs:
       - name: Check brackets and quotes close themselves in the web editor
         run: node web/tests/pairs.test.mjs
 
+      - name: Check Find / Replace in the web editor
+        run: node web/tests/find.test.mjs
+
       - uses: actions/configure-pages@v6
 
       - uses: actions/upload-pages-artifact@v5
