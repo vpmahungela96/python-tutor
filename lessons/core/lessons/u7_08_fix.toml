@@ -1,0 +1,54 @@
+id = "fix-average-errors"
+title = "Fix the bug: skipping bad values"
+unit = "Handling errors"
+order = 8
+type = "fix"
+
+explanation = '''
+Catching the **wrong** error is a common bug: the `except` part never
+runs, and the program still crashes. Read the error name Python shows, and
+check that it matches the one in your `except`.
+'''
+
+[exercise]
+task = '''
+This program should add up the values that are numbers, skip the ones that
+aren't, and print the average:
+
+```
+Skipping seven
+Average: 6.0
+```
+
+There are **2 bugs**. Find and fix them.
+'''
+starter_code = '''
+total = 0
+count = 0
+for text in ["5", "seven", "10", "3"]:
+    try:
+        total = total + text
+        count = count + 1
+    except TypeError:
+        print("Skipping", text)
+print("Average:", total / count)
+'''
+hints = [
+  "text is text, so it must be turned into a number before adding: int(text)",
+  'Run it again. What error does int("seven") give?',
+  "Catch the error that int() really gives: except ValueError:",
+]
+solution = '''
+total = 0
+count = 0
+for text in ["5", "seven", "10", "3"]:
+    try:
+        total = total + int(text)
+        count = count + 1
+    except ValueError:
+        print("Skipping", text)
+print("Average:", total / count)
+'''
+
+[tests]
+expected_output = "Skipping seven\nAverage: 6.0"

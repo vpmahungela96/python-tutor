@@ -1,0 +1,58 @@
+id = "text-split"
+title = "Splitting text into words"
+unit = "Working with text"
+order = 3
+
+explanation = '''
+`split()` cuts text into a **list** of pieces. With nothing in the
+brackets it splits wherever there are spaces (however many):
+
+```python
+words = "I like   Python".split()
+print(words)        # ['I', 'like', 'Python']
+print(len(words))   # 3
+```
+
+Give it some text to split somewhere else:
+
+```python
+print("red,green,blue".split(","))   # ['red', 'green', 'blue']
+```
+
+Each piece is still text. To turn `"3 4 5"` into numbers, convert each
+piece with `int()`.
+'''
+
+[exercise]
+task = '''
+Ask for a sentence with `Sentence: `. Print how many words it has, and its
+first word:
+
+```
+Sentence: Python is fun
+Words: 3
+First word: Python
+```
+'''
+starter_code = '''
+sentence = input("Sentence: ")
+'''
+hints = [
+  "sentence.split() gives a list of the words.",
+  "len() of that list is the number of words.",
+  "The first word is at position 0 of the list.",
+]
+solution = '''
+sentence = input("Sentence: ")
+words = sentence.split()
+print(f"Words: {len(words)}")
+print(f"First word: {words[0]}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["Python is fun"], expected_output = "Sentence: Python is fun\nWords: 3\nFirst word: Python" },
+  { inputs = ["  lots   of    spaces here "], expected_output = "Sentence:   lots   of    spaces here \nWords: 4\nFirst word: lots" },
+  { inputs = ["Hello"], expected_output = "Sentence: Hello\nWords: 1\nFirst word: Hello" },
+]
+must_use = ["split"]

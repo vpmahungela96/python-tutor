@@ -1,0 +1,69 @@
+id = "sort-key"
+title = "Sorting your way: key"
+unit = "More tools"
+order = 8
+
+explanation = '''
+`sorted()` puts numbers in order, and text in alphabetical order. To sort
+by something else, give it a **key**: a function it uses to measure each
+item.
+
+```python
+words = ["banana", "fig", "apple"]
+print(sorted(words))                 # ['apple', 'banana', 'fig']
+print(sorted(words, key=len))        # ['fig', 'apple', 'banana']
+print(sorted(words, key=len, reverse=True))   # longest first
+```
+
+`key=len` means "compare the lengths". You can use your own function too:
+
+```python
+def get_age(pet):
+    return pet["age"]
+
+pets = [{"name": "Rex", "age": 3}, {"name": "Tom", "age": 1}]
+for pet in sorted(pets, key=get_age):
+    print(pet["name"])               # Tom, then Rex
+```
+
+Write the function's name **without** brackets: `sorted` calls it for you.
+'''
+
+[exercise]
+task = '''
+Write a function `by_price(items)` that returns the items sorted from the
+**cheapest** to the most expensive. Each item is a dictionary like
+`{"name": "pen", "price": 5}`.
+
+Use `sorted()` with a `key` function.
+'''
+starter_code = '''
+def get_price(item):
+    return item["price"]
+
+
+def by_price(items):
+    pass
+'''
+hints = [
+  "get_price is already written: it gives the price of one item.",
+  "sorted(items, key=get_price) sorts by price.",
+  "return sorted(items, key=get_price)",
+]
+solution = '''
+def get_price(item):
+    return item["price"]
+
+
+def by_price(items):
+    return sorted(items, key=get_price)
+'''
+
+[tests]
+function = "by_price"
+cases = [
+  { args = [[{ name = "book", price = 12 }, { name = "pen", price = 5 }, { name = "bag", price = 30 }]], expect = [{ name = "pen", price = 5 }, { name = "book", price = 12 }, { name = "bag", price = 30 }] },
+  { args = [[{ name = "cup", price = 3 }]], expect = [{ name = "cup", price = 3 }] },
+  { args = [[]], expect = [] },
+]
+must_use = ["sorted"]

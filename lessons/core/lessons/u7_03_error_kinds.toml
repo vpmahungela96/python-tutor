@@ -1,0 +1,62 @@
+id = "error-kinds"
+title = "Different kinds of errors"
+unit = "Handling errors"
+order = 3
+
+explanation = '''
+Each kind of mistake has its own name. These are the ones you'll meet most:
+
+| Error | When it happens | Example |
+|---|---|---|
+| `ValueError` | the right type, but a bad value | `int("hi")` |
+| `ZeroDivisionError` | dividing by zero | `5 / 0` |
+| `IndexError` | a list position that isn't there | `[1, 2][5]` |
+| `KeyError` | a dictionary key that isn't there | `{}["x"]` |
+| `TypeError` | the wrong type for the job | `"a" + 1` |
+| `NameError` | a variable that doesn't exist | `print(scroe)` |
+
+Catch the one you expect:
+
+```python
+try:
+    print(10 / 0)
+except ZeroDivisionError:
+    print("You can't divide by zero!")
+```
+'''
+
+[exercise]
+task = '''
+Write a function `safe_divide(a, b)` that returns `a / b`. If `b` is zero,
+catch the `ZeroDivisionError` and return the text
+`"Cannot divide by zero"` instead.
+
+- `safe_divide(10, 2)` returns `5.0`
+- `safe_divide(1, 0)` returns `"Cannot divide by zero"`
+'''
+starter_code = '''
+def safe_divide(a, b):
+    return a / b
+'''
+hints = [
+  "Put return a / b inside a try: block.",
+  "Add except ZeroDivisionError: underneath.",
+  'Inside except: return "Cannot divide by zero"',
+]
+solution = '''
+def safe_divide(a, b):
+    try:
+        return a / b
+    except ZeroDivisionError:
+        return "Cannot divide by zero"
+'''
+
+[tests]
+function = "safe_divide"
+cases = [
+  { args = [10, 2], expect = 5.0 },
+  { args = [7, 2], expect = 3.5 },
+  { args = [1, 0], expect = "Cannot divide by zero" },
+  { args = [0, 5], expect = 0.0 },
+]
+must_use = ["try"]

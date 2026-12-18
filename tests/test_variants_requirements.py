@@ -110,6 +110,12 @@ class RequirementTests(unittest.TestCase):
         self.assertEqual(missing_requirements(code, ["for", "fstring", "range"]), [])
         self.assertEqual(missing_requirements("print(1)", ["while"]), ["a while loop"])
 
+    def test_try_raise_comprehension(self):
+        code = "try:\n    x = [n * 2 for n in range(3)]\nexcept ValueError:\n    raise\n"
+        self.assertEqual(missing_requirements(code, ["try", "raise", "comprehension"]), [])
+        self.assertEqual(missing_requirements("x = list(range(3))", ["try", "comprehension"]),
+                         ["try / except", "a list comprehension ([... for ... in ...])"])
+
     def test_method_calls(self):
         self.assertEqual(missing_requirements("x = []\nx.append(1)", ["append"]), [])
         self.assertEqual(missing_requirements("x = 'A'.upper()", ["lower"]), ["lower()"])

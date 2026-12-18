@@ -1,0 +1,52 @@
+id = "comprehension-filter"
+title = "Picking items with a comprehension"
+unit = "More tools"
+order = 6
+
+explanation = '''
+Add an `if` at the end of a comprehension to keep only **some** items:
+
+```python
+numbers = [5, 12, 8, 21, 3]
+big = [n for n in numbers if n > 7]
+print(big)            # [12, 8, 21]
+
+words = ["sun", "planet", "sky", "galaxy"]
+print([w.upper() for w in words if len(w) > 3])   # ['PLANET', 'GALAXY']
+```
+
+Read it as: "`n`, for each `n` in `numbers`, **if** `n > 7`".
+It does the same as a loop with an `if` and `append`, in one line.
+'''
+
+[exercise]
+task = '''
+Write a function `long_words(words, length)` that returns only the words
+that are **longer than** `length` letters. Use a list comprehension.
+
+- `long_words(["sun", "planet", "sky"], 3)` returns `["planet"]`
+- `long_words(["a", "bb", "ccc"], 1)` returns `["bb", "ccc"]`
+'''
+starter_code = '''
+def long_words(words, length):
+    pass
+'''
+hints = [
+  "The shape is [w for w in words if ...].",
+  "The condition is len(w) > length.",
+  "return [w for w in words if len(w) > length]",
+]
+solution = '''
+def long_words(words, length):
+    return [w for w in words if len(w) > length]
+'''
+
+[tests]
+function = "long_words"
+cases = [
+  { args = [["sun", "planet", "sky"], 3], expect = ["planet"] },
+  { args = [["a", "bb", "ccc"], 1], expect = ["bb", "ccc"] },
+  { args = [["cat", "dog"], 5], expect = [] },
+  { args = [["python", "is", "really", "fun"], 2], expect = ["python", "really", "fun"] },
+]
+must_use = ["comprehension"]

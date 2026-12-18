@@ -3,7 +3,8 @@
 The code is only parsed (never run) to look for, e.g., a for loop.
 
 Words a lesson can require:
-- a structure: for, while, if, def, return, break, continue, fstring
+- a structure: for, while, if, def, return, break, continue, fstring,
+  try (try/except), raise, comprehension (a list comprehension)
 - any other name: the code must call it, e.g. "len" → len(...),
   "append" → something.append(...)
 """
@@ -19,6 +20,9 @@ STRUCTURES = {
     "break": (ast.Break, "break"),
     "continue": (ast.Continue, "continue"),
     "fstring": (ast.JoinedStr, 'an f-string (f"...")'),
+    "try": ((ast.Try, ast.TryStar), "try / except"),
+    "raise": (ast.Raise, "raise"),
+    "comprehension": (ast.ListComp, "a list comprehension ([... for ... in ...])"),
 }
 
 

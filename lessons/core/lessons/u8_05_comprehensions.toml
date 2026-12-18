@@ -1,0 +1,61 @@
+id = "list-comprehension"
+title = "Making lists quickly: comprehensions"
+unit = "More tools"
+order = 5
+
+explanation = '''
+Making a new list from an old one is so common that Python has a short
+way to write it, a **list comprehension**:
+
+```python
+numbers = [1, 2, 3, 4]
+
+# the long way
+doubled = []
+for n in numbers:
+    doubled.append(n * 2)
+
+# the short way: the same result
+doubled = [n * 2 for n in numbers]
+print(doubled)        # [2, 4, 6, 8]
+```
+
+Read it as: "**`n * 2`**, for each `n` in `numbers`". It works with any
+list, and with text:
+
+```python
+names = ["ana", "ben"]
+print([name.title() for name in names])   # ['Ana', 'Ben']
+```
+'''
+
+[exercise]
+task = '''
+Write a function `squares(numbers)` that returns a new list with every
+number squared (multiplied by itself). Use a list comprehension.
+
+- `squares([1, 2, 3])` returns `[1, 4, 9]`
+- `squares([])` returns `[]`
+'''
+starter_code = '''
+def squares(numbers):
+    pass
+'''
+hints = [
+  "The shape is [something for n in numbers].",
+  "The something is n * n (or n ** 2).",
+  "return [n * n for n in numbers]",
+]
+solution = '''
+def squares(numbers):
+    return [n * n for n in numbers]
+'''
+
+[tests]
+function = "squares"
+cases = [
+  { args = [[1, 2, 3]], expect = [1, 4, 9] },
+  { args = [[]], expect = [] },
+  { args = [[-2, 5, 10]], expect = [4, 25, 100] },
+]
+must_use = ["comprehension"]

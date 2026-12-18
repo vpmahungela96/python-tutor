@@ -1,0 +1,46 @@
+id = "quiz-errors"
+title = "Quick check: errors"
+unit = "Handling errors"
+order = 10
+type = "quiz"
+
+explanation = '''
+A quick check on errors and how to handle them. Choose an answer for each
+question, then click **✓ Check**.
+'''
+
+[[questions]]
+question = 'Which error does `int("hello")` cause?'
+choices = ["TypeError", "ValueError", "NameError", "SyntaxError"]
+answer = 2
+explain = "`int()` gets text, which is the right type, but the value can't become a number. That's a `ValueError`."
+
+[[questions]]
+question = "Which error does `[10, 20, 30][3]` cause?"
+choices = ["IndexError", "KeyError", "ValueError", "No error: it gives 30"]
+answer = 1
+explain = "The positions are 0, 1 and 2, so position 3 isn't there: `IndexError`. (`KeyError` is for dictionaries.)"
+
+[[questions]]
+question = "When does the `except` part of a `try` run?"
+choices = ["Always, after the try part", "Only when the try part causes that error", "Only when there is no error", "Never: it's just a comment"]
+answer = 2
+explain = "`except ValueError:` runs only if a `ValueError` happens in the `try` part. If nothing goes wrong, it's skipped."
+
+[[questions]]
+question = "When does the `else` part of a `try` run?"
+choices = ["When an error happens", "Only when no error happened", "Always", "When the except part has finished"]
+answer = 2
+explain = "`else` runs only when the `try` part finished **without** an error."
+
+[[questions]]
+question = 'What does `raise ValueError("Too big")` do?'
+choices = ["Prints Too big and carries on", "Stops with a ValueError whose message is Too big", "Makes a number bigger", "Catches a ValueError"]
+answer = 2
+explain = "`raise` causes an error on purpose. Whoever called the code can catch it with `except ValueError as error:` and read the message."
+
+[[questions]]
+question = "Why is `except ValueError:` better than a bare `except:`?"
+choices = ["It's faster", "It only catches the mistake you expect, so other bugs still show up", "A bare except is a syntax error", "There is no difference"]
+answer = 2
+explain = "A bare `except:` hides **every** error, even typos in your own code. Naming the error keeps real bugs visible."

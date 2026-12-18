@@ -368,6 +368,147 @@ def greet(name="friend"):
 greet()          # Hi friend
 greet("Ben")     # Hi Ben'''
 
+# ----- Working with text ---------------------------------------------------
+
+[[entry]]
+section = "Working with text"
+title = "Positions and slices"
+unlocked_by = "core:text-slicing"
+text = "Positions start at 0, and -1 is the last one. A slice `[start:stop]` stops **before** `stop`. Leave out start or stop to go from the beginning or to the end."
+example = '''
+word = "python"
+word[0]      # 'p'
+word[-1]     # 'n'
+word[1:4]    # 'yth'
+word[:2]     # 'py'
+word[::-1]   # 'nohtyp''''
+
+[[entry]]
+section = "Working with text"
+title = "split() and join()"
+unlocked_by = "core:text-join"
+text = "`split()` cuts text into a list of words; `join` glues a list back together, with the glue written first."
+example = '''
+"a b  c".split()          # ['a', 'b', 'c']
+"1,2,3".split(",")        # ['1', '2', '3']
+"-".join(["a", "b"])      # 'a-b''''
+
+[[entry]]
+section = "Working with text"
+title = "Text tools"
+unlocked_by = "core:text-checks"
+text = """
+| Tool | Gives |
+|---|---|
+| `t.replace("a", "b")` | new text with every a changed to b |
+| `t.count("a")` | how many times a appears |
+| `t.find("a")` | the position of a, or -1 |
+| `t.strip()` | the text without spaces at the ends |
+| `t.isdigit()`, `t.isalpha()` | True if only digits / only letters |
+| `t.startswith("x")`, `t.endswith("x")` | True or False |
+"""
+
+[[entry]]
+section = "Working with text"
+title = "Neat numbers"
+unlocked_by = "core:number-format"
+text = "`round(x, 2)` rounds a number. In an f-string, `:.2f` shows exactly 2 decimal places, `:,` adds commas and `:g` drops a useless `.0`."
+example = '''
+round(3.14159, 2)    # 3.14
+f"{4.5:.2f}"         # '4.50'
+f"{1234567:,}"       # '1,234,567'
+f"{7.0:g}"           # '7''''
+
+# ----- Handling errors -------------------------------------------------------
+
+[[entry]]
+section = "Handling errors"
+title = "try / except / else"
+unlocked_by = "core:try-except"
+text = "Put risky code in `try`. If that error happens, Python jumps to its `except`. `else` runs only when nothing went wrong."
+example = '''
+try:
+    n = int(input("Number: "))
+except ValueError:
+    print("Not a number.")
+else:
+    print("Double:", n * 2)'''
+
+[[entry]]
+section = "Handling errors"
+title = "Ask until it works"
+unlocked_by = "core:ask-again"
+example = '''
+while True:
+    try:
+        age = int(input("Age: "))
+        break
+    except ValueError:
+        print("Please type a number.")'''
+text = "Put the `try` in a `while True` loop and `break` once the answer works."
+
+[[entry]]
+section = "Handling errors"
+title = "raise"
+unlocked_by = "core:raise-errors"
+text = "Cause an error on purpose, with a message. Catch it with `except ... as error` to read the message."
+example = '''
+if age < 0:
+    raise ValueError("Age can't be negative")
+
+try:
+    check_age(-1)
+except ValueError as error:
+    print(error)'''
+
+# ----- More tools ------------------------------------------------------------
+
+[[entry]]
+section = "More tools"
+title = "math and random"
+unlocked_by = "core:random-module"
+text = "`import` a module to use its tools. `randint(1, 6)` includes the 6."
+example = '''
+import math, random
+math.sqrt(16)          # 4.0
+math.ceil(4.2)         # 5
+random.randint(1, 6)   # 1 to 6
+random.choice(["a", "b"])'''
+
+[[entry]]
+section = "More tools"
+title = "enumerate() and zip()"
+unlocked_by = "core:zip"
+example = '''
+for i, name in enumerate(names, start=1):
+    print(i, name)
+
+for name, score in zip(names, scores):
+    print(name, score)'''
+text = "`enumerate` gives each item with its number. `zip` walks through two lists together."
+
+[[entry]]
+section = "More tools"
+title = "List comprehensions"
+unlocked_by = "core:comprehension-filter"
+text = "A short way to make a list from another one. Add `if` to keep only some items."
+example = '''
+[n * 2 for n in numbers]
+[w for w in words if len(w) > 3]'''
+
+[[entry]]
+section = "More tools"
+title = "Sorting with key"
+unlocked_by = "core:sort-key"
+text = "`key` is a function `sorted` uses to measure each item. Write its name without brackets."
+example = '''
+sorted(words, key=len)
+sorted(words, reverse=True)
+
+def get_price(item):
+    return item["price"]
+sorted(items, key=get_price)'''
+
 # ----- Common errors (always available) -----------------------------------
 
 [[entry]]

@@ -1,0 +1,91 @@
+id = "project-grade-book"
+title = "Project: grade book"
+unit = "More tools"
+order = 10
+
+explanation = '''
+This project uses many of the tools from the whole course: a list of
+dictionaries, a function, `if` / `elif`, a loop, a total, and neat
+numbers.
+
+Break the job into small pieces and test each one with ▶ Run before
+moving on:
+
+1. a function that turns a score into a grade,
+2. a loop that prints every student,
+3. the average and the top student.
+'''
+
+[exercise]
+task = '''
+1. Write `grade(score)`: return `"A"` for 80 or more, `"B"` for 65 or more,
+   `"C"` for 50 or more, and `"F"` otherwise.
+2. Print each student as `name: score (grade)`.
+3. Print the average score with 1 decimal place, and the name of the top
+   student.
+
+```
+Ana: 81 (A)
+Ben: 95 (A)
+Cara: 67 (B)
+Dev: 48 (F)
+Eli: 59 (C)
+Average: 70.0
+Top: Ben
+```
+'''
+starter_code = '''
+students = [
+    {"name": "Ana", "score": 81},
+    {"name": "Ben", "score": 95},
+    {"name": "Cara", "score": 67},
+    {"name": "Dev", "score": 48},
+    {"name": "Eli", "score": 59},
+]
+
+
+def grade(score):
+    pass
+'''
+hints = [
+  'In grade: if score >= 80: return "A", then elif for B and C, else return "F".',
+  'Loop over the students. Save name = student["name"] and score = student["score"], then print(f"{name}: {score} ({grade(score)})")',
+  'Add up the scores while looping, and keep the best student. Average = total / len(students), shown with :.1f',
+]
+solution = '''
+students = [
+    {"name": "Ana", "score": 81},
+    {"name": "Ben", "score": 95},
+    {"name": "Cara", "score": 67},
+    {"name": "Dev", "score": 48},
+    {"name": "Eli", "score": 59},
+]
+
+
+def grade(score):
+    if score >= 80:
+        return "A"
+    elif score >= 65:
+        return "B"
+    elif score >= 50:
+        return "C"
+    else:
+        return "F"
+
+
+total = 0
+top = students[0]
+for student in students:
+    name = student["name"]
+    score = student["score"]
+    print(f"{name}: {score} ({grade(score)})")
+    total = total + score
+    if score > top["score"]:
+        top = student
+print(f"Average: {total / len(students):.1f}")
+print(f"Top: {top['name']}")
+'''
+
+[tests]
+expected_output = "Ana: 81 (A)\nBen: 95 (A)\nCara: 67 (B)\nDev: 48 (F)\nEli: 59 (C)\nAverage: 70.0\nTop: Ben"
+must_use = ["def", "for"]

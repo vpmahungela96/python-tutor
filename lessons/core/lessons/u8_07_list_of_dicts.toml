@@ -1,0 +1,65 @@
+id = "list-of-dicts"
+title = "Lists of dictionaries"
+unit = "More tools"
+order = 7
+
+explanation = '''
+Real data often has **many things**, each with **several facts**. Keep
+each thing in a dictionary, and all of them in a list:
+
+```python
+pets = [
+    {"name": "Rex", "kind": "dog", "age": 3},
+    {"name": "Tom", "kind": "cat", "age": 5},
+]
+
+for pet in pets:
+    print(pet["name"], "is a", pet["kind"])
+
+print(pets[1]["age"])     # 5
+```
+
+`pets[1]` is the second dictionary, and `["age"]` picks a fact from it.
+'''
+
+[exercise]
+task = '''
+Write a function `best_student(students)` that returns the **name** of the
+student with the highest score.
+
+```python
+students = [
+    {"name": "Ana", "score": 81},
+    {"name": "Ben", "score": 95},
+    {"name": "Cara", "score": 67},
+]
+best_student(students)    # returns "Ben"
+```
+'''
+starter_code = '''
+def best_student(students):
+    pass
+'''
+hints = [
+  "Start with best = students[0], the first dictionary.",
+  'Loop over the students: if student["score"] > best["score"]: best = student',
+  'At the end, return best["name"]',
+]
+solution = '''
+def best_student(students):
+    best = students[0]
+    for student in students:
+        if student["score"] > best["score"]:
+            best = student
+    return best["name"]
+'''
+
+[tests]
+function = "best_student"
+cases = [
+  { args = [[{ name = "Ana", score = 81 }, { name = "Ben", score = 95 }, { name = "Cara", score = 67 }]], expect = "Ben" },
+  { args = [[{ name = "Dan", score = 50 }]], expect = "Dan" },
+  { args = [[{ name = "Eve", score = 70 }, { name = "Fay", score = 99 }]], expect = "Fay" },
+  { args = [[{ name = "Gus", score = 88 }, { name = "Hal", score = 12 }]], expect = "Gus" },
+]
+must_use = ["for"]

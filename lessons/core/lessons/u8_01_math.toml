@@ -1,0 +1,67 @@
+id = "math-module"
+title = "Using modules: math"
+unit = "More tools"
+order = 1
+
+explanation = '''
+Python comes with many **modules**: collections of extra tools. You load
+one with `import`, usually at the top of the program:
+
+```python
+import math
+
+print(math.sqrt(25))     # 5.0   (square root)
+print(math.pi)           # 3.141592653589793
+print(math.ceil(4.2))    # 5     (round up)
+print(math.floor(4.8))   # 4     (round down)
+```
+
+Write the module name, a dot, then the tool. You can also import just the
+tools you need:
+
+```python
+from math import sqrt
+print(sqrt(16))          # 4.0
+```
+'''
+
+[exercise]
+task = '''
+In a right-angled triangle, the long side (the **hypotenuse**) is
+`√(a² + b²)`.
+
+Write a function `hypotenuse(a, b)` that returns it, rounded to 2 decimal
+places with `round()`.
+
+- `hypotenuse(3, 4)` returns `5.0`
+- `hypotenuse(1, 1)` returns `1.41`
+'''
+starter_code = '''
+import math
+
+
+def hypotenuse(a, b):
+    pass
+'''
+hints = [
+  "a² is a ** 2 in Python.",
+  "math.sqrt(a ** 2 + b ** 2) gives the long side.",
+  "Round it: return round(math.sqrt(a ** 2 + b ** 2), 2)",
+]
+solution = '''
+import math
+
+
+def hypotenuse(a, b):
+    return round(math.sqrt(a ** 2 + b ** 2), 2)
+'''
+
+[tests]
+function = "hypotenuse"
+cases = [
+  { args = [3, 4], expect = 5.0 },
+  { args = [6, 8], expect = 10.0 },
+  { args = [5, 12], expect = 13.0 },
+  { args = [1, 1], expect = 1.41 },
+]
+must_use = ["sqrt"]

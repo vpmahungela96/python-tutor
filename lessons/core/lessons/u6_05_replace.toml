@@ -1,0 +1,58 @@
+id = "text-replace"
+title = "Find, count and replace"
+unit = "Working with text"
+order = 5
+
+explanation = '''
+Text has tools for searching:
+
+```python
+message = "I love cats. Cats are great!"
+print("cats" in message)           # True
+print(message.count("a"))          # 4
+print(message.find("love"))        # 2  (the position where it starts)
+print(message.find("dogs"))        # -1 (not found)
+print(message.replace("cats", "dogs"))
+# I love dogs. Cats are great!
+```
+
+Like `upper()` and `lower()`, these **never change** the original text:
+they give you a new one. Keep it with `message = message.replace(...)`.
+
+Notice that `"Cats"` wasn't replaced: capital letters count as different.
+'''
+
+[exercise]
+task = '''
+Make a polite message filter. Ask for a message with `Message: `. Replace
+every `bad` with `***`, then print the new message and how many words were
+hidden:
+
+```
+Message: bad dog, bad!
+*** dog, ***!
+Hidden: 2
+```
+'''
+starter_code = '''
+message = input("Message: ")
+'''
+hints = [
+  'message.count("bad") tells you how many there are. Count before you replace!',
+  'message.replace("bad", "***") gives the new message.',
+  'Print the new message, then print(f"Hidden: {count}")',
+]
+solution = '''
+message = input("Message: ")
+count = message.count("bad")
+print(message.replace("bad", "***"))
+print(f"Hidden: {count}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["bad dog, bad!"], expected_output = "Message: bad dog, bad!\n*** dog, ***!\nHidden: 2" },
+  { inputs = ["What a nice day"], expected_output = "Message: What a nice day\nWhat a nice day\nHidden: 0" },
+  { inputs = ["bad bad bad"], expected_output = "Message: bad bad bad\n*** *** ***\nHidden: 3" },
+]
+must_use = ["replace"]

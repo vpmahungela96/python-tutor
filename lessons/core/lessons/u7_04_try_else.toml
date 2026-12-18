@@ -1,0 +1,71 @@
+id = "try-else"
+title = "Catching two errors, and else"
+unit = "Handling errors"
+order = 4
+
+explanation = '''
+One `except` can catch **several** kinds of error. Put them in brackets:
+
+```python
+except (ValueError, IndexError):
+    print("Something was wrong with that answer.")
+```
+
+A `try` can also have an `else` part. It runs only when **nothing** went
+wrong. Keeping the `try` part short makes it clear which line might fail:
+
+```python
+try:
+    number = int(input("Number: "))
+except ValueError:
+    print("Not a number.")
+else:
+    print("Thanks, you typed", number)
+```
+'''
+
+[exercise]
+task = '''
+The list `scores` holds three scores. Ask `Which position? ` and print the
+score at that position.
+
+If the answer isn't a number (`ValueError`) **or** there is no such
+position (`IndexError`), print `No such position.`
+
+```
+Which position? 1
+Score: 72
+```
+
+```
+Which position? 9
+No such position.
+```
+'''
+starter_code = '''
+scores = [85, 72, 90]
+'''
+hints = [
+  'Inside try: position = int(input("Which position? ")) and score = scores[position]',
+  "Catch both errors at once: except (ValueError, IndexError):",
+  'Print the score in an else: part: print(f"Score: {score}")',
+]
+solution = '''
+scores = [85, 72, 90]
+try:
+    position = int(input("Which position? "))
+    score = scores[position]
+except (ValueError, IndexError):
+    print("No such position.")
+else:
+    print(f"Score: {score}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["1"], expected_output = "Which position? 1\nScore: 72" },
+  { inputs = ["0"], expected_output = "Which position? 0\nScore: 85" },
+  { inputs = ["9"], expected_output = "Which position? 9\nNo such position." },
+  { inputs = ["two"], expected_output = "Which position? two\nNo such position." },
+]
+must_use = ["try"]

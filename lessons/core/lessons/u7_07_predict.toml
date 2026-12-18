@@ -1,0 +1,37 @@
+id = "predict-except"
+title = "Predict: which except runs?"
+unit = "Handling errors"
+order = 7
+type = "predict"
+
+explanation = '''
+For each time round the loop, ask yourself:
+
+1. Does `int(v)` work? If not, it's a `ValueError`.
+2. If it works, is the number zero? Then dividing is a `ZeroDivisionError`.
+3. Otherwise the division works. Remember that `/` always gives a decimal.
+'''
+
+[exercise]
+task = '''
+What will this program print? Type the output exactly, then click **✓ Check**.
+'''
+code = '''
+values = ["4", "zero", "0", "2"]
+for v in values:
+    try:
+        print(8 / int(v))
+    except ValueError:
+        print("not a number")
+    except ZeroDivisionError:
+        print("divide by zero")
+print("done")
+'''
+hints = [
+  '8 / 4 is 2.0: dividing with / always gives a decimal.',
+  'int("zero") fails: it only understands digits.',
+  'int("0") works, but 8 / 0 does not.',
+]
+
+[tests]
+expected_output = "2.0\nnot a number\ndivide by zero\n4.0\ndone"

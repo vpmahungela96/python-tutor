@@ -1,0 +1,61 @@
+id = "number-format"
+title = "Neat numbers"
+unit = "Working with text"
+order = 7
+
+explanation = '''
+Dividing often gives long decimals: `10 / 3` is `3.3333333333333335`.
+There are two ways to make it neat.
+
+`round(number, places)` gives a rounded **number**:
+
+```python
+print(round(10 / 3, 2))   # 3.33
+print(round(2.5))         # 2  (no places: a whole number)
+```
+
+In an f-string, `:.2f` after the value **shows** exactly 2 decimal places:
+
+```python
+price = 4.5
+print(f"Price: {price:.2f}")      # Price: 4.50
+print(f"{10 / 3:.1f}")            # 3.3
+print(f"{1234567:,}")             # 1,234,567
+```
+
+Use `:.2f` for money, because `round(4.5, 2)` still shows `4.5`.
+'''
+
+[exercise]
+task = '''
+Split a bill. Ask for the total with `Bill: ` and the number of people
+with `People: `. Print what each person pays, with exactly 2 decimal places:
+
+```
+Bill: 50
+People: 4
+Each person pays 12.50
+```
+'''
+starter_code = '''
+bill = float(input("Bill: "))
+'''
+hints = [
+  'Ask for the number of people with int(input("People: ")).',
+  "Each share is bill / people.",
+  'Show it with 2 places: print(f"Each person pays {share:.2f}")',
+]
+solution = '''
+bill = float(input("Bill: "))
+people = int(input("People: "))
+share = bill / people
+print(f"Each person pays {share:.2f}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["50", "4"], expected_output = "Bill: 50\nPeople: 4\nEach person pays 12.50" },
+  { inputs = ["100", "3"], expected_output = "Bill: 100\nPeople: 3\nEach person pays 33.33" },
+  { inputs = ["7.5", "1"], expected_output = "Bill: 7.5\nPeople: 1\nEach person pays 7.50" },
+]
+must_use = ["fstring"]

@@ -1,0 +1,52 @@
+id = "order-tickets"
+title = "Put it in order: ask for a whole number"
+unit = "Handling errors"
+order = 9
+type = "order"
+
+explanation = '''
+The "ask until it works" pattern always has the same shape:
+
+1. a `while True` loop,
+2. the question,
+3. a `try` with the risky line, then `break`,
+4. an `except` that explains what was wrong.
+
+The code after the loop only runs once a good answer has arrived.
+'''
+
+[exercise]
+task = '''
+Put the lines in order so the program keeps asking until it gets a whole
+number:
+
+```
+How many tickets? two
+Please type a whole number.
+How many tickets? 3
+You bought 3 tickets.
+```
+
+The indentation is already done for you.
+'''
+hints = [
+  "The loop comes first, and the question is the first thing inside it.",
+  "break must come after the line that might fail, inside try.",
+  "The final message isn't indented, so it's after the loop.",
+]
+solution = '''
+while True:
+    text = input("How many tickets? ")
+    try:
+        tickets = int(text)
+        break
+    except ValueError:
+        print("Please type a whole number.")
+print(f"You bought {tickets} tickets.")
+'''
+
+[tests]
+runs = [
+  { inputs = ["two", "3"], expected_output = "How many tickets? two\nPlease type a whole number.\nHow many tickets? 3\nYou bought 3 tickets." },
+  { inputs = ["5"], expected_output = "How many tickets? 5\nYou bought 5 tickets." },
+]

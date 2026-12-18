@@ -1,0 +1,84 @@
+id = "raise-errors"
+title = "Raising your own errors"
+unit = "Handling errors"
+order = 5
+
+explanation = '''
+Your own functions can complain too. `raise` stops the function with an
+error and a message:
+
+```python
+def set_speed(speed):
+    if speed < 0:
+        raise ValueError("Speed can't be negative")
+    return speed
+```
+
+Whoever calls the function can catch it. `as error` keeps the error, so
+you can print its message:
+
+```python
+try:
+    set_speed(-5)
+except ValueError as error:
+    print("Problem:", error)      # Problem: Speed can't be negative
+```
+
+This is better than printing a message inside the function, because the
+caller decides what to do about it.
+'''
+
+[exercise]
+task = '''
+Finish `check_age(age)`:
+
+- if `age` is below 0, raise a `ValueError` with the message
+  `Age can't be negative`
+- if `age` is above 150, raise a `ValueError` with the message
+  `Age is too big`
+- otherwise return `age`
+
+The loop at the bottom is already written. It should print:
+
+```
+OK: 12
+Problem: Age can't be negative
+OK: 40
+Problem: Age is too big
+```
+'''
+starter_code = '''
+def check_age(age):
+    return age
+
+
+for age in [12, -3, 40, 200]:
+    try:
+        print("OK:", check_age(age))
+    except ValueError as error:
+        print("Problem:", error)
+'''
+hints = [
+  "Before the return, check: if age < 0:",
+  '''Inside the if: raise ValueError("Age can't be negative")''',
+  'Add a second check: if age > 150: raise ValueError("Age is too big")',
+]
+solution = '''
+def check_age(age):
+    if age < 0:
+        raise ValueError("Age can't be negative")
+    if age > 150:
+        raise ValueError("Age is too big")
+    return age
+
+
+for age in [12, -3, 40, 200]:
+    try:
+        print("OK:", check_age(age))
+    except ValueError as error:
+        print("Problem:", error)
+'''
+
+[tests]
+expected_output = "OK: 12\nProblem: Age can't be negative\nOK: 40\nProblem: Age is too big"
+must_use = ["raise"]

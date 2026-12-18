@@ -1,0 +1,58 @@
+id = "enumerate"
+title = "Counting as you go: enumerate"
+unit = "More tools"
+order = 3
+
+explanation = '''
+Sometimes you need each item **and** its number. `enumerate` gives you
+both:
+
+```python
+colours = ["red", "green", "blue"]
+for number, colour in enumerate(colours):
+    print(number, colour)
+# 0 red
+# 1 green
+# 2 blue
+```
+
+People usually count from 1, so you can choose where to start:
+
+```python
+for number, colour in enumerate(colours, start=1):
+    print(f"{number}. {colour}")
+# 1. red
+```
+'''
+
+[exercise]
+task = '''
+Print the shopping list with numbers, starting from 1, then how many items
+there are:
+
+```
+1. bread
+2. milk
+3. eggs
+4. apples
+4 items
+```
+'''
+starter_code = '''
+shopping = ["bread", "milk", "eggs", "apples"]
+'''
+hints = [
+  "for number, item in enumerate(shopping, start=1):",
+  'Inside the loop: print(f"{number}. {item}")',
+  'After the loop: print(f"{len(shopping)} items")',
+]
+solution = '''
+shopping = ["bread", "milk", "eggs", "apples"]
+for number, item in enumerate(shopping, start=1):
+    print(f"{number}. {item}")
+print(f"{len(shopping)} items")
+'''
+
+[tests]
+expected_output = "1. bread\n2. milk\n3. eggs\n4. apples\n4 items"
+must_use = ["enumerate"]

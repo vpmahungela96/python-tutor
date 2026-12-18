@@ -1,0 +1,36 @@
+id = "predict-comprehension"
+title = "Predict: comprehensions and enumerate"
+unit = "More tools"
+order = 9
+type = "predict"
+
+explanation = '''
+Work through it one line at a time, and write down each new list before
+you go on:
+
+- a comprehension with `if` keeps only the items that pass the test,
+- `//` divides and drops the decimals,
+- `enumerate(..., start=1)` counts from 1.
+'''
+
+[exercise]
+task = '''
+What will this program print? Type the output exactly, then click **✓ Check**.
+'''
+code = '''
+nums = [3, 8, 5, 12]
+big = [n for n in nums if n > 4]
+print(big)
+print([n // 2 for n in big])
+for i, n in enumerate(big, start=1):
+    print(i, n)
+print(sorted(big, reverse=True))
+'''
+hints = [
+  "Which numbers are bigger than 4? Keep them in the same order.",
+  "8 // 2 is 4 and 5 // 2 is 2.",
+  "reverse=True sorts from biggest to smallest.",
+]
+
+[tests]
+expected_output = "[8, 5, 12]\n[4, 2, 6]\n1 8\n2 5\n3 12\n[12, 8, 5]"

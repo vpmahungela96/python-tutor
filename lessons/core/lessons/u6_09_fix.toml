@@ -1,0 +1,53 @@
+id = "fix-initials"
+title = "Fix the bug: initials"
+unit = "Working with text"
+order = 9
+type = "fix"
+
+explanation = '''
+When text code goes wrong, print the pieces to see what is really there:
+`print(name.split(","))` quickly shows whether the split did what you
+expected.
+
+Don't forget that positions start at `0`!
+'''
+
+[exercise]
+task = '''
+`initials(name)` should return the initials of a name in capital letters,
+each followed by a dot:
+
+- `initials("Ada Lovelace")` returns `"A.L."`
+- `initials("grace brewster hopper")` returns `"G.B.H."`
+
+There are **3 bugs**. Find and fix them.
+'''
+starter_code = '''
+def initials(name):
+    words = name.split(",")
+    result = ""
+    for word in words:
+        result = result + word[1] + "."
+    return result
+'''
+hints = [
+  "The words are separated by spaces, not commas: use split().",
+  "The first letter of a word is word[0].",
+  "The initials must be capitals: word[0].upper()",
+]
+solution = '''
+def initials(name):
+    words = name.split()
+    result = ""
+    for word in words:
+        result = result + word[0].upper() + "."
+    return result
+'''
+
+[tests]
+function = "initials"
+cases = [
+  { args = ["Ada Lovelace"], expect = "A.L." },
+  { args = ["grace brewster hopper"], expect = "G.B.H." },
+  { args = ["Linus"], expect = "L." },
+]

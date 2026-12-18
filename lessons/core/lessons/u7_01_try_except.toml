@@ -1,0 +1,69 @@
+id = "try-except"
+title = "When things go wrong: try and except"
+unit = "Handling errors"
+order = 1
+
+explanation = '''
+When a user types `twelve` instead of `12`, `int()` can't turn it into a
+number, and the program crashes with a `ValueError`.
+
+You can **catch** the error instead. Put the risky code in `try:`, and
+what to do if it fails in `except`:
+
+```python
+text = input("How many? ")
+try:
+    number = int(text)
+    print("Double:", number * 2)
+except ValueError:
+    print("That is not a number.")
+print("The program carries on.")
+```
+
+If nothing goes wrong, the `except` part is skipped. If something does,
+Python jumps straight to `except` and the rest of the `try` part is skipped.
+
+Name the error you expect (`ValueError`), so other mistakes still show up.
+'''
+
+[exercise]
+task = '''
+Ask for an age with `Your age: `. If it's a whole number, print how old
+the person will be next year. If not, print `That is not a number.`
+
+```
+Your age: 12
+Next year you will be 13
+```
+
+```
+Your age: twelve
+That is not a number.
+```
+'''
+starter_code = '''
+text = input("Your age: ")
+age = int(text)
+print(f"Next year you will be {age + 1}")
+'''
+hints = [
+  "Put the int() line and the print in a try: block (indent them).",
+  "Add except ValueError: underneath, at the same level as try:.",
+  'Inside except, print("That is not a number.")',
+]
+solution = '''
+text = input("Your age: ")
+try:
+    age = int(text)
+    print(f"Next year you will be {age + 1}")
+except ValueError:
+    print("That is not a number.")
+'''
+
+[tests]
+runs = [
+  { inputs = ["12"], expected_output = "Your age: 12\nNext year you will be 13" },
+  { inputs = ["twelve"], expected_output = "Your age: twelve\nThat is not a number." },
+  { inputs = ["4.5"], expected_output = "Your age: 4.5\nThat is not a number." },
+]
+must_use = ["try"]

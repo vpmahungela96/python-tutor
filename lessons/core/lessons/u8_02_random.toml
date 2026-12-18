@@ -1,0 +1,75 @@
+id = "random-module"
+title = "Random numbers"
+unit = "More tools"
+order = 2
+
+explanation = '''
+The `random` module makes games and quizzes more fun:
+
+```python
+import random
+
+print(random.randint(1, 6))              # 1 to 6, like a dice
+print(random.choice(["rock", "paper", "scissors"]))
+cards = [1, 2, 3, 4]
+random.shuffle(cards)                    # mixes the list up
+print(cards)
+```
+
+Unlike `range`, `randint(1, 6)` **includes** the 6.
+
+Computers can't really pick at random: they work the numbers out from a
+starting value, the **seed**. `random.seed(7)` fixes the seed, so the
+"random" numbers come out the same every time. That's useful for testing,
+and it's how ✓ Check can check this lesson.
+'''
+
+[exercise]
+task = '''
+Roll a dice **3 times** with a `for` loop and `random.randint(1, 6)`.
+Print each roll, then the total:
+
+```
+{{out}}
+```
+
+Keep the `random.seed({{seed}})` line, so the rolls match what ✓ Check
+expects.
+'''
+starter_code = '''
+import random
+
+random.seed({{seed}})
+'''
+hints = [
+  "Start a total at 0 before the loop: total = 0",
+  "Inside for i in range(3): roll = random.randint(1, 6), print it, and add it to total.",
+  'After the loop: print(f"Total: {total}")',
+]
+solution = '''
+import random
+
+random.seed({{seed}})
+total = 0
+for i in range(3):
+    roll = random.randint(1, 6)
+    print(f"Roll: {roll}")
+    total = total + roll
+print(f"Total: {total}")
+'''
+
+[tests]
+expected_output = "{{out}}"
+must_use = ["randint", "for"]
+
+[[variants]]
+seed = 7
+out = "Roll: 3\nRoll: 2\nRoll: 4\nTotal: 9"
+
+[[variants]]
+seed = 3
+out = "Roll: 2\nRoll: 5\nRoll: 5\nTotal: 12"
+
+[[variants]]
+seed = 10
+out = "Roll: 5\nRoll: 1\nRoll: 4\nTotal: 10"

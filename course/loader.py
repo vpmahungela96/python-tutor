@@ -288,7 +288,7 @@ def _parse_tests(p: _Problems, t: dict) -> Tests | None:
     bad = [w for w in must_use if not is_valid_requirement(w)]
     if bad:
         p.add(f'"must_use" in [tests] has unknown entries: {bad}. Use names like '
-              f'"for", "while", "if", "def", "fstring", or a function name such as "len"')
+              f'"for", "while", "if", "def", "fstring", "try", or a function name such as "len"')
     tests = _parse_checks(p, {k: v for k, v in t.items() if k != "must_use"})
     if tests is None:
         return None

@@ -1,0 +1,62 @@
+id = "text-checks"
+title = "Checking text"
+unit = "Working with text"
+order = 6
+
+explanation = '''
+Some text tools answer **yes or no** (`True` or `False`):
+
+```python
+print("2024".isdigit())          # True: only digits
+print("abc".isalpha())           # True: only letters
+print("hello.py".endswith(".py"))  # True
+print("Mr Smith".startswith("Mr")) # True
+```
+
+`strip()` removes spaces from both ends. It's useful because people often
+type a space by accident:
+
+```python
+answer = "  yes "
+print(answer.strip() == "yes")   # True
+```
+
+Empty text is never all digits: `"".isdigit()` is `False`.
+'''
+
+[exercise]
+task = '''
+Write a function `is_valid_pin(pin)` that returns `True` if the PIN is
+**exactly 4 characters** and they are **all digits**. Otherwise return
+`False`.
+
+- `is_valid_pin("1234")` returns `True`
+- `is_valid_pin("12a4")` returns `False`
+- `is_valid_pin("123")` returns `False`
+'''
+starter_code = '''
+def is_valid_pin(pin):
+    pass
+'''
+hints = [
+  "len(pin) == 4 checks the length.",
+  "pin.isdigit() checks that every character is a digit.",
+  "Both must be true: return len(pin) == 4 and pin.isdigit()",
+]
+solution = '''
+def is_valid_pin(pin):
+    return len(pin) == 4 and pin.isdigit()
+'''
+
+[tests]
+function = "is_valid_pin"
+cases = [
+  { args = ["1234"], expect = true },
+  { args = ["0000"], expect = true },
+  { args = ["12a4"], expect = false },
+  { args = ["123"], expect = false },
+  { args = ["12345"], expect = false },
+  { args = [""], expect = false },
+  { args = ["12 4"], expect = false },
+]
+must_use = ["isdigit"]

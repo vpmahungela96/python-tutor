@@ -1,0 +1,59 @@
+id = "text-join"
+title = "Joining words together"
+unit = "Working with text"
+order = 4
+
+explanation = '''
+`join` does the opposite of `split`: it glues a list of text together.
+You write the **glue** first:
+
+```python
+words = ["red", "green", "blue"]
+print(" ".join(words))     # red green blue
+print(", ".join(words))    # red, green, blue
+print("-".join(words))     # red-green-blue
+print("".join(words))      # redgreenblue
+```
+
+`split` and `join` together are a handy way to tidy text:
+
+```python
+messy = "  too    many   spaces "
+print(" ".join(messy.split()))   # too many spaces
+```
+'''
+
+[exercise]
+task = '''
+Web addresses often use a **slug**: the title in small letters with `-`
+between the words.
+
+Write a function `make_slug(title)` that returns the slug of a title.
+
+- `make_slug("Hello World")` returns `"hello-world"`
+- `make_slug("  My   First Post ")` returns `"my-first-post"`
+'''
+starter_code = '''
+def make_slug(title):
+    pass
+'''
+hints = [
+  "title.lower() makes everything small letters.",
+  "split() gives the words, and ignores extra spaces.",
+  'Glue the words with "-".join(words), and return that.',
+]
+solution = '''
+def make_slug(title):
+    words = title.lower().split()
+    return "-".join(words)
+'''
+
+[tests]
+function = "make_slug"
+cases = [
+  { args = ["Hello World"], expect = "hello-world" },
+  { args = ["  My   First Post "], expect = "my-first-post" },
+  { args = ["Python"], expect = "python" },
+  { args = ["Learn To Code In 30 Days"], expect = "learn-to-code-in-30-days" },
+]
+must_use = ["join"]

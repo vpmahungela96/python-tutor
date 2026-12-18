@@ -1,0 +1,59 @@
+id = "text-indexing"
+title = "Letters by position"
+unit = "Working with text"
+order = 1
+
+explanation = '''
+Text works a lot like a list: every letter has a **position**, starting
+at `0`.
+
+```python
+word = "cat"
+print(word[0])      # c
+print(word[1])      # a
+print(word[-1])     # t   (-1 is always the last letter)
+print(len(word))    # 3
+```
+
+| Letter | c | a | t |
+|---|---|---|---|
+| Position | 0 | 1 | 2 |
+| From the end | -3 | -2 | -1 |
+
+Asking for a position that isn't there, like `word[3]`, gives an
+`IndexError`.
+'''
+
+[exercise]
+task = '''
+Ask for a word with `Word: `, then print its first letter, its last letter
+and how long it is:
+
+```
+Word: python
+First letter: p
+Last letter: n
+Length: 6
+```
+'''
+starter_code = '''
+word = input("Word: ")
+'''
+hints = [
+  "The first letter is word[0].",
+  "The last letter is word[-1], however long the word is.",
+  'len(word) gives the length. print(f"Length: {len(word)}")',
+]
+solution = '''
+word = input("Word: ")
+print(f"First letter: {word[0]}")
+print(f"Last letter: {word[-1]}")
+print(f"Length: {len(word)}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["python"], expected_output = "Word: python\nFirst letter: p\nLast letter: n\nLength: 6" },
+  { inputs = ["a"], expected_output = "Word: a\nFirst letter: a\nLast letter: a\nLength: 1" },
+  { inputs = ["Hello"], expected_output = "Word: Hello\nFirst letter: H\nLast letter: o\nLength: 5" },
+]

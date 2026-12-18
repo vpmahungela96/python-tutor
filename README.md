@@ -64,7 +64,7 @@ tracer/              records a program step by step (for the step view)
 course/              lesson format, validation, library, pack import,
                      answer checking (quiz, predict), lesson verification
 progress/            SQLite store: progress, practice schedule, daily activity
-lessons/core/        the built-in course (50 lessons, 5 units)
+lessons/core/        the built-in course (80 lessons, 8 units)
 examples/            an example lesson pack
 docs/                guides for lesson authors and AI setup
 tools/make_pack.py   validate + build .pypack files
@@ -81,13 +81,15 @@ plain files, hosted free on GitHub Pages. After the first visit it works offline
 python tools/build_web.py --serve     # build into site/ and open http://localhost:8000
 node web/tests/bridge.test.mjs        # check every lesson's solution passes in the browser's Python
 node web/tests/pairs.test.mjs         # auto-closing brackets and quotes in the web editor
+node web/tests/find.test.mjs          # Find / Replace in the web editor
 ```
 
 - `web/` holds the page: `js/app.js` (screens), `js/editor.js`, `js/highlight.js`
   (a port of `app/highlighter.py`: keep them in step), `js/themes.js` (the six VS Code
   themes, same values as `app/theme.py`), `worker.js` + `js/python.js` (runs Python in
   the background), `sw.js` (offline + live `input()`), `py/web_bridge.py`, `js/step.js` (👣 Step),
-  `js/pairs.js` (auto-closing brackets and quotes).
+  `js/pairs.js` (auto-closing brackets and quotes), `js/find.js` (Find / Replace: Ctrl+F,
+  Ctrl+H, or the 🔍 key above a phone keyboard).
 - The lesson loader, checker, friendly errors and line explanations are the desktop
   app's own modules, unchanged (`checker/evaluate.py` holds the Qt-free part of checking).
 - Progress is kept in the browser on each device; Settings has backup and restore.
@@ -97,8 +99,8 @@ node web/tests/pairs.test.mjs         # auto-closing brackets and quotes in the 
   One-time setup on GitHub: Settings → Pages → Source: **GitHub Actions**.
 - 👣 Step and the live mistake underline run the desktop app's own `tracer/script.py` and
   `completion.find_syntax_error` in the browser (`js/step.js`, `js/editor.js`).
-- Not in the web version yet: AI helper, hover help, find/replace, spaced practice,
-  opening and saving `.py` files.
+  Hover help uses `completion.describe_word`, so it says the same as the desktop app.
+- Not in the web version yet: AI helper, spaced practice, opening and saving `.py` files.
 
 ## Build stages
 
@@ -110,4 +112,5 @@ node web/tests/pairs.test.mjs         # auto-closing brackets and quotes in the 
    - Extras: fix / predict / order / quiz exercises, step-through view, spaced practice,
      streaks and celebrations, editor helpers (auto-close, Ctrl+/, Find/Replace, undoable reset)  ✅
 6. Installer (`Setup.exe` with bundled Python)
-7. Units 6–9 and capstone
+7. More units: 6 Working with text, 7 Handling errors, 8 More tools (modules, enumerate/zip,
+   comprehensions, sorting with key)  ✅. Still to come: files, objects (classes), capstone project

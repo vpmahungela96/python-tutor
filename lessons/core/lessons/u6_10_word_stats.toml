@@ -1,0 +1,63 @@
+id = "project-word-stats"
+title = "Project: word statistics"
+unit = "Working with text"
+order = 10
+
+explanation = '''
+Time to put the text tools together. A program that looks at some text
+usually works like this:
+
+1. `split()` the text into a list of words.
+2. Loop over the words and keep track of what you need (a count, a total,
+   the best one so far).
+3. Print the results neatly.
+
+To find the **longest** word, start with the first word and swap it
+whenever you find a longer one, just like finding the biggest number.
+'''
+
+[exercise]
+task = '''
+Ask for some text with `Text: `. Print:
+
+- how many words it has,
+- the longest word (if two are equally long, the **first** one),
+- the average word length, with 1 decimal place.
+
+```
+Text: the quick brown fox
+Words: 4
+Longest: quick
+Average length: 4.0
+```
+'''
+starter_code = '''
+text = input("Text: ")
+words = text.split()
+'''
+hints = [
+  "Start with longest = words[0], then loop: if len(word) > len(longest): longest = word",
+  "Add up len(word) for every word to get the total number of letters.",
+  'Average = total / len(words). Show it with f"{average:.1f}"',
+]
+solution = '''
+text = input("Text: ")
+words = text.split()
+longest = words[0]
+total = 0
+for word in words:
+    total = total + len(word)
+    if len(word) > len(longest):
+        longest = word
+print(f"Words: {len(words)}")
+print(f"Longest: {longest}")
+print(f"Average length: {total / len(words):.1f}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["the quick brown fox"], expected_output = "Text: the quick brown fox\nWords: 4\nLongest: quick\nAverage length: 4.0" },
+  { inputs = ["I love programming in Python"], expected_output = "Text: I love programming in Python\nWords: 5\nLongest: programming\nAverage length: 4.8" },
+  { inputs = ["hello"], expected_output = "Text: hello\nWords: 1\nLongest: hello\nAverage length: 5.0" },
+]
+must_use = ["split", "for"]

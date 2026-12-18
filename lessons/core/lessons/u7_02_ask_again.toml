@@ -1,0 +1,63 @@
+id = "ask-again"
+title = "Ask again until it works"
+unit = "Handling errors"
+order = 2
+
+explanation = '''
+Instead of giving up when the answer is wrong, ask again. Put `try` inside
+a `while True` loop, and `break` out once the answer works:
+
+```python
+while True:
+    text = input("Your age: ")
+    try:
+        age = int(text)
+        break                 # only reached if int() worked
+    except ValueError:
+        print("Please type a number.")
+print("Thanks! You are", age)
+```
+
+If `int()` fails, Python jumps to `except` before it reaches `break`, so
+the loop goes round again.
+'''
+
+[exercise]
+task = '''
+Keep asking `Pick a number: ` until the user types a whole number. After
+each wrong answer print `Not a number, try again.` Then print double the
+number:
+
+```
+Pick a number: abc
+Not a number, try again.
+Pick a number: 7
+Double: 14
+```
+'''
+starter_code = '''
+# Use while True, try, except and break
+'''
+hints = [
+  "Start with while True: and ask for input inside the loop.",
+  "Inside try: convert with int(), then break.",
+  'In except ValueError: print the message. After the loop, print(f"Double: {number * 2}")',
+]
+solution = '''
+while True:
+    text = input("Pick a number: ")
+    try:
+        number = int(text)
+        break
+    except ValueError:
+        print("Not a number, try again.")
+print(f"Double: {number * 2}")
+'''
+
+[tests]
+runs = [
+  { inputs = ["abc", "7"], expected_output = "Pick a number: abc\nNot a number, try again.\nPick a number: 7\nDouble: 14" },
+  { inputs = ["5"], expected_output = "Pick a number: 5\nDouble: 10" },
+  { inputs = ["", "two", "-3"], expected_output = "Pick a number: \nNot a number, try again.\nPick a number: two\nNot a number, try again.\nPick a number: -3\nDouble: -6" },
+]
+must_use = ["try", "while"]

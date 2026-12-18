@@ -104,6 +104,8 @@ Allowed words:
 | `def`, `return` | a function definition / a return |
 | `break`, `continue` | that statement |
 | `fstring` | an f-string |
+| `try`, `raise` | a `try` / `except` block / a `raise` statement |
+| `comprehension` | a list comprehension: `[n * 2 for n in numbers]` |
 | any other name, e.g. `len`, `append`, `lower` | a call to it: `len(...)`, `x.append(...)` |
 
 The code is only inspected, never changed. If the output is right but a

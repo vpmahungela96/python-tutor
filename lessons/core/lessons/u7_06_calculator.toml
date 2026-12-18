@@ -1,0 +1,88 @@
+id = "project-safe-calculator"
+title = "Project: a calculator that doesn't crash"
+unit = "Handling errors"
+order = 6
+
+explanation = '''
+A good program expects people to make mistakes. Think about everything a
+user could get wrong, and give each a clear message:
+
+- typing a word instead of a number (`ValueError`),
+- dividing by zero (`ZeroDivisionError`),
+- typing an operator you don't know (check it with `if`).
+
+One `try` can have **several** `except` parts, one for each error:
+
+```python
+try:
+    ...
+except ValueError:
+    print("...")
+except ZeroDivisionError:
+    print("...")
+```
+
+A handy f-string trick: `{result:g}` shows `7.0` as `7` but keeps `3.5`.
+'''
+
+[exercise]
+task = '''
+Ask for `First number: `, `Operator (+ - * /): ` and `Second number: `,
+in that order. Then print `Result: ...` using `{result:g}`.
+
+Instead of crashing:
+
+- if a number isn't a number, print `Please type numbers only.`
+- if dividing by zero, print `You can't divide by zero.`
+- if the operator isn't `+`, `-`, `*` or `/`, print `Unknown operator.`
+
+```
+First number: 7
+Operator (+ - * /): /
+Second number: 2
+Result: 3.5
+```
+'''
+starter_code = '''
+first = input("First number: ")
+operator = input("Operator (+ - * /): ")
+second = input("Second number: ")
+'''
+hints = [
+  "Inside try: turn both into numbers with float(), then work out the result with if / elif.",
+  'For an unknown operator, print("Unknown operator.") in a final else.',
+  "Add except ValueError: and except ZeroDivisionError: after the try part.",
+]
+solution = '''
+first = input("First number: ")
+operator = input("Operator (+ - * /): ")
+second = input("Second number: ")
+try:
+    a = float(first)
+    b = float(second)
+    if operator == "+":
+        print(f"Result: {a + b:g}")
+    elif operator == "-":
+        print(f"Result: {a - b:g}")
+    elif operator == "*":
+        print(f"Result: {a * b:g}")
+    elif operator == "/":
+        print(f"Result: {a / b:g}")
+    else:
+        print("Unknown operator.")
+except ValueError:
+    print("Please type numbers only.")
+except ZeroDivisionError:
+    print("You can't divide by zero.")
+'''
+
+[tests]
+runs = [
+  { inputs = ["7", "/", "2"], expected_output = "First number: 7\nOperator (+ - * /): /\nSecond number: 2\nResult: 3.5" },
+  { inputs = ["3", "+", "4"], expected_output = "First number: 3\nOperator (+ - * /): +\nSecond number: 4\nResult: 7" },
+  { inputs = ["6", "*", "1.5"], expected_output = "First number: 6\nOperator (+ - * /): *\nSecond number: 1.5\nResult: 9" },
+  { inputs = ["5", "/", "0"], expected_output = "First number: 5\nOperator (+ - * /): /\nSecond number: 0\nYou can't divide by zero." },
+  { inputs = ["ten", "+", "2"], expected_output = "First number: ten\nOperator (+ - * /): +\nSecond number: 2\nPlease type numbers only." },
+  { inputs = ["2", "%", "3"], expected_output = "First number: 2\nOperator (+ - * /): %\nSecond number: 3\nUnknown operator." },
+]
+must_use = ["try"]

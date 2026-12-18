@@ -1,0 +1,59 @@
+id = "zip"
+title = "Two lists side by side: zip"
+unit = "More tools"
+order = 4
+
+explanation = '''
+`zip` walks through two lists **together**, taking one item from each:
+
+```python
+names = ["Ana", "Ben", "Cara"]
+ages = [12, 14, 11]
+for name, age in zip(names, ages):
+    print(name, "is", age)
+# Ana is 12
+# Ben is 14
+# Cara is 11
+```
+
+Think of a zip on a jacket: the two sides join up, one tooth at a time.
+If one list is shorter, `zip` stops at the end of the shorter one.
+'''
+
+[exercise]
+task = '''
+Print each player with their score, then the name of the winner (the
+highest score):
+
+```
+Ana: 12
+Ben: 19
+Cara: 15
+Winner: Ben
+```
+'''
+starter_code = '''
+players = ["Ana", "Ben", "Cara"]
+scores = [12, 19, 15]
+'''
+hints = [
+  'for name, score in zip(players, scores): print(f"{name}: {score}")',
+  "Keep track of the best score and its name, starting with best = 0 and winner = \"\".",
+  "In the loop: if score > best, update both best and winner.",
+]
+solution = '''
+players = ["Ana", "Ben", "Cara"]
+scores = [12, 19, 15]
+best = 0
+winner = ""
+for name, score in zip(players, scores):
+    print(f"{name}: {score}")
+    if score > best:
+        best = score
+        winner = name
+print(f"Winner: {winner}")
+'''
+
+[tests]
+expected_output = "Ana: 12\nBen: 19\nCara: 15\nWinner: Ben"
+must_use = ["zip"]

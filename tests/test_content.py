@@ -47,8 +47,9 @@ class ContentTests(unittest.TestCase):
     def test_core_course_size(self):
         core = load_pack_dir(ROOT / "lessons" / "core")
         self.assertEqual([u.name for u in core.units],
-                         ["First steps", "Decisions", "Repetition", "Collections", "Functions"])
-        self.assertGreaterEqual(len(core.lessons), 40)
+                         ["First steps", "Decisions", "Repetition", "Collections", "Functions",
+                          "Working with text", "Handling errors", "More tools"])
+        self.assertGreaterEqual(len(core.lessons), 80)
 
 
 if __name__ == "__main__":
