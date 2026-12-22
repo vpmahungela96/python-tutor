@@ -16,14 +16,17 @@ from pathlib import Path
 
 from PySide6.QtCore import QObject, QProcess, QTimer, Signal
 
+import packages
+
 
 def default_python() -> str:
     """The Python interpreter used to run learner code.
 
-    During development this is the Python running the app. In Stage 6 the
+    After a package has been installed this is the app's own environment (see
+    packages.py); until then, the Python running the app. In Stage 6 the
     installer will bundle its own interpreter and this will point to it.
     """
-    return sys.executable
+    return packages.env_python() or sys.executable
 
 
 class CodeRunner(QObject):
@@ -34,6 +37,7 @@ class CodeRunner(QObject):
 
     def __init__(self, python_exe: str | None = None, time_limit_s: int = 30, parent=None):
         super().__init__(parent)
+        self._fixed_python = python_exe
         self.python_exe = python_exe or default_python()
         self.time_limit_s = time_limit_s
 
@@ -58,6 +62,9 @@ class CodeRunner(QObject):
     def run(self, code: str) -> None:
         if self.is_running():
             return
+
+        # Looked up on every run: installing a first package changes it.
+        self.python_exe = self._fixed_python or default_python()
 
         self._temp_dir = Path(tempfile.mkdtemp(prefix="pytutor_"))
         script = self._temp_dir / "main.py"

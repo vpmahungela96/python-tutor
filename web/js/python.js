@@ -5,6 +5,8 @@
 //   await python.quickCall("live_check", code)   -> null while Python is busy; never interrupts anything
 //   await python.run(code, {onOutput, onNeedInput, inputs, timeLimit})  -> "done" | "error" | "stopped" | "timeout"
 //   await python.previewImport(name, bytes)  -> what's in a .pypack/.toml file (then call "install_pending")
+//   await python.packages(action, name)   search / list / lookup / install / remove packages
+//   python.restart()                  start a fresh Python (forgets removed packages)
 //   python.sendInput(text)            answer an input() the program is waiting on
 //   python.stop()                     stop the running program
 //
@@ -142,6 +144,22 @@ class PythonWorker {
       this.worker.postMessage({ type: "call", fn, args, id });
     });
     return value;
+  }
+
+  // Like quickCall, these never own the busy state: an install may take a while.
+  async packages(action, name = "") {
+    await this.ready;
+    const id = this.nextId++;
+    const { value } = await new Promise((resolve, reject) => {
+      this.pending.set(id, { resolve, reject, quick: true });
+      this.worker.postMessage({ type: "packages", action, name, id });
+    });
+    return value;
+  }
+
+  restart() {
+    this._restart();
+    return this.ready;
   }
 
   async run(code, handlers = {}) {

@@ -34,6 +34,7 @@ from completion import describe_word, find_syntax_error
 from course.reference import load_reference
 from explain_code import explain_lines
 from friendly_errors import ErrorInfo, explain, guide_text, parse_traceback, reading_guide, user_traceback
+import package_info
 from tracer.script import build_trace_script
 
 ROOT = Path("/tutor")
@@ -283,3 +284,16 @@ def run(code: str, send, read_line) -> str:
             err.flush()
     return status
 
+
+# ----- packages ---------------------------------------------------------------
+
+def package_search(query) -> str:
+    return json.dumps(package_info.search(query))
+
+
+def package_clean(name) -> str:
+    return json.dumps(package_info.clean_name(name))
+
+
+def package_parse(text) -> str:
+    return json.dumps(package_info.parse_info(text))

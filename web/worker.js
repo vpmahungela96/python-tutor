@@ -6,6 +6,7 @@
 //   {type: "call", id, fn, args}              call a function in web_bridge.py, reply {type: "result"}
 //   {type: "run", id, code, inputs}           run learner code; output arrives as {type: "out"}
 //   {type: "import", id, name, bytes}         check a .pypack/.toml file, reply with what's in it
+//   {type: "packages", id, action, name}      list / lookup / install / remove packages
 // Code that imports NumPy or matplotlib gets them first ({type: "loading"} / {type: "loaded"}
 // tell the page, so the download doesn't count towards the time limit).
 // Imported packs live in /packs, saved in IndexedDB so they survive reloads.
@@ -73,6 +74,7 @@ os.environ["MPLBACKEND"] = "Agg"      # no screen in here: graphs are saved to f
 import web_bridge
 `);
   await mountPacks();
+  await loadUserPackages();
   bridge = pyodide.pyimport("web_bridge");
   return JSON.parse(bridge.load());
 }
@@ -110,6 +112,110 @@ function previewFile(name, bytes) {
   const path = `${dir}/${safe}`;
   pyodide.FS.writeFile(path, new Uint8Array(bytes));
   return bridge.preview(path);
+}
+
+// ----- packages the learner installed -----------------------------------------
+// /userpkgs/installed.json (kept in IndexedDB) lists what each install needed.
+// The files themselves are kept by sw.js, so they load again without internet.
+
+const RECORD = "/userpkgs/installed.json";
+let recordSaved = false;
+
+function syncRecord(populate) {
+  if (!recordSaved) return Promise.resolve();
+  return new Promise((resolve) => pyodide.FS.syncfs(populate, () => resolve()));
+}
+
+function readRecord() {
+  try { return JSON.parse(pyodide.FS.readFile(RECORD, { encoding: "utf8" })); } catch { return {}; }
+}
+
+async function writeRecord(record) {
+  pyodide.FS.writeFile(RECORD, JSON.stringify(record));
+  await syncRecord(false);
+}
+
+async function loadUserPackages() {
+  pyodide.FS.mkdirTree("/userpkgs");
+  try {
+    pyodide.FS.mount(pyodide.FS.filesystems.IDBFS, {}, "/userpkgs");
+    recordSaved = true;
+    await syncRecord(true);
+  } catch (err) {
+    console.warn("Installed packages can't be remembered in this browser:", err);
+  }
+  const wanted = [...new Set(Object.values(readRecord()).flatMap((p) => p.needs))];
+  if (!wanted.length) return;
+  postMessage({ type: "progress", text: "Loading your packages…" });
+  try {
+    await pyodide.loadPackage(wanted, { messageCallback: () => {}, errorCallback: (m) => console.warn(m) });
+  } catch (err) {
+    console.warn("Some installed packages could not load:", err);
+  }
+}
+
+const canonical = (name) => name.toLowerCase().replace(/[-_.]+/g, "-");
+
+async function lookUp(name) {
+  let response;
+  try {
+    response = await fetch(`https://pypi.org/pypi/${name}/json`);
+  } catch {
+    throw new Error("Can't reach PyPI. Check your internet connection.");
+  }
+  if (response.status === 404) throw new Error(`There is no package called “${name}”. Check the spelling.`);
+  if (!response.ok) throw new Error(`PyPI answered with error ${response.status}.`);
+  return JSON.parse(bridge.package_parse(await response.text()));
+}
+
+async function install(name) {
+  await pyodide.loadPackage("micropip", { messageCallback: () => {} });
+  const micropip = pyodide.pyimport("micropip");
+  let lock;
+  try {
+    await micropip.install(name);
+    lock = JSON.parse(micropip.freeze()).packages;
+  } catch (err) {
+    const text = String(err.message || err);
+    if (/pure Python 3 wheel/i.test(text)) {
+      throw new Error(`“${name}” (or something it needs) can't run in a browser. It may work in the Windows app.`);
+    }
+    throw new Error(text.trim().split("\n").pop());
+  } finally {
+    micropip.destroy();
+  }
+  const byName = new Map(Object.entries(lock).map(([key, info]) => [canonical(key), info]));
+  const needs = [];
+  const seen = new Set();
+  const todo = [canonical(name)];
+  while (todo.length) {
+    const key = todo.pop();
+    const info = byName.get(key);
+    if (!info || seen.has(key)) continue;
+    seen.add(key);
+    needs.push(/^https?:/.test(info.file_name) ? info.file_name : info.name);
+    todo.push(...info.depends.map(canonical));
+  }
+  const record = readRecord();
+  record[canonical(name)] = { name, version: byName.get(canonical(name))?.version || "", needs };
+  await writeRecord(record);
+}
+
+async function packages(action, text) {
+  if (action === "search") return JSON.parse(bridge.package_search(text));
+  if (action === "list") {
+    return Object.values(readRecord()).map(({ name, version }) => ({ name, version }));
+  }
+  const name = JSON.parse(bridge.package_clean(text));
+  if (!name) throw new Error("Type just the package's name, for example: requests");
+  if (action === "lookup") return lookUp(name);
+  if (action === "install") await install(name);
+  else if (action === "remove") {
+    const record = readRecord();
+    delete record[canonical(name)];
+    await writeRecord(record);
+  }
+  return true;
 }
 
 // The libraries that are downloaded only when code needs them, by the name code imports.
@@ -154,6 +260,8 @@ self.onmessage = async (event) => {
       postMessage({ type: "result", id: msg.id, value: JSON.parse(value) });
     } else if (msg.type === "import") {
       postMessage({ type: "result", id: msg.id, value: JSON.parse(previewFile(msg.name, msg.bytes)) });
+    } else if (msg.type === "packages") {
+      postMessage({ type: "result", id: msg.id, value: await packages(msg.action, msg.name) });
     } else if (msg.type === "run") {
       if (shared) shared.interrupt[0] = 0;
       queuedInputs = [...(msg.inputs || [])];

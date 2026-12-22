@@ -12,6 +12,10 @@ const VERSION = "__VERSION__";
 const SHELL = __SHELL_FILES__;       // small files, cached at install
 const LARGE = __LARGE_FILES__;       // Python itself, cached right after
 const CACHE = `pytutor-${VERSION}`;
+const WHEELS = "wheels-v1";          // installed packages: kept when the app updates
+
+const isPackageFile = (url) => url.origin === "https://files.pythonhosted.org"
+  || (url.origin === "https://cdn.jsdelivr.net" && url.pathname.startsWith("/pyodide/"));
 
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() => self.skipWaiting()));
@@ -44,6 +48,17 @@ function isolated(response) {
 self.addEventListener("fetch", (event) => {
   const request = event.request;
   const url = new URL(request.url);
+  if (request.method === "GET" && isPackageFile(url)) {
+    event.respondWith((async () => {
+      const wheels = await caches.open(WHEELS);
+      const saved = await wheels.match(request);
+      if (saved) return saved;
+      const response = await fetch(request);
+      if (response.ok) await wheels.put(request, response.clone());
+      return response;
+    })());
+    return;
+  }
   if (request.method !== "GET" || url.origin !== self.location.origin) return;
   event.respondWith((async () => {
     const cache = await caches.open(CACHE);

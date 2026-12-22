@@ -20,6 +20,7 @@ KIND_ICONS = {"fix": "🐞", "predict": "🔮", "order": "🧩", "quiz": "❓"}
 class HomeScreen(QWidget):
     open_lesson = Signal(str)            # lesson key
     open_playground = Signal()
+    packages_requested = Signal()
     practice_requested = Signal()
     import_requested = Signal()
     remove_pack_requested = Signal(str)  # pack id
@@ -49,6 +50,9 @@ class HomeScreen(QWidget):
         playground_btn = QPushButton("Playground")
         playground_btn.setToolTip("Write and run any Python code freely")
         playground_btn.clicked.connect(self.open_playground)
+        packages_btn = QPushButton("📦 Packages")
+        packages_btn.setToolTip("Search for and install Python packages")
+        packages_btn.clicked.connect(self.packages_requested)
         import_btn = QPushButton("Import lessons…")
         import_btn.setToolTip("Add a lesson pack (.pypack) or a single lesson (.toml)")
         import_btn.clicked.connect(self.import_requested)
@@ -58,6 +62,7 @@ class HomeScreen(QWidget):
         buttons.addWidget(self.practice_btn)
         buttons.addStretch()
         buttons.addWidget(playground_btn)
+        buttons.addWidget(packages_btn)
         buttons.addWidget(import_btn)
 
         self.warning = QLabel()

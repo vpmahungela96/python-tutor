@@ -8,6 +8,7 @@ import { escapeHtml, highlightLines } from "./highlight.js";
 import { THEMES, applyTheme } from "./themes.js";
 import { store, today, DEFAULT_SETTINGS } from "./store.js";
 import { openStepView } from "./step.js";
+import { PackagesScreen } from "./packages.js";
 
 const SOLUTION_AFTER = 3;        // failed checks (after all hints) before the solution can be seen
 const KIND_ICONS = { fix: "🐞", predict: "🔮", order: "🧩", quiz: "❓" };
@@ -94,6 +95,11 @@ function route() {
   if (page === "lesson" && lessons.has(arg)) screen = new LessonScreen(arg);
   else if (page === "playground") screen = new PlaygroundScreen();
   else if (page === "reference") screen = new ReferenceScreen();
+  else if (page === "packages") {
+    titleEl.textContent = "Packages";
+    document.title = "Packages · Python Tutor";
+    screen = new PackagesScreen(view, { openModal, escapeHtml });
+  }
   else screen = new HomeScreen();
 }
 
@@ -335,6 +341,7 @@ class HomeScreen {
         <div class="home-actions">
           <button id="playground">🧪 Playground</button>
           <button id="reference">📖 Reference</button>
+          <button id="packages">📦 Packages</button>
           <button id="import" title="Add a lesson pack (.pypack) or a single lesson (.toml)">📥 Import lessons</button>
           <button id="install" ${installPrompt ? "" : "hidden"}>📲 Install app</button>
           <input type="file" id="import-file" accept=".pypack,.toml" hidden>
@@ -344,6 +351,7 @@ class HomeScreen {
       </section>`;
     $("#playground").onclick = () => go("/playground");
     $("#reference").onclick = () => go("/reference");
+    $("#packages").onclick = () => go("/packages");
     $("#install").onclick = async () => {
       if (!installPrompt) return;
       installPrompt.prompt();

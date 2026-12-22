@@ -18,6 +18,7 @@ from .celebration import Celebration
 from .editor import CodeEditor
 from .home_screen import HomeScreen
 from .lesson_screen import LessonScreen
+from .packages_dialog import PackagesDialog
 from .playground import PlaygroundScreen
 from .reference_window import ReferenceWindow
 from .settings_dialog import THEMES, SettingsDialog
@@ -49,6 +50,7 @@ class MainWindow(QMainWindow):
 
         self.home.open_lesson.connect(self.open_lesson)
         self.home.open_playground.connect(self.show_playground)
+        self.home.packages_requested.connect(self.show_packages)
         self.home.practice_requested.connect(self.start_practice)
         self.home.import_requested.connect(self.import_lessons)
         self.home.remove_pack_requested.connect(self.remove_pack)
@@ -131,6 +133,9 @@ class MainWindow(QMainWindow):
         play.triggered.connect(self.show_playground)
         go_menu.addAction(home)
         go_menu.addAction(play)
+        packages_act = QAction("P&ackages…", self)
+        packages_act.triggered.connect(self.show_packages)
+        go_menu.addAction(packages_act)
 
         view_menu = self.menuBar().addMenu("&View")
         zoom_in = QAction("Bigger code", self)
@@ -186,6 +191,9 @@ class MainWindow(QMainWindow):
         self.lesson_screen.leave()
         self.stack.setCurrentWidget(self.playground)
         self.playground.workspace.editor.setFocus()
+
+    def show_packages(self) -> None:
+        PackagesDialog(self).exec()
 
     def open_lesson(self, key: str):
         lesson = self.library.find(key)

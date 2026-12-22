@@ -33,12 +33,12 @@ PYODIDE_FILES = ["pyodide.mjs", "pyodide.asm.mjs", "pyodide.asm.wasm", "python_s
 
 # Extra libraries some lessons use (the 60-day plan's NumPy and graphs days). They are
 # copied next to Pyodide, but a device only downloads them when code imports them.
-EXTRA_PACKAGES = ["numpy", "matplotlib"]
+EXTRA_PACKAGES = ["numpy", "matplotlib", "micropip"]     # micropip installs from the Packages screen
 PACKAGE_CDN = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full/"
 
 # The desktop app's modules that also run in the browser (no Qt in any of them).
 PYTHON_MODULES = ["course", "checker/harness.py", "checker/evaluate.py", "friendly_errors.py", "explain_code.py",
-                  "completion.py", "tracer/script.py"]
+                  "completion.py", "tracer/script.py", "package_info.py"]
 
 
 def fetch(url: str) -> bytes:
@@ -96,6 +96,16 @@ def copy_packages(dest: Path) -> list[str]:
     return files
 
 
+def point_others_at_cdn(dest: Path, bundled: set[str]) -> None:
+    """Packages we don't copy (pandas and so on) are fetched from Pyodide's CDN when installed."""
+    path = dest / "pyodide-lock.json"
+    lock = json.loads(path.read_text(encoding="utf-8"))
+    for info in lock["packages"].values():
+        if f"pyodide/{info['file_name']}" not in bundled:
+            info["file_name"] = PACKAGE_CDN + info["file_name"]
+    path.write_text(json.dumps(lock), encoding="utf-8")
+
+
 def build_python_zip(dest: Path) -> None:
     """The bridge, the shared modules and every lesson file, in one zip."""
     with zipfile.ZipFile(dest, "w", zipfile.ZIP_DEFLATED) as z:
@@ -122,6 +132,7 @@ def build() -> Path:
     build_python_zip(OUT / "python.zip")
     copy_pyodide(OUT / "pyodide")
     on_demand = set(copy_packages(OUT / "pyodide"))   # cached on a device only once it uses them
+    point_others_at_cdn(OUT / "pyodide", on_demand)
     (OUT / ".nojekyll").write_text("")          # serve files as they are
 
     files = sorted(p.relative_to(OUT).as_posix() for p in OUT.rglob("*")
