@@ -6,6 +6,7 @@
 //   await python.run(code, {onOutput, onNeedInput, inputs, timeLimit})  -> "done" | "error" | "stopped" | "timeout"
 //   await python.previewImport(name, bytes)  -> what's in a .pypack/.toml file (then call "install_pending")
 //   await python.packages(action, name)   search / list / lookup / install / remove packages
+//   await python.terminal(line, handlers)   one terminal line -> {more, reason}
 //   python.restart()                  start a fresh Python (forgets removed packages)
 //   python.sendInput(text)            answer an input() the program is waiting on
 //   python.stop()                     stop the running program
@@ -160,6 +161,13 @@ class PythonWorker {
   restart() {
     this._restart();
     return this.ready;
+  }
+
+  async terminal(line, handlers = {}) {
+    await this.ready;
+    this.handlers = handlers;
+    const { reason, value } = await this._send({ type: "terminal", line, inputs: handlers.inputs || [] }, 0);
+    return { reason, more: Boolean(value?.more) };
   }
 
   async run(code, handlers = {}) {

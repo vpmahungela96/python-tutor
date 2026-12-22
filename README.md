@@ -105,10 +105,12 @@ node web/tests/find.test.mjs          # Find / Replace in the web editor
 - Each lesson pack has its own tab on Home, in both apps.
 - NumPy and matplotlib (used by the 60-day plan) are copied into `site/pyodide/`, but a device
   only downloads them the first time code imports them (`worker.js`, `loadImports`).
+- **⌨ Terminal** (both apps) runs Python line by line and takes `pip install`, `pip uninstall` and `pip list`
+  (`terminal_repl.py`). The web Playground opens and saves `.py` files.
 - **📦 Packages** (both apps) searches popular packages, looks up any exact name on PyPI and installs it.
   The web version installs pure-Python packages and those built for Pyodide.
   Hover help uses `completion.describe_word`, so it says the same as the desktop app.
-- Not in the web version yet: AI helper, spaced practice, opening and saving `.py` files.
+- Not in the web version yet: AI helper, spaced practice.
 
 ## Build stages
 

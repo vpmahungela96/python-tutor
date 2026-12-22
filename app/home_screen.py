@@ -21,6 +21,7 @@ class HomeScreen(QWidget):
     open_lesson = Signal(str)            # lesson key
     open_playground = Signal()
     packages_requested = Signal()
+    terminal_requested = Signal()
     practice_requested = Signal()
     import_requested = Signal()
     remove_pack_requested = Signal(str)  # pack id
@@ -53,6 +54,9 @@ class HomeScreen(QWidget):
         packages_btn = QPushButton("📦 Packages")
         packages_btn.setToolTip("Search for and install Python packages")
         packages_btn.clicked.connect(self.packages_requested)
+        terminal_btn = QPushButton("⌨ Terminal")
+        terminal_btn.setToolTip("Run Python line by line, and use pip")
+        terminal_btn.clicked.connect(self.terminal_requested)
         import_btn = QPushButton("Import lessons…")
         import_btn.setToolTip("Add a lesson pack (.pypack) or a single lesson (.toml)")
         import_btn.clicked.connect(self.import_requested)
@@ -63,6 +67,7 @@ class HomeScreen(QWidget):
         buttons.addStretch()
         buttons.addWidget(playground_btn)
         buttons.addWidget(packages_btn)
+        buttons.addWidget(terminal_btn)
         buttons.addWidget(import_btn)
 
         self.warning = QLabel()

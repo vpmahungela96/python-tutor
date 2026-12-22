@@ -9,6 +9,7 @@ import { THEMES, applyTheme } from "./themes.js";
 import { store, today, DEFAULT_SETTINGS } from "./store.js";
 import { openStepView } from "./step.js";
 import { PackagesScreen } from "./packages.js";
+import { TerminalScreen } from "./terminal.js";
 
 const SOLUTION_AFTER = 3;        // failed checks (after all hints) before the solution can be seen
 const KIND_ICONS = { fix: "🐞", predict: "🔮", order: "🧩", quiz: "❓" };
@@ -95,6 +96,11 @@ function route() {
   if (page === "lesson" && lessons.has(arg)) screen = new LessonScreen(arg);
   else if (page === "playground") screen = new PlaygroundScreen();
   else if (page === "reference") screen = new ReferenceScreen();
+  else if (page === "terminal") {
+    titleEl.textContent = "Terminal";
+    document.title = "Terminal · Python Tutor";
+    screen = new TerminalScreen(view, { Output, askForInputs });
+  }
   else if (page === "packages") {
     titleEl.textContent = "Packages";
     document.title = "Packages · Python Tutor";
@@ -342,6 +348,7 @@ class HomeScreen {
           <button id="playground">🧪 Playground</button>
           <button id="reference">📖 Reference</button>
           <button id="packages">📦 Packages</button>
+          <button id="terminal">⌨ Terminal</button>
           <button id="import" title="Add a lesson pack (.pypack) or a single lesson (.toml)">📥 Import lessons</button>
           <button id="install" ${installPrompt ? "" : "hidden"}>📲 Install app</button>
           <input type="file" id="import-file" accept=".pypack,.toml" hidden>
@@ -352,6 +359,7 @@ class HomeScreen {
     $("#playground").onclick = () => go("/playground");
     $("#reference").onclick = () => go("/reference");
     $("#packages").onclick = () => go("/packages");
+    $("#terminal").onclick = () => go("/terminal");
     $("#install").onclick = async () => {
       if (!installPrompt) return;
       installPrompt.prompt();
@@ -1054,6 +1062,9 @@ class PlaygroundScreen {
           <button data-act="stop" hidden><span class="ic">■</span><span class="lbl">Stop</span></button>
           <button data-act="step" title="Run the code one line at a time and watch the variables (F10)"><span class="ic">👣</span><span class="lbl">Step</span></button>
           <button data-act="clear"><span class="ic">🧹</span><span class="lbl">Clear output</span></button>
+          <button data-act="open" title="Open a .py file (Ctrl+O)"><span class="ic">📂</span><span class="lbl">Open</span></button>
+          <button data-act="save" title="Save as a .py file (Ctrl+S)"><span class="ic">💾</span><span class="lbl">Save</span></button>
+          <input type="file" class="open-file" accept=".py,text/x-python,text/plain" hidden>
           <span class="spacer"></span>
           <button data-act="reference"><span class="ic">📖</span><span class="lbl">Reference</span></button>
         </div>
@@ -1087,10 +1098,19 @@ class PlaygroundScreen {
       else if (act === "step") this.step();
       else if (act === "clear") this.output.clear();
       else if (act === "reference") go("/reference");
+      else if (act === "open") $(".open-file", this.root).click();
+      else if (act === "save") this.save();
+    };
+    $(".open-file", this.root).onchange = (e) => {
+      const file = e.target.files[0];
+      e.target.value = "";
+      if (file) this.open(file);
     };
     this._keys = (e) => {
       if (e.key === "F5") { e.preventDefault(); this.run(); }
       else if (e.key === "F10") { e.preventDefault(); this.step(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); this.save(); }
+      else if ((e.ctrlKey || e.metaKey) && e.key === "o") { e.preventDefault(); $(".open-file", this.root).click(); }
     };
     document.addEventListener("keydown", this._keys);
     this.showTab("code");
@@ -1101,6 +1121,40 @@ class PlaygroundScreen {
   showTab(tab) {
     this.root.dataset.tab = tab;
     this.root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
+  }
+
+  async open(file) {
+    let text;
+    try {
+      if (file.size > 500_000) throw new Error("too big");
+      text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+    } catch {
+      openModal("Open", `<p>${escapeHtml(file.name)} isn't a text file this editor can open.</p>`);
+      return;
+    }
+    const load = () => {
+      this.editor.value = text.replace(/\r\n?/g, "\n");
+      localStorage.setItem(PLAYGROUND_KEY, this.editor.value);
+      this.fileName = file.name;
+      this.editor.runLiveCheck();
+      this.showTab("code");
+      toast(`Opened ${file.name}`);
+    };
+    if (!this.editor.value.trim()) load();
+    else openModal("Open file", `<p>Replace the code in the Playground with <b>${escapeHtml(file.name)}</b>?
+      Save it first if you want to keep it.</p>`, [{ label: "Cancel" }, { label: "Replace", primary: true, action: load }]);
+  }
+
+  save() {
+    let name = prompt("Save as:", this.fileName || "my_program.py")?.trim();
+    if (!name) return;
+    if (!/\.py$/i.test(name)) name += ".py";
+    this.fileName = name;
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([this.editor.value], { type: "text/x-python" }));
+    link.download = name;
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
   step() {

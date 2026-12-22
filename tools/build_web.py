@@ -38,7 +38,7 @@ PACKAGE_CDN = f"https://cdn.jsdelivr.net/pyodide/v{PYODIDE_VERSION}/full/"
 
 # The desktop app's modules that also run in the browser (no Qt in any of them).
 PYTHON_MODULES = ["course", "checker/harness.py", "checker/evaluate.py", "friendly_errors.py", "explain_code.py",
-                  "completion.py", "tracer/script.py", "package_info.py"]
+                  "completion.py", "tracer/script.py", "package_info.py", "terminal_repl.py"]
 
 
 def fetch(url: str) -> bytes:

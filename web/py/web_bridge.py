@@ -35,6 +35,7 @@ from course.reference import load_reference
 from explain_code import explain_lines
 from friendly_errors import ErrorInfo, explain, guide_text, parse_traceback, reading_guide, user_traceback
 import package_info
+import terminal_repl
 from tracer.script import build_trace_script
 
 ROOT = Path("/tutor")
@@ -283,6 +284,47 @@ def run(code: str, send, read_line) -> str:
             out.flush()
             err.flush()
     return status
+
+
+# ----- terminal ---------------------------------------------------------------
+
+_session = None
+
+
+def terminal(line: str, send, read_line) -> str:
+    """Run one line in the terminal. Variables are kept until Python restarts."""
+    global _session
+    out, err = _Stream(send, "output"), _Stream(send, "error")
+
+    def fake_input(prompt=""):
+        out.write(str(prompt))
+        out.flush()
+        typed = read_line()
+        if typed is None:
+            raise EOFError("no input")
+        send(typed + "\n", "input")
+        return typed
+
+    if _session is None:
+        _session = terminal_repl.Session()
+    _session.locals["input"] = fake_input
+    with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
+        try:
+            # The console shows each result through sys.displayhook, which prints to sys.stdout.
+            more = _session.feed(line)
+        except KeyboardInterrupt:
+            _session.resetbuffer()
+            more = False
+        finally:
+            out.flush()
+            err.flush()
+    return json.dumps({"more": more})
+
+
+def terminal_command(line) -> str:
+    command, name = terminal_repl.parse_command(line)
+    help_text = terminal_repl.HELP.replace("a Windows command prompt", "a system command prompt")
+    return json.dumps({"command": command, "name": name, "help": help_text})
 
 
 # ----- packages ---------------------------------------------------------------

@@ -7,6 +7,7 @@
 //   {type: "run", id, code, inputs}           run learner code; output arrives as {type: "out"}
 //   {type: "import", id, name, bytes}         check a .pypack/.toml file, reply with what's in it
 //   {type: "packages", id, action, name}      list / lookup / install / remove packages
+//   {type: "terminal", id, line, inputs}      run one terminal line, reply {more}
 // Code that imports NumPy or matplotlib gets them first ({type: "loading"} / {type: "loaded"}
 // tell the page, so the download doesn't count towards the time limit).
 // Imported packs live in /packs, saved in IndexedDB so they survive reloads.
@@ -202,6 +203,7 @@ async function install(name) {
 }
 
 async function packages(action, text) {
+  if (action === "command") return JSON.parse(bridge.terminal_command(text));
   if (action === "search") return JSON.parse(bridge.package_search(text));
   if (action === "list") {
     return Object.values(readRecord()).map(({ name, version }) => ({ name, version }));
@@ -262,6 +264,11 @@ self.onmessage = async (event) => {
       postMessage({ type: "result", id: msg.id, value: JSON.parse(previewFile(msg.name, msg.bytes)) });
     } else if (msg.type === "packages") {
       postMessage({ type: "result", id: msg.id, value: await packages(msg.action, msg.name) });
+    } else if (msg.type === "terminal") {
+      if (shared) shared.interrupt[0] = 0;
+      queuedInputs = [...(msg.inputs || [])];
+      await loadImports(msg.line);
+      postMessage({ type: "result", id: msg.id, value: JSON.parse(bridge.terminal(msg.line, send, readLine)) });
     } else if (msg.type === "run") {
       if (shared) shared.interrupt[0] = 0;
       queuedInputs = [...(msg.inputs || [])];

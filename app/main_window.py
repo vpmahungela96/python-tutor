@@ -22,6 +22,7 @@ from .packages_dialog import PackagesDialog
 from .playground import PlaygroundScreen
 from .reference_window import ReferenceWindow
 from .settings_dialog import THEMES, SettingsDialog
+from .terminal_window import TerminalWindow
 from .theme import theme
 
 APP_NAME = "Python Tutor"
@@ -51,6 +52,8 @@ class MainWindow(QMainWindow):
         self.home.open_lesson.connect(self.open_lesson)
         self.home.open_playground.connect(self.show_playground)
         self.home.packages_requested.connect(self.show_packages)
+        self.home.terminal_requested.connect(self.show_terminal)
+        self.terminal: TerminalWindow | None = None
         self.home.practice_requested.connect(self.start_practice)
         self.home.import_requested.connect(self.import_lessons)
         self.home.remove_pack_requested.connect(self.remove_pack)
@@ -136,6 +139,9 @@ class MainWindow(QMainWindow):
         packages_act = QAction("P&ackages…", self)
         packages_act.triggered.connect(self.show_packages)
         go_menu.addAction(packages_act)
+        terminal_act = QAction("&Terminal", self)
+        terminal_act.triggered.connect(self.show_terminal)
+        go_menu.addAction(terminal_act)
 
         view_menu = self.menuBar().addMenu("&View")
         zoom_in = QAction("Bigger code", self)
@@ -194,6 +200,13 @@ class MainWindow(QMainWindow):
 
     def show_packages(self) -> None:
         PackagesDialog(self).exec()
+
+    def show_terminal(self) -> None:
+        if self.terminal is None:          # kept, so its variables survive closing the window
+            self.terminal = TerminalWindow(self)
+        self.terminal.show()
+        self.terminal.raise_()
+        self.terminal.entry.setFocus()
 
     def open_lesson(self, key: str):
         lesson = self.library.find(key)
@@ -318,5 +331,7 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.playground.workspace.stop()
+        if self.terminal is not None:
+            self.terminal.shutdown()
         self.progress.close()
         event.accept()
