@@ -1,4 +1,5 @@
-// VS Code's six default themes, the same values as the desktop app's app/theme.py.
+// Classroom (the web app's own default), then VS Code's six default themes, the same
+// values as the desktop app's app/theme.py.
 // Each colour becomes a CSS variable on <html>: --editor-bg, --tk-keyword, ...
 
 const DARK_PLUS_SYNTAX = {
@@ -47,6 +48,17 @@ const LIGHT_MODERN_UI = {
   "title-bar": "#f8f8f8", "panel-border": "#e5e5e5", "tab-inactive": "#f8f8f8",
 };
 
+const CLASSROOM_UI = {
+  window: "#f3f5f8", "window-fg": "#17212b", "editor-bg": "#ffffff", "editor-fg": "#17212b",
+  "line-border": "#eeeeee", selection: "#c9ddfb", "gutter-fg": "#7a8794", "gutter-fg-current": "#17325c",
+  "input-bg": "#ffffff", "input-border": "#c5ced8", "input-fg": "#17212b", accent: "#17325c",
+  "accent-hover": "#21477f", link: "#1f5fbf", placeholder: "#6b7682", "tooltip-bg": "#ffffff",
+  "tooltip-border": "#c5ced8", muted: "#5d6975", "code-block": "#e9edf3", "output-block": "#e3e8ee",
+  "title-bar": "#17325c", "title-fg": "#ffffff", "panel-border": "#dbe1e8", "tab-inactive": "#ffffff",
+  "check-bg": "#1e7a46", "check-hover": "#186339", "nav-active": "#e6eefb",
+  "task-bg": "#fff7df", "task-border": "#ecd48a",
+};
+
 // The app's own colours (output panel, progress), from VS Code's terminal and test colours.
 const DARK_APP = {
   "out-output": "#cccccc", "out-error": "#f14c4c", "out-input": "#3b8eea", "out-info": "#9d9d9d",
@@ -60,12 +72,15 @@ const LIGHT_APP = {
 };
 
 function build(ui, syntax, app, dark) {
-  const vars = { ...app, ...ui };
+  // Every theme sets every name, so nothing is left over when you switch themes.
+  const vars = { ...app, "title-fg": ui["window-fg"], "check-bg": ui.accent, "check-hover": ui["accent-hover"],
+    "nav-active": ui["input-bg"], "task-bg": ui["code-block"], "task-border": ui["panel-border"], ...ui };
   for (const [kind, color] of Object.entries(syntax)) vars[`tk-${kind}`] = color;
   return { vars, dark };
 }
 
 export const THEMES = {
+  classroom: { label: "Classroom", ...build(CLASSROOM_UI, LIGHT_PLUS_SYNTAX, LIGHT_APP, false) },
   dark_modern: { label: "Dark Modern", ...build(DARK_MODERN_UI, DARK_PLUS_SYNTAX, DARK_APP, true) },
   light_modern: { label: "Light Modern", ...build(LIGHT_MODERN_UI, LIGHT_PLUS_SYNTAX, LIGHT_APP, false) },
   dark_plus: { label: "Dark+", ...build(DARK_PLUS_UI, DARK_PLUS_SYNTAX, DARK_APP, true) },

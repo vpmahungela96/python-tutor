@@ -108,6 +108,25 @@ function route() {
     screen = new PackagesScreen(view, { openModal, escapeHtml });
   }
   else screen = new HomeScreen();
+  renderTopNav();
+}
+
+// The top bar on wide screens: a tab for each course, then the Playground and Reference.
+function renderTopNav() {
+  const nav = $("#topnav");
+  const page = location.hash.replace(/^#\/?/, "").split("/")[0];
+  const open = page === "lesson" ? screen?.info?.pack.id : page ? null : homeTab();
+  const link = (id, label) => `<a href="#/${id}" ${page === id ? 'aria-current="page"' : ""}>${label}</a>`;
+  nav.innerHTML = `<div class="courses">${course.packs.map((p) =>
+    `<button data-pack="${escapeHtml(p.id)}" ${p.id === open ? 'aria-current="true"' : ""}>${escapeHtml(p.name)}</button>`).join("")}</div>
+    ${link("playground", "Playground")}${link("reference", "Reference")}`;
+  nav.querySelectorAll("button").forEach((b) => {
+    b.onclick = () => {
+      setHomeTab(b.dataset.pack);
+      if (location.hash.replace(/^#\/?/, "")) go("/");
+      else { screen.showPack(b.dataset.pack, false); renderTopNav(); }
+    };
+  });
 }
 
 const go = (hash) => { location.hash = hash; };
@@ -350,18 +369,17 @@ class HomeScreen {
         ${course.errors.length ? `<pre class="warning">${escapeHtml(course.errors.join("\n\n"))}</pre>` : ""}
         ${tabs}
         <div class="pack-view" role="tabpanel"></div>
+        <div class="pack-lessons"></div>
         ${stats.length ? `<div class="stats">${stats.join("&nbsp;&nbsp;·&nbsp;&nbsp;")}</div>` : ""}
         <div class="home-actions">
-          <button id="playground">🧪 Playground</button>
-          <button id="reference">📖 Reference</button>
+          <button id="playground" class="narrow-only">🧪 Playground</button>
+          <button id="reference" class="narrow-only">📖 Reference</button>
           <button id="packages">📦 Packages</button>
           <button id="terminal">⌨ Terminal</button>
           <button id="import" title="Add a lesson pack (.pypack) or a single lesson (.toml)">📥 Import lessons</button>
           <button id="install" ${installPrompt ? "" : "hidden"}>📲 Install app</button>
           <input type="file" id="import-file" accept=".pypack,.toml" hidden>
         </div>
-        <p class="muted small hint">Tap a lesson to open it. You can do the lessons in any order.</p>
-        <div class="pack-lessons"></div>
       </section>`;
     $("#playground").onclick = () => go("/playground");
     $("#reference").onclick = () => go("/reference");
@@ -377,7 +395,7 @@ class HomeScreen {
     $("#import").onclick = () => $("#import-file").click();
     $("#import-file").onchange = (e) => { const file = e.target.files[0]; e.target.value = ""; if (file) importLessons(file); };
     view.querySelectorAll(".pack-tab").forEach((b) => {
-      b.onclick = () => this.showPack(b.dataset.pack, true);
+      b.onclick = () => { this.showPack(b.dataset.pack, true); renderTopNav(); };
       b.onkeydown = (e) => {                     // ← → move between tabs
         const all = [...view.querySelectorAll(".pack-tab")];
         const i = all.indexOf(b) + (e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0);
@@ -405,18 +423,24 @@ class HomeScreen {
     const remove = pack.builtin ? "" : `<button class="small remove-pack" title="Remove this lesson pack">🗑 Remove pack</button>`;
     $(".pack-view", view).innerHTML = `
       <p class="muted pack-description">${escapeHtml(pack.description || "")}</p>
-      <div class="progress-box">
-        <div class="progress-label">${done} of ${all.length} lessons completed</div>
-        <div class="progress-bar"><div style="width:${all.length ? (100 * done) / all.length : 0}%"></div></div>
-      </div>
-      <div class="home-actions">
-        ${target ? `<button class="primary big" id="continue">${done === 0 ? "Start" : "Continue"}: ${escapeHtml(target.title)}</button>`
-          : `<span class="all-done">✓ All done in ${escapeHtml(pack.name)}!</span>`}
+      <div class="carry-card">
+        <div class="carry-text">
+          <h2>${target ? `${done === 0 ? "Start here" : "Carry on"}: ${escapeHtml(target.title)}`
+            : `✓ All done in ${escapeHtml(pack.name)}!`}</h2>
+          <div class="progress-label">${done} of ${all.length} lessons completed</div>
+          <div class="progress-bar"><div style="width:${all.length ? (100 * done) / all.length : 0}%"></div></div>
+        </div>
+        ${target ? `<button class="check-btn big" id="continue">${done === 0 ? "Start" : "Continue"} →</button>` : ""}
         ${remove}
-      </div>`;
+      </div>
+      <p class="muted small">Tap a lesson to open it. You can do the lessons in any order.</p>`;
+    const wide = window.matchMedia("(min-width: 900px)").matches;
     let units = "";
     for (const unit of pack.units) {
-      const unitDone = unit.lessons.every((l) => passed.has(l.key));
+      const count = unit.lessons.filter((l) => passed.has(l.key)).length;
+      const unitDone = count === unit.lessons.length;
+      // Phones list unfinished units; wide screens show closed cards until you pick one.
+      const openUnit = pack.units.length === 1 || (!wide && !unitDone);
       const rows = unit.lessons.map((l) => {
         const status = helped.has(l.key) ? ["✓ Done (with help)", "helped"] : passed.has(l.key) ? ["✓ Done", "done"]
           : ["Ready", "ready"];
@@ -424,8 +448,9 @@ class HomeScreen {
         return `<li><button class="lesson-row ${status[1]}" data-key="${escapeHtml(l.key)}">
             <span class="lesson-title">${escapeHtml(l.title)}${icon}</span><span class="lesson-status">${status[0]}</span></button></li>`;
       }).join("");
-      units += `<details class="unit" ${unitDone ? "" : "open"}>
-          <summary><span>${escapeHtml(unit.name)}</span><span class="unit-status">${unitDone ? "✓ Done" : ""}</span></summary>
+      units += `<details class="unit" ${openUnit ? "open" : ""}>
+          <summary><span>${escapeHtml(unit.name)}</span><span class="unit-status">${count} of ${unit.lessons.length} done</span>
+            <span class="progress-bar"><span style="width:${(100 * count) / unit.lessons.length}%"></span></span></summary>
           <ul class="lesson-list">${rows}</ul></details>`;
     }
     $(".pack-lessons", view).innerHTML = units;
@@ -546,7 +571,7 @@ class LessonScreen {
     this.busy = null;                // "run" | "check"
     store.setLast(key);
 
-    titleEl.textContent = `${info.unit.name} · ${this.base.title}`;
+    titleEl.textContent = `${info.unit.name} ${info.unit.lessons.indexOf(info.lesson) + 1} / ${info.unit.lessons.length}`;
     document.title = `${this.base.title} · Python Tutor`;
     const kind = this.base.kind;
     const middle = { quiz: "Quiz", order: "Lines", predict: "Program" }[kind] || "Code";
@@ -558,6 +583,7 @@ class LessonScreen {
           <button role="tab" data-tab="code">${middle}</button>
           <button role="tab" data-tab="output">Output</button>
         </nav>
+        <nav class="lesson-nav" aria-label="Lessons in this unit"></nav>
         <div class="panes">
           <article class="pane lesson-pane markdown"></article>
           <div class="pane code-pane">
@@ -597,6 +623,17 @@ class LessonScreen {
     this.render();
     this.updateActions();
     this.showTab("lesson");
+    $('.lesson-nav [aria-current="page"]', this.root)?.scrollIntoView({ block: "nearest" });
+  }
+
+  // The unit's lessons down the left side (wide screens only).
+  renderNav() {
+    const passed = store.passedKeys();
+    const { unit } = this.info;
+    const nav = $(".lesson-nav", this.root);
+    nav.innerHTML = `<h2>${escapeHtml(unit.name)}</h2><ol>${unit.lessons.map((l, i) =>
+      `<li><a href="#/lesson/${escapeHtml(l.key)}" ${l.key === this.key ? 'aria-current="page"' : ""}>
+        <span class="mark">${passed.has(l.key) ? "✓" : i + 1}</span><span>${escapeHtml(l.title)}</span></a></li>`).join("")}</ol>`;
   }
 
   get v() { return this.base.variants[this.variant]; }
@@ -743,9 +780,12 @@ class LessonScreen {
     }
     if (v.explanation.trim()) parts.push(v.explanation.trim());
     const task = v.task.trim();
-    if (task || this.kind !== "quiz") parts.push("---", "## Your task", task || DEFAULT_TASKS[this.kind] || "");
+    let html = renderMarkdown(parts.splice(0).join("\n\n"));
+    if (task || this.kind !== "quiz") {
+      html += `<div class="task-box">${renderMarkdown(`## Your task\n\n${task || DEFAULT_TASKS[this.kind] || ""}`)}</div>`;
+    }
     for (let i = 0; i < this.hintsShown; i++) parts.push(`**Hint ${i + 1}:** ${v.hints[i]}`);
-    this.lessonPane.innerHTML = renderMarkdown(parts.join("\n\n"));
+    this.lessonPane.innerHTML = html + renderMarkdown(parts.join("\n\n"));
   }
 
   updateActions() {
@@ -774,6 +814,7 @@ class LessonScreen {
       : `Available once you've used all the hints and tried ${SOLUTION_AFTER} times. Keep going: you can do it!`;
     btn("next").disabled = !(this.passed && nextLesson(this.key)) || busy;
     this.prediction.readOnly = busy;
+    this.renderNav();
     this.root.classList.toggle("busy", busy);
     if (this._wasBusy && !busy) this.editor.runLiveCheck();   // skipped while Python was busy
     this._wasBusy = busy;
