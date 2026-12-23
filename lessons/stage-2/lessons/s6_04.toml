@@ -1,0 +1,27 @@
+id = "sharing-your-app"
+title = "Sharing your app"
+unit = "Finishing your app"
+order = 4
+type = "quiz"
+
+explanation = '''
+Getting it to other people.
+'''
+
+[[questions]]
+question = "What is `requirements.txt` for?"
+choices = ["Listing the packages your project needs", "Listing bugs", "Storing marks"]
+answer = 1
+explain = "Others run pip install -r requirements.txt."
+
+[[questions]]
+question = "Which tool can make a Windows `.exe` from a Python program?"
+choices = ["PyInstaller", "Excel", "Notepad"]
+answer = 1
+explain = "PyInstaller bundles Python with your program."
+
+[[questions]]
+question = "Before sharing, you should…"
+choices = ["try it on another computer", "delete the README", "remove all error handling"]
+answer = 1
+explain = "It shows what you forgot to include."

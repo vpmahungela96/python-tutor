@@ -1,0 +1,34 @@
+id = "practice-fix-the-recursion"
+title = "Practice: fix the recursion"
+unit = "Intermediate Python"
+order = 114
+type = "fix"
+
+explanation = '''
+Every recursion needs a **base case** it can reach.
+'''
+
+[exercise]
+task = '''
+`fact(5)` should print 120. Fix the bug.
+'''
+starter_code = '''
+def fact(n):
+    if n == 0:
+        return 0
+    return n * fact(n - 1)
+
+print(fact(5))
+'''
+hints = ["What is 0! ?", "The base case should return 1."]
+solution = '''
+def fact(n):
+    if n == 0:
+        return 1
+    return n * fact(n - 1)
+
+print(fact(5))
+'''
+
+[tests]
+expected_output = "120"

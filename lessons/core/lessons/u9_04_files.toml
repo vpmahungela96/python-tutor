@@ -1,0 +1,41 @@
+id = "files-missing-files"
+title = "Missing files"
+unit = "Files"
+order = 4
+
+explanation = '''
+Opening a file that isn't there raises `FileNotFoundError`. Catch it so your program doesn't crash.
+
+```python
+try:
+    open("nothing.txt")
+except FileNotFoundError:
+    print("No such file")
+```
+'''
+
+[exercise]
+task = '''
+Write a function `count_lines(name)` that returns the number of lines in the file, or `0` if the file doesn't exist.
+'''
+starter_code = '''
+def count_lines(name):
+    pass
+'''
+hints = ["Put open() inside try.", "len(f.readlines()) counts the lines."]
+solution = '''
+def count_lines(name):
+    try:
+        with open(name) as f:
+            return len(f.readlines())
+    except FileNotFoundError:
+        return 0
+'''
+
+[tests]
+function = "count_lines"
+cases = [
+  { args = ["not-here.txt"], expect = 0 },
+  { args = ["also-missing.csv"], expect = 0 },
+]
+must_use = ["try", "open"]

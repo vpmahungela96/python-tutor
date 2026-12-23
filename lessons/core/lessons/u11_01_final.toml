@@ -1,0 +1,42 @@
+id = "final-mark-book-store-marks"
+title = "Mark book: store marks"
+unit = "Final project"
+order = 1
+
+explanation = '''
+In this final project you build a **mark book** in three steps.
+
+Step 1: a class that stores marks in a dictionary.
+'''
+
+[exercise]
+task = '''
+Finish `MarkBook`: `add(name, mark)` stores a mark and `average()` returns the average (0 if empty). Then add Ann 60 and Ben 75 and print the average.
+'''
+starter_code = '''
+class MarkBook:
+    def __init__(self):
+        self.marks = {}
+'''
+hints = ["self.marks[name] = mark", "sum(self.marks.values()) / len(self.marks)"]
+solution = '''
+class MarkBook:
+    def __init__(self):
+        self.marks = {}
+
+    def add(self, name, mark):
+        self.marks[name] = mark
+
+    def average(self):
+        if not self.marks:
+            return 0
+        return sum(self.marks.values()) / len(self.marks)
+
+book = MarkBook()
+book.add("Ann", 60)
+book.add("Ben", 75)
+print(book.average())
+'''
+
+[tests]
+expected_output = "67.5"

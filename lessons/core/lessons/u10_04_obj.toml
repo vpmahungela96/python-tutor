@@ -1,0 +1,46 @@
+id = "obj-objects-that-change"
+title = "Objects that change"
+unit = "Classes and objects"
+order = 4
+
+explanation = '''
+Methods can change the object's data.
+
+```python
+def add(self):
+    self.count += 1
+```
+'''
+
+[exercise]
+task = '''
+Write `Account` with `deposit(amount)` and `withdraw(amount)`. Withdrawing more than the balance does nothing. Deposit 100, withdraw 30, withdraw 500, print the balance.
+'''
+starter_code = '''
+class Account:
+    def __init__(self):
+        self.balance = 0
+'''
+hints = ["deposit adds to self.balance.", "In withdraw, use if amount <= self.balance."]
+solution = '''
+class Account:
+    def __init__(self):
+        self.balance = 0
+
+    def deposit(self, amount):
+        self.balance += amount
+
+    def withdraw(self, amount):
+        if amount <= self.balance:
+            self.balance -= amount
+
+a = Account()
+a.deposit(100)
+a.withdraw(30)
+a.withdraw(500)
+print(a.balance)
+'''
+
+[tests]
+expected_output = "70"
+must_use = ["def", "if"]

@@ -28,17 +28,19 @@ def ask_for_inputs(parent, code: str, default_inputs: list[str]) -> list[str] | 
     return text.splitlines()
 
 
-def open_step_view(parent, code: str, default_inputs: list[str] = (), font_size: int = 12) -> None:
+def open_step_view(parent, code: str, default_inputs: list[str] = (), font_size: int = 12,
+                   folder: str | None = None) -> None:
     if not code.strip():
         return
     inputs = ask_for_inputs(parent, code, list(default_inputs))
     if inputs is None:
         return
-    StepView(code, inputs, font_size, parent).exec()
+    StepView(code, inputs, font_size, parent, folder).exec()
 
 
 class StepView(QDialog):
-    def __init__(self, code: str, inputs: list[str], font_size: int = 12, parent=None):
+    def __init__(self, code: str, inputs: list[str], font_size: int = 12, parent=None,
+                 folder: str | None = None):
         super().__init__(parent)
         self.setWindowTitle("Step through your code")
         self.resize(1100, 700)
@@ -120,7 +122,7 @@ class StepView(QDialog):
 
         self.tracer = Tracer(self)
         self.tracer.traced.connect(self._traced)
-        self.tracer.trace(code, inputs)
+        self.tracer.trace(code, inputs, folder)
 
     @staticmethod
     def _titled(title: str, widget: QWidget) -> QWidget:

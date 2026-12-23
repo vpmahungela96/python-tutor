@@ -1,0 +1,27 @@
+id = "practice-intermediate-quiz"
+title = "Practice: intermediate quiz"
+unit = "Intermediate Python"
+order = 115
+type = "quiz"
+
+explanation = '''
+Days 49 to 56.
+'''
+
+[[questions]]
+question = "Binary search needs the list to be…"
+choices = ["sorted", "short", "all numbers"]
+answer = 1
+explain = "It halves a sorted list."
+
+[[questions]]
+question = "A decorator is…"
+choices = ["a function that wraps a function", "a comment", "a graph style"]
+answer = 1
+explain = "It adds behaviour around a function."
+
+[[questions]]
+question = "`with` works with any…"
+choices = ["context manager", "list", "number"]
+answer = 1
+explain = "It runs set-up and clean-up."

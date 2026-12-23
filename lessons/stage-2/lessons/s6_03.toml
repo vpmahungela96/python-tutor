@@ -1,0 +1,32 @@
+id = "a-menu-program"
+title = "A menu program"
+unit = "Finishing your app"
+order = 3
+
+explanation = '''
+A command loop ties an app together.
+'''
+
+[exercise]
+task = '''
+Read commands until `quit`. `add` increases a counter and `show` prints it.
+'''
+starter_code = '''
+count = 0
+'''
+hints = ["while True with break.", "input(\"> \")"]
+solution = '''
+count = 0
+while True:
+    command = input("> ")
+    if command == "quit":
+        break
+    elif command == "add":
+        count += 1
+    elif command == "show":
+        print(count)
+'''
+
+[tests]
+inputs = ["add", "add", "show", "quit"]
+expected_output = "> add\n> add\n> show\n2\n> quit"

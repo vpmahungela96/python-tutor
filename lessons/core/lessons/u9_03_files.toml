@@ -1,0 +1,36 @@
+id = "files-adding-to-a-file"
+title = "Adding to a file"
+unit = "Files"
+order = 3
+
+explanation = '''
+`"a"` means **append**: new text goes at the end and the old text stays.
+
+```python
+with open("log.txt", "a") as f:
+    f.write("another line\n")
+```
+'''
+
+[exercise]
+task = '''
+The file `list.txt` already has `bread`. Append `milk` and `eggs` on their own lines, then print the whole file.
+'''
+starter_code = '''
+with open("list.txt", "w") as f:
+    f.write("bread\n")
+
+# append here
+'''
+hints = ["Open with \"a\", not \"w\".", "End each item with \\n."]
+solution = '''
+with open("list.txt", "w") as f:
+    f.write("bread\n")
+with open("list.txt", "a") as f:
+    f.write("milk\neggs\n")
+with open("list.txt") as f:
+    print(f.read().strip())
+'''
+
+[tests]
+expected_output = "bread\nmilk\neggs"

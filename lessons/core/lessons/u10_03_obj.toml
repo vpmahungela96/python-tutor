@@ -1,0 +1,42 @@
+id = "obj-methods"
+title = "Methods"
+unit = "Classes and objects"
+order = 3
+
+explanation = '''
+A **method** is a function inside a class. It can use the object's data through `self`.
+
+```python
+def bark(self):
+    print(self.name, "says woof")
+```
+'''
+
+[exercise]
+task = '''
+Give `Rectangle` a method `area()`. Print the area of a 4 by 5 rectangle.
+'''
+starter_code = '''
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    # add area() here
+'''
+hints = ["def area(self):", "Return self.width * self.height."]
+solution = '''
+class Rectangle:
+    def __init__(self, width, height):
+        self.width = width
+        self.height = height
+
+    def area(self):
+        return self.width * self.height
+
+print(Rectangle(4, 5).area())
+'''
+
+[tests]
+expected_output = "20"
+must_use = ["def", "return", "area"]

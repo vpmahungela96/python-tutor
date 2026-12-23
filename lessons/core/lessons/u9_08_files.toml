@@ -1,0 +1,34 @@
+id = "files-fix-the-bug-the-empty-diary"
+title = "Fix the bug: the empty diary"
+unit = "Files"
+order = 8
+type = "fix"
+
+explanation = '''
+Think about which **mode** each `open` needs.
+'''
+
+[exercise]
+task = '''
+This should keep both entries and print them. It has **one** bug.
+'''
+starter_code = '''
+with open("diary.txt", "w") as f:
+    f.write("Monday\n")
+with open("diary.txt", "w") as f:
+    f.write("Tuesday\n")
+with open("diary.txt") as f:
+    print(f.read().strip())
+'''
+hints = ["The second open erases Monday.", "Use \"a\" to add."]
+solution = '''
+with open("diary.txt", "w") as f:
+    f.write("Monday\n")
+with open("diary.txt", "a") as f:
+    f.write("Tuesday\n")
+with open("diary.txt") as f:
+    print(f.read().strip())
+'''
+
+[tests]
+expected_output = "Monday\nTuesday"

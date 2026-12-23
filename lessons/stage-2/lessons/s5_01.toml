@@ -1,0 +1,21 @@
+id = "what-git-is-for"
+title = "What Git is for"
+unit = "Git and GitHub"
+order = 1
+type = "quiz"
+
+explanation = '''
+**Git** records versions of your project. **GitHub** keeps a copy online.
+'''
+
+[[questions]]
+question = "What is a commit?"
+choices = ["A saved snapshot with a message", "A deleted file", "A website"]
+answer = 1
+explain = "You can go back to any commit."
+
+[[questions]]
+question = "Git and GitHub are…"
+choices = ["the same thing", "a tool and a website that hosts it", "two languages"]
+answer = 2
+explain = "Git works without GitHub."

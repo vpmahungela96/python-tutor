@@ -1,0 +1,34 @@
+id = "momentum-in-collisions"
+title = "Momentum in collisions"
+unit = "Maths and science"
+order = 3
+
+explanation = '''
+In an isolated system total momentum stays the same. If two objects stick together:
+
+v = (m₁u₁ + m₂u₂) / (m₁ + m₂)
+
+Use signs for direction.
+'''
+
+[exercise]
+task = '''
+Write `stick_velocity(m1, u1, m2, u2)`, rounded to 2 decimals.
+'''
+starter_code = '''
+def stick_velocity(m1, u1, m2, u2):
+    pass
+'''
+hints = ["Find the total momentum first.", "Divide by the total mass."]
+solution = '''
+def stick_velocity(m1, u1, m2, u2):
+    return round((m1 * u1 + m2 * u2) / (m1 + m2), 2)
+'''
+
+[tests]
+function = "stick_velocity"
+cases = [
+  { args = [2, 6, 4, 0], expect = 2 },
+  { args = [1000, 20, 1500, -10], expect = 2 },
+]
+must_use = ["def"]

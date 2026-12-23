@@ -1,0 +1,27 @@
+id = "practice-predict-a-generator"
+title = "Practice: predict a generator"
+unit = "Intermediate Python"
+order = 113
+type = "predict"
+
+explanation = '''
+A generator pauses at each `yield` and can be used only once.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+def gen():
+    yield 1
+    yield 2
+    yield 3
+
+g = gen()
+print(next(g))
+print(sum(g))
+print(list(g))
+'''
+hints = ["next takes the first value.", "After sum, nothing is left."]
+
+[tests]
+expected_output = "1\n5\n[]"

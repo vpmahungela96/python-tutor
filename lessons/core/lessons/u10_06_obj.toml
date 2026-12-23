@@ -1,0 +1,35 @@
+id = "obj-lists-of-objects"
+title = "Lists of objects"
+unit = "Classes and objects"
+order = 6
+
+explanation = '''
+Objects can go in lists, and you can loop over them.
+'''
+
+[exercise]
+task = '''
+Print the **name** of the learner with the highest mark.
+'''
+starter_code = '''
+class Learner:
+    def __init__(self, name, mark):
+        self.name = name
+        self.mark = mark
+
+class_list = [Learner("Ann", 64), Learner("Bheki", 91), Learner("Cara", 77)]
+'''
+hints = ["Keep track of the best learner while you loop.", "Or use max(class_list, key=lambda s: s.mark)."]
+solution = '''
+class Learner:
+    def __init__(self, name, mark):
+        self.name = name
+        self.mark = mark
+
+class_list = [Learner("Ann", 64), Learner("Bheki", 91), Learner("Cara", 77)]
+best = max(class_list, key=lambda s: s.mark)
+print(best.name)
+'''
+
+[tests]
+expected_output = "Bheki"

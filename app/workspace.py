@@ -2,7 +2,7 @@
 
 from PySide6.QtCore import Qt, Signal
 from PySide6.QtGui import QKeySequence, QShortcut
-from PySide6.QtWidgets import QSplitter, QVBoxLayout, QWidget
+from PySide6.QtWidgets import QSplitter, QStackedWidget, QVBoxLayout, QWidget
 
 from friendly_errors import parse_traceback, reading_guide
 from runner import CodeRunner
@@ -28,7 +28,9 @@ class CodeWorkspace(QWidget):
         box.setContentsMargins(0, 0, 0, 0)
         box.setSpacing(0)
         box.addWidget(self.find_bar)
-        box.addWidget(self.editor, 3)
+        self.editor_stack = QStackedWidget()    # one editor per open file (Playground tabs)
+        self.editor_stack.addWidget(self.editor)
+        box.addWidget(self.editor_stack, 3)
         self._editor_area = box
         QShortcut(QKeySequence.Find, self, lambda: self.find_bar.open_bar(replace=False),
                   context=Qt.WidgetWithChildrenShortcut)
@@ -52,18 +54,52 @@ class CodeWorkspace(QWidget):
         self._stderr: list[str] = []
         self.read_only = False
         self._locked = False
+        self._run_editor = self.editor
+
+    # ----- several files ----------------------------------------------
+
+    def editors(self) -> list[CodeEditor]:
+        return [self.editor_stack.widget(i) for i in range(self.editor_stack.count())]
+
+    def add_editor(self) -> CodeEditor:
+        """A new empty editor with the same settings as the one showing."""
+        editor = CodeEditor()
+        editor.set_font_size(self.editor.font().pointSize())
+        editor.set_completion_enabled(self.editor.completion_enabled)
+        editor.set_live_checks_enabled(self.editor.live_checks_enabled)
+        editor.hover_help_enabled = self.editor.hover_help_enabled
+        editor.setReadOnly(self.read_only or self._locked)
+        self.editor_stack.addWidget(editor)
+        return editor
+
+    def show_file_editor(self, editor: CodeEditor) -> None:
+        if editor is not self.editor:
+            self.find_bar.hide()
+            self.editor.hide_completion()
+        self.editor = editor
+        self.find_bar.editor = editor
+        self.editor_stack.setCurrentWidget(editor)
+
+    def remove_editor(self, editor: CodeEditor) -> None:
+        """Close an editor. Show another one first."""
+        if self._run_editor is editor:
+            self._run_editor = None
+        self.editor_stack.removeWidget(editor)
+        editor.deleteLater()
 
     def add_panel(self, widget: QWidget, stretch: int = 2) -> None:
         """Put an extra panel (e.g. the prediction box) under or instead of the editor."""
         self._editor_area.addWidget(widget, stretch)
 
     def show_editor(self, visible: bool) -> None:
+        self.editor_stack.setVisible(visible)
         self.editor.setVisible(visible)
         if not visible:
             self.find_bar.hide()
 
     def set_font_size(self, size: int) -> None:
-        self.editor.set_font_size(size)
+        for editor in self.editors():
+            editor.set_font_size(size)
         self.output.set_font_size(max(8, size - 1))
 
     # ----- code -------------------------------------------------------
@@ -83,25 +119,29 @@ class CodeWorkspace(QWidget):
     def set_locked(self, locked: bool) -> None:
         """Lock the editor while code is running or being checked."""
         self._locked = locked
-        self.editor.setReadOnly(locked or self.read_only)
+        for editor in self.editors():
+            editor.setReadOnly(locked or self.read_only)
 
     def set_read_only(self, read_only: bool) -> None:
         """Keep the code fixed (e.g. a program to read in a predict exercise)."""
         self.read_only = read_only
-        self.editor.setReadOnly(read_only or self._locked)
+        for editor in self.editors():
+            editor.setReadOnly(read_only or self._locked)
 
     # ----- running ----------------------------------------------------
 
     def is_running(self) -> bool:
         return self.runner.is_running()
 
-    def run(self) -> None:
+    def run(self, path=None) -> None:
+        """Run the code showing. With a path, run that saved file from its own folder."""
         if self.is_running():
             return
         self.output.clear()
         self.editor.clear_error_line()
         self._stderr = []
-        self.runner.run(self.code())
+        self._run_editor = self.editor
+        self.runner.run(self.code(), path)
 
     def _on_error_text(self, text: str) -> None:
         self._stderr.append(text)
@@ -138,10 +178,11 @@ class CodeWorkspace(QWidget):
         info = parse_traceback(traceback_text)
         if info is None:
             return
-        for text, kind in reading_guide(info, self.code(), traceback_text):
+        for text, kind in reading_guide(info, (self._run_editor or self.editor).toPlainText(),
+                                        traceback_text):
             self.output.write(text, kind)
         # Start the view at Python's own message, not at the end of the explanation.
         first_line = traceback_text.strip().splitlines()[0]
         self.output.show_from(first_line)
-        if info.line:
-            self.editor.mark_error_line(info.line)
+        if info.line and self._run_editor is not None:
+            self._run_editor.mark_error_line(info.line)

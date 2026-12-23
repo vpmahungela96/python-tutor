@@ -1,0 +1,36 @@
+id = "obj-printing-objects-str"
+title = "Printing objects: __str__"
+unit = "Classes and objects"
+order = 5
+
+explanation = '''
+`__str__` decides what `print(object)` shows. It must **return** text.
+'''
+
+[exercise]
+task = '''
+Add `__str__` so that printing the point shows `(3, 4)`.
+'''
+starter_code = '''
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+print(Point(3, 4))
+'''
+hints = ["def __str__(self):", "return f\"({self.x}, {self.y})\""]
+solution = '''
+class Point:
+    def __init__(self, x, y):
+        self.x = x
+        self.y = y
+
+    def __str__(self):
+        return f"({self.x}, {self.y})"
+
+print(Point(3, 4))
+'''
+
+[tests]
+expected_output = "(3, 4)"

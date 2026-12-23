@@ -1,0 +1,27 @@
+id = "files-quick-check-files"
+title = "Quick check: files"
+unit = "Files"
+order = 10
+type = "quiz"
+
+explanation = '''
+Check what you know about files.
+'''
+
+[[questions]]
+question = "Which mode adds to the end of a file?"
+choices = ["\"r\"", "\"w\"", "\"a\""]
+answer = 3
+explain = "a is for append."
+
+[[questions]]
+question = "What does `with` do when the block ends?"
+choices = ["Closes the file", "Deletes the file", "Prints the file"]
+answer = 1
+explain = "with closes it, even after an error."
+
+[[questions]]
+question = "What type are values read by `csv.reader`?"
+choices = ["int", "str", "float"]
+answer = 2
+explain = "Convert them yourself with int() or float()."

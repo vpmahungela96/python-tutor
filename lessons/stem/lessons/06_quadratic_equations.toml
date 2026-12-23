@@ -1,0 +1,35 @@
+id = "quadratic-equations"
+title = "Quadratic equations"
+unit = "Maths and science"
+order = 6
+
+explanation = '''
+For ax² + bx + c = 0, the **discriminant** is Δ = b² − 4ac. If Δ < 0 there are no real roots.
+'''
+
+[exercise]
+task = '''
+Write `roots(a, b, c)` that returns the real roots as a sorted list, without repeats. Return `[]` if there are none.
+'''
+starter_code = '''
+def roots(a, b, c):
+    pass
+'''
+hints = ["Work out d = b*b - 4*a*c first.", "A set removes a repeated root."]
+solution = '''
+def roots(a, b, c):
+    d = b * b - 4 * a * c
+    if d < 0:
+        return []
+    r = d ** 0.5
+    return sorted({(-b - r) / (2 * a), (-b + r) / (2 * a)})
+'''
+
+[tests]
+function = "roots"
+cases = [
+  { args = [1, -5, 6], expect = [2, 3] },
+  { args = [1, 2, 1], expect = [-1] },
+  { args = [1, 0, 4], expect = [] },
+]
+must_use = ["def"]

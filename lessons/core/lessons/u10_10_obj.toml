@@ -1,0 +1,27 @@
+id = "obj-quick-check-classes"
+title = "Quick check: classes"
+unit = "Classes and objects"
+order = 10
+type = "quiz"
+
+explanation = '''
+Check the words used with objects.
+'''
+
+[[questions]]
+question = "What is `self`?"
+choices = ["The class", "The object the method was called on", "A module"]
+answer = 2
+explain = "self is this particular object."
+
+[[questions]]
+question = "When does `__init__` run?"
+choices = ["When an object is created", "When the program ends", "Only when you call print"]
+answer = 1
+explain = "It sets up each new object."
+
+[[questions]]
+question = "`class B(A):` means…"
+choices = ["A inherits from B", "B inherits from A", "A and B are the same"]
+answer = 2
+explain = "B gets A's methods."

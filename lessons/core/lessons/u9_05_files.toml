@@ -1,0 +1,41 @@
+id = "files-csv-files"
+title = "CSV files"
+unit = "Files"
+order = 5
+
+explanation = '''
+A **CSV** file is a table: one row per line, values separated by commas. The `csv` module reads it.
+
+```python
+import csv
+with open("t.csv", newline="") as f:
+    for row in csv.reader(f):
+        print(row[0], row[1])
+```
+
+Every value is read as **text**.
+'''
+
+[exercise]
+task = '''
+Read `learners.csv` and print each learner as `name: mark`.
+'''
+starter_code = '''
+with open("learners.csv", "w") as f:
+    f.write("Thabo,71\nLerato,88\n")
+
+# read and print
+'''
+hints = ["import csv at the top.", "row[0] is the name, row[1] the mark."]
+solution = '''
+import csv
+with open("learners.csv", "w") as f:
+    f.write("Thabo,71\nLerato,88\n")
+with open("learners.csv", newline="") as f:
+    for row in csv.reader(f):
+        print(f"{row[0]}: {row[1]}")
+'''
+
+[tests]
+expected_output = "Thabo: 71\nLerato: 88"
+must_use = ["reader"]

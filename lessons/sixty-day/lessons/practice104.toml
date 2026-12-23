@@ -1,0 +1,25 @@
+id = "practice-predict-list-copies"
+title = "Practice: predict list copies"
+unit = "Data Structures and Functions"
+order = 104
+type = "predict"
+
+explanation = '''
+Two names can point to the **same** list.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+a = [1, 2]
+b = a
+c = a.copy()
+b.append(3)
+c.append(4)
+print(a)
+print(c)
+'''
+hints = ["b is the same list as a.", "c is a separate copy."]
+
+[tests]
+expected_output = "[1, 2, 3]\n[1, 2, 4]"

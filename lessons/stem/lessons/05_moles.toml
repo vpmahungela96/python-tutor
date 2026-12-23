@@ -1,0 +1,33 @@
+id = "moles"
+title = "Moles"
+unit = "Maths and science"
+order = 5
+
+explanation = '''
+n = m / M, where m is mass in grams and M is molar mass in g·mol⁻¹.
+'''
+
+[exercise]
+task = '''
+The dictionary `M` holds molar masses. Write `moles(formula, mass)`, rounded to 3 decimals.
+'''
+starter_code = '''
+def moles(formula, mass):
+    pass
+'''
+hints = ["Put M = {\"H2O\": 18, \"CO2\": 44, \"NaCl\": 58.5} above the function.", "mass / M[formula]"]
+solution = '''
+M = {"H2O": 18, "CO2": 44, "NaCl": 58.5}
+
+def moles(formula, mass):
+    return round(mass / M[formula], 3)
+'''
+
+[tests]
+function = "moles"
+cases = [
+  { args = ["H2O", 36], expect = 2 },
+  { args = ["CO2", 11], expect = 0.25 },
+  { args = ["NaCl", 10], expect = 0.171 },
+]
+must_use = ["def"]

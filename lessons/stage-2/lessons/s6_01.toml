@@ -1,0 +1,29 @@
+id = "version-numbers"
+title = "Version numbers"
+unit = "Finishing your app"
+order = 1
+
+explanation = '''
+`1.4.2` means major, minor, patch. Comparing text goes wrong (`"10" < "9"`), so compare numbers.
+'''
+
+[exercise]
+task = '''
+Write `newer(a, b)` returning `True` if version `a` is newer than `b`.
+'''
+starter_code = '''
+def newer(a, b):
+    pass
+'''
+hints = ["a.split(\".\")", "Turn each part into int and compare the lists."]
+solution = '''
+def newer(a, b):
+    return [int(x) for x in a.split(".")] > [int(x) for x in b.split(".")]
+'''
+
+[tests]
+function = "newer"
+cases = [
+  { args = ["1.10.0", "1.9.0"], expect = true },
+  { args = ["1.0.0", "1.0.0"], expect = false },
+]

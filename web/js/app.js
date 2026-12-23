@@ -2,6 +2,7 @@
 // (app/home_screen.py, app/lesson_screen.py) with a layout that also fits phones.
 
 import { python } from "./python.js";
+import { Project, cleanPath, isPython, MAX_FILE_BYTES } from "./project.js";
 import { CodeEditor } from "./editor.js";
 import { renderMarkdown } from "./markdown.js";
 import { escapeHtml, highlightLines } from "./highlight.js";
@@ -47,8 +48,8 @@ function applySettings() {
 const liveCheck = (code) => (store.settings.liveChecks ? python.quickCall("live_check", code) : null);
 const describe = (code, pos) => (store.settings.hoverHelp ? python.quickCall("describe", code, pos) : null);
 
-function stepThrough(code, inputs) {
-  return openStepView(code, inputs, { openModal, askForInputs, codeSize: store.settings.codeSize });
+function stepThrough(code, inputs, project = null) {
+  return openStepView(code, inputs, { openModal, askForInputs, codeSize: store.settings.codeSize, project });
 }
 
 // While NumPy or matplotlib downloads (the first time code imports them), say so.
@@ -242,7 +243,7 @@ function askForInputs(defaults, {
 }
 
 // Run code in the output panel. Shared by lessons and the playground.
-async function runCode(code, output, { inputs = [], onLine = () => {} } = {}) {
+async function runCode(code, output, { inputs = [], onLine = () => {}, project = null, onFiles = () => {} } = {}) {
   output.clear();
   let queued = [];
   if (!python.liveInput && /\binput\s*\(/.test(code)) {
@@ -251,6 +252,8 @@ async function runCode(code, output, { inputs = [], onLine = () => {} } = {}) {
   }
   const status = await python.run(code, {
     inputs: queued,
+    project,
+    onFiles,
     onOutput: (text, kind) => {
       if (kind.startsWith("line:")) {
         onLine(Number(kind.slice(5)));
@@ -272,7 +275,7 @@ async function runCode(code, output, { inputs = [], onLine = () => {} } = {}) {
 function setupKeybar(editor) {
   const bar = $("#keybar");
   bar.innerHTML = KEYBAR_KEYS.map((k) => `<button type="button" tabindex="-1"${k === "🔍" ? ' title="Find and replace" aria-label="Find and replace"' : ""}>${escapeHtml(k)}</button>`).join("");
-  bar.onpointerdown = (e) => {
+  const press = (e) => {
     const b = e.target.closest("button");
     if (!b) return;
     e.preventDefault();                       // keep the keyboard open
@@ -287,7 +290,11 @@ function setupKeybar(editor) {
     document.body.classList.toggle("keybar-open", on);   // the screen makes room for the bar
     positionKeybar();
   };
-  editor.input.addEventListener("focus", () => show(coarse && !editor.readOnly));
+  bar.onpointerdown = press;
+  editor.input.addEventListener("focus", () => {
+    bar.onpointerdown = press;
+    show(coarse && !editor.readOnly);
+  });
   // Hide a moment later: hiding at once would move the toolbar under the finger
   // before the tap on Run or Check lands.
   editor.input.addEventListener("blur", () => { hideTimer = setTimeout(() => show(false), 300); });
@@ -1049,8 +1056,6 @@ function shuffleLines(lines) {
 
 // ----- playground ---------------------------------------------------------------------------------
 
-const PLAYGROUND_KEY = "pytutor.playground";
-
 class PlaygroundScreen {
   constructor() {
     titleEl.textContent = "Playground";
@@ -1058,37 +1063,38 @@ class PlaygroundScreen {
     view.innerHTML = `
       <section class="lesson-screen playground" data-tab="code">
         <div class="toolbar" role="toolbar">
+          <button data-act="files" title="Show or hide the project's files (Ctrl+B)"><span class="ic">📁</span><span class="lbl">Project</span></button>
           <button data-act="run" title="Run the code (F5)"><span class="ic">▶</span><span class="lbl">Run</span></button>
           <button data-act="stop" hidden><span class="ic">■</span><span class="lbl">Stop</span></button>
           <button data-act="step" title="Run the code one line at a time and watch the variables (F10)"><span class="ic">👣</span><span class="lbl">Step</span></button>
           <button data-act="clear"><span class="ic">🧹</span><span class="lbl">Clear output</span></button>
-          <button data-act="open" title="Open a .py file (Ctrl+O)"><span class="ic">📂</span><span class="lbl">Open</span></button>
-          <button data-act="save" title="Save as a .py file (Ctrl+S)"><span class="ic">💾</span><span class="lbl">Save</span></button>
-          <input type="file" class="open-file" accept=".py,text/x-python,text/plain" hidden>
+          <button data-act="open" title="Add files to the project (Ctrl+O)"><span class="ic">📂</span><span class="lbl">Open</span></button>
+          <button data-act="save" title="Download this file (Ctrl+S)"><span class="ic">💾</span><span class="lbl">Save</span></button>
+          <input type="file" class="open-file" accept=".py,.txt,.csv,.json,.md,text/*" multiple hidden>
           <span class="spacer"></span>
           <button data-act="reference"><span class="ic">📖</span><span class="lbl">Reference</span></button>
         </div>
         <nav class="tabs" role="tablist">
+          <button role="tab" data-tab="files">Files</button>
           <button role="tab" data-tab="code">Code</button>
           <button role="tab" data-tab="output">Output</button>
         </nav>
         <div class="panes">
-          <div class="pane code-pane"><div class="editor-host"></div></div>
+          <div class="pane files-pane">
+            <div class="files-head">
+              <button data-new="file">+ File</button>
+              <button data-new="folder">+ Folder</button>
+            </div>
+            <ul class="file-list"></ul>
+          </div>
+          <div class="pane code-pane"><div class="file-tabs" role="tablist"></div><div class="editors"></div></div>
           <div class="pane output-pane"></div>
         </div>
       </section>`;
     this.root = $(".playground");
     this.output = new Output($(".output-pane", this.root));
-    this.editor = new CodeEditor($(".editor-host", this.root), {
-      canSuggest: () => store.settings.suggestions,
-      onChange: (text) => localStorage.setItem(PLAYGROUND_KEY, text),
-      liveCheck,
-      describe,
-    });
-    this.editor.setFontSize(store.settings.codeSize);
-    this.editor.value = localStorage.getItem(PLAYGROUND_KEY) ??
-      '# Try anything here. Your code is kept on this device.\nname = input("What is your name? ")\nprint(f"Hello, {name}!")\n';
-    setupKeybar(this.editor);
+    this.project = new Project(() => toast("This browser's storage is full: download your work with 💾 Save."));
+    this.editors = new Map();                 // path -> {host, editor}, made when first shown
     this.output.write("Write any Python code, then tap ▶ Run.\n", "info");
     this.root.querySelectorAll(".tabs button").forEach((b) => { b.onclick = () => this.showTab(b.dataset.tab); });
     this.root.querySelector(".toolbar").onclick = (e) => {
@@ -1098,82 +1104,213 @@ class PlaygroundScreen {
       else if (act === "step") this.step();
       else if (act === "clear") this.output.clear();
       else if (act === "reference") go("/reference");
+      else if (act === "files") this.toggleFiles();
       else if (act === "open") $(".open-file", this.root).click();
       else if (act === "save") this.save();
     };
-    $(".open-file", this.root).onchange = (e) => {
-      const file = e.target.files[0];
+    $(".files-head", this.root).onclick = (e) => {
+      const kind = e.target.closest("button")?.dataset.new;
+      if (kind) this.create(kind === "folder");
+    };
+    $(".file-list", this.root).onclick = (e) => {
+      const row = e.target.closest("li");
+      if (!row) return;
+      const act = e.target.closest("button")?.dataset.row;
+      if (act === "rename") this.rename(row.dataset.path);
+      else if (act === "delete") this.remove(row.dataset.path);
+      else if (!row.classList.contains("folder")) this.show(row.dataset.path);
+    };
+    $(".file-tabs", this.root).onclick = (e) => {
+      const tab = e.target.closest("[data-path]");
+      if (!tab) return;
+      if (e.target.closest(".close")) { this.project.close(tab.dataset.path); this.refresh(); }
+      else this.show(tab.dataset.path);
+    };
+    $(".open-file", this.root).onchange = async (e) => {
+      const files = [...e.target.files];
       e.target.value = "";
-      if (file) this.open(file);
+      for (const file of files) await this.add(file);
     };
     this._keys = (e) => {
+      const ctrl = e.ctrlKey || e.metaKey;
       if (e.key === "F5") { e.preventDefault(); this.run(); }
       else if (e.key === "F10") { e.preventDefault(); this.step(); }
-      else if ((e.ctrlKey || e.metaKey) && e.key === "s") { e.preventDefault(); this.save(); }
-      else if ((e.ctrlKey || e.metaKey) && e.key === "o") { e.preventDefault(); $(".open-file", this.root).click(); }
+      else if (ctrl && e.key === "s") { e.preventDefault(); this.save(); }
+      else if (ctrl && e.key === "o") { e.preventDefault(); $(".open-file", this.root).click(); }
+      else if (ctrl && e.key === "b") { e.preventDefault(); this.toggleFiles(); }
     };
     document.addEventListener("keydown", this._keys);
+    this.refresh();
     this.showTab("code");
   }
 
-  setCodeSize(px) { this.editor.setFontSize(px); }
+  get editor() { return this.editors.get(this.project.active).editor; }
+
+  setCodeSize(px) { for (const { editor } of this.editors.values()) editor.setFontSize(px); }
 
   showTab(tab) {
     this.root.dataset.tab = tab;
     this.root.querySelectorAll(".tabs button").forEach((b) => b.setAttribute("aria-selected", b.dataset.tab === tab));
   }
 
-  async open(file) {
+  toggleFiles() {
+    if (window.matchMedia("(max-width: 820px)").matches) {
+      this.showTab(this.root.dataset.tab === "files" ? "code" : "files");
+    } else this.root.classList.toggle("no-files");
+  }
+
+  _makeEditor(path) {
+    const host = document.createElement("div");
+    host.className = "editor-host";
+    $(".editors", this.root).append(host);
+    const python_ = isPython(path);
+    const entry = { host, path };
+    entry.editor = new CodeEditor(host, {
+      canSuggest: () => python_ && store.settings.suggestions,
+      onChange: (text) => this.project.set(entry.path, text),
+      liveCheck: python_ ? liveCheck : null,
+      describe: python_ ? describe : null,
+    });
+    entry.editor.setFontSize(store.settings.codeSize);
+    entry.editor.value = this.project.files[path];
+    setupKeybar(entry.editor);
+    this.editors.set(path, entry);
+  }
+
+  // Redraw the tabs and the file list, and show the active file's editor.
+  refresh() {
+    const { project } = this;
+    for (const [path, { host }] of this.editors) {
+      if (!project.open.includes(path)) { host.remove(); this.editors.delete(path); }
+    }
+    if (!this.editors.has(project.active)) this._makeEditor(project.active);
+    for (const [path, { host }] of this.editors) host.hidden = path !== project.active;
+    $(".file-tabs", this.root).innerHTML = project.open.map((p) =>
+      `<span class="file-tab" role="tab" data-path="${escapeHtml(p)}" aria-selected="${p === project.active}" title="${escapeHtml(p)}">
+        <button class="name">${escapeHtml(p.split("/").pop())}</button>
+        <button class="close" aria-label="Close ${escapeHtml(p)}">×</button></span>`).join("");
+    $(".file-list", this.root).innerHTML = project.tree().map((r) =>
+      `<li data-path="${escapeHtml(r.path)}" class="${r.folder ? "folder" : ""}${r.path === project.active ? " active" : ""}" style="--depth:${r.depth}">
+        <button class="name">${r.folder ? "📁" : "📄"} ${escapeHtml(r.name)}</button>
+        <button data-row="rename" title="Rename or move" aria-label="Rename ${escapeHtml(r.path)}">✏️</button>
+        <button data-row="delete" title="Delete" aria-label="Delete ${escapeHtml(r.path)}">🗑</button></li>`).join("");
+  }
+
+  show(path) {
+    this.project.show(path);
+    this.refresh();
+    this.showTab("code");
+  }
+
+  _askPath(question, suggestion, current = null) {
+    const answer = prompt(question, suggestion);
+    if (answer === null) return null;
+    const path = cleanPath(answer);
+    if (path === current) return null;
+    if (!path) toast('A name can\'t contain \\ : * ? " < > |');
+    else if (this.project.taken(path)) toast(`${path} already exists.`);
+    else return path;
+    return null;
+  }
+
+  create(folder) {
+    const path = this._askPath(folder ? "New folder's name:" : "New file's name (folder/name.py puts it in a folder):",
+      folder ? "" : "new_file.py");
+    if (!path) return;
+    if (folder) { this.project.addFolder(path); this.refresh(); }
+    else { this.project.set(path, ""); this.show(path); }
+  }
+
+  rename(from) {
+    const to = this._askPath("New name:", from, from);
+    if (!to) return;
+    if (to.startsWith(from + "/")) { toast("A folder can't go inside itself."); return; }
+    this.project.rename(from, to);
+    this._reload();
+  }
+
+  remove(path) {
+    openModal("Delete", `<p>Delete <b>${escapeHtml(path)}</b>? This can't be undone.</p>`,
+      [{ label: "Cancel" }, { label: "Delete", primary: true, action: () => { this.project.remove(path); this._reload(); } }]);
+  }
+
+  // Paths changed: start the editors again from the project's files.
+  _reload() {
+    for (const { host } of this.editors.values()) host.remove();
+    this.editors.clear();
+    this.refresh();
+  }
+
+  // A file from the device, copied into the project.
+  async add(file) {
     let text;
     try {
-      if (file.size > 500_000) throw new Error("too big");
-      text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer());
+      if (file.size > MAX_FILE_BYTES) throw new Error("too big");
+      text = new TextDecoder("utf-8", { fatal: true }).decode(await file.arrayBuffer()).replace(/\r\n?/g, "\n");
     } catch {
       openModal("Open", `<p>${escapeHtml(file.name)} isn't a text file this editor can open.</p>`);
       return;
     }
-    const load = () => {
-      this.editor.value = text.replace(/\r\n?/g, "\n");
-      localStorage.setItem(PLAYGROUND_KEY, this.editor.value);
-      this.fileName = file.name;
-      this.editor.runLiveCheck();
-      this.showTab("code");
-      toast(`Opened ${file.name}`);
-    };
-    if (!this.editor.value.trim()) load();
-    else openModal("Open file", `<p>Replace the code in the Playground with <b>${escapeHtml(file.name)}</b>?
-      Save it first if you want to keep it.</p>`, [{ label: "Cancel" }, { label: "Replace", primary: true, action: load }]);
+    let path = cleanPath(file.name) || "file.py";
+    const [, stem, ext] = path.match(/^(.*?)(\.[^.]*)?$/);
+    for (let n = 2; this.project.taken(path); n++) path = `${stem}_${n}${ext || ""}`;   // never overwrite
+    this.project.set(path, text);
+    this.show(path);
+    this.editor.runLiveCheck();
+    toast(`Added ${path}`);
   }
 
   save() {
-    let name = prompt("Save as:", this.fileName || "my_program.py")?.trim();
-    if (!name) return;
-    if (!/\.py$/i.test(name)) name += ".py";
-    this.fileName = name;
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(new Blob([this.editor.value], { type: "text/x-python" }));
-    link.download = name;
+    link.href = URL.createObjectURL(new Blob([this.editor.value], { type: "text/plain" }));
+    link.download = this.project.active.split("/").pop();
     link.click();
     setTimeout(() => URL.revokeObjectURL(link.href), 1000);
   }
 
+  // What Python needs to run the active file next to the others.
+  _projectFiles() {
+    return { files: this.project.files, folders: this.project.folders, path: this.project.active };
+  }
+
+  // Files the program wrote with open(..., "w").
+  _written(files) {
+    for (const [path, text] of Object.entries(files)) {
+      this.project.set(path, text);
+      this.editors.get(path)?.editor.replaceAll(text);
+    }
+    this.refresh();
+  }
+
   step() {
-    if (!python.isBusy()) stepThrough(this.editor.value, []);
+    if (python.isBusy()) return;
+    if (!isPython(this.project.active)) { toast("Open a .py file first."); return; }
+    stepThrough(this.editor.value, [], this._projectFiles());
   }
 
   async run() {
     if (python.isBusy()) return;
+    this.showTab("output");
+    if (!isPython(this.project.active)) {
+      this.output.clear();
+      this.output.write(`${this.project.active} isn't a Python file. Open a .py file, then tap ▶ Run.\n`, "info");
+      return;
+    }
     const [run, stop, step] = ["run", "stop", "step"].map((a) => $(`[data-act="${a}"]`, this.root));
     run.hidden = true;
     stop.hidden = false;
     step.disabled = true;
-    this.showTab("output");
-    this.editor.clearErrorLine();
-    await runCode(this.editor.value, this.output, { onLine: (line) => this.editor.markErrorLine(line) });
+    const editor = this.editor;
+    editor.clearErrorLine();
+    await runCode(editor.value, this.output, {
+      project: this._projectFiles(),
+      onFiles: (files) => this._written(files),
+      onLine: (line) => editor.markErrorLine(line),
+    });
     run.hidden = false;
     stop.hidden = true;
     step.disabled = false;
-    this.editor.runLiveCheck();
+    editor.runLiveCheck();
   }
 
   leave() {

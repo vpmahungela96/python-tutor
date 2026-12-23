@@ -1,0 +1,25 @@
+id = "files-put-it-in-order-save-and-load"
+title = "Put it in order: save and load"
+unit = "Files"
+order = 9
+type = "order"
+
+explanation = '''
+Write first, read afterwards. Indented lines belong to the `with` above them.
+'''
+
+[exercise]
+task = '''
+Save two colours to a file, then print each one.
+'''
+hints = ["The import isn't needed here: start with open.", "The file must exist before you read it."]
+solution = '''
+with open("colours.txt", "w") as out:
+    out.write("red\nblue\n")
+with open("colours.txt") as source:
+    for line in source:
+        print(line.strip())
+'''
+
+[tests]
+expected_output = "red\nblue"

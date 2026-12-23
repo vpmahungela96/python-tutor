@@ -48,8 +48,9 @@ class ContentTests(unittest.TestCase):
         core = load_pack_dir(ROOT / "lessons" / "core")
         self.assertEqual([u.name for u in core.units],
                          ["First steps", "Decisions", "Repetition", "Collections", "Functions",
-                          "Working with text", "Handling errors", "More tools"])
-        self.assertGreaterEqual(len(core.lessons), 80)
+                          "Working with text", "Handling errors", "More tools",
+                          "Files", "Classes and objects", "Final project"])
+        self.assertGreaterEqual(len(core.lessons), 103)
 
 
 if __name__ == "__main__":

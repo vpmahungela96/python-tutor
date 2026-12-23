@@ -1,0 +1,21 @@
+id = "quick-check-modules"
+title = "Quick check: modules"
+unit = "Your own modules"
+order = 4
+type = "quiz"
+
+explanation = '''
+Modules and imports.
+'''
+
+[[questions]]
+question = "Where must `helper.py` be for `import helper` to find it, in a simple project?"
+choices = ["In the same folder", "On the desktop", "Anywhere"]
+answer = 1
+explain = "Python looks next to the file being run."
+
+[[questions]]
+question = "Why not name your file `random.py`?"
+choices = ["It hides Python's own random module", "It is too long", "It can't be saved"]
+answer = 1
+explain = "Your file would be imported instead."

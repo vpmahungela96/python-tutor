@@ -1,0 +1,35 @@
+id = "newton-s-second-law-on-a-slope"
+title = "Newton's second law on a slope"
+unit = "Maths and science"
+order = 2
+
+explanation = '''
+For a block on a **frictionless** slope, the component of gravity along the slope is mg sin θ, so a = g sin θ.
+
+`math.sin` needs radians: use `math.radians(angle)`.
+'''
+
+[exercise]
+task = '''
+Write `slope_acceleration(angle)` for an angle in degrees, with g = 9.8, rounded to 2 decimals.
+'''
+starter_code = '''
+def slope_acceleration(angle):
+    pass
+'''
+hints = ["import math", "round(9.8 * math.sin(math.radians(angle)), 2)"]
+solution = '''
+import math
+
+def slope_acceleration(angle):
+    return round(9.8 * math.sin(math.radians(angle)), 2)
+'''
+
+[tests]
+function = "slope_acceleration"
+cases = [
+  { args = [30], expect = 4.9 },
+  { args = [0], expect = 0 },
+  { args = [90], expect = 9.8 },
+]
+must_use = ["def"]

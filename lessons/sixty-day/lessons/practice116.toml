@@ -1,0 +1,28 @@
+id = "practice-order-a-safe-input-loop"
+title = "Practice: order a safe input loop"
+unit = "Capstone"
+order = 116
+type = "order"
+
+explanation = '''
+A reusable pattern for your capstone.
+'''
+
+[exercise]
+task = '''
+Keep asking until the input is a whole number, then print double. The test types `abc` and then `6`.
+'''
+hints = ["while True comes first.", "break only after the conversion works."]
+solution = '''
+while True:
+    try:
+        n = int(input("Number: "))
+        break
+    except ValueError:
+        print("Try again")
+print(n * 2)
+'''
+
+[tests]
+inputs = ["abc", "6"]
+expected_output = "Number: abc\nTry again\nNumber: 6\n12"

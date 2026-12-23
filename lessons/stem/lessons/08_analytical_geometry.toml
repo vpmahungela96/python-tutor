@@ -1,0 +1,30 @@
+id = "analytical-geometry"
+title = "Analytical geometry"
+unit = "Maths and science"
+order = 8
+
+explanation = '''
+Gradient m = (y₂ − y₁)/(x₂ − x₁). Distance = √((x₂−x₁)² + (y₂−y₁)²).
+'''
+
+[exercise]
+task = '''
+Write `line(p, q)` for two points `[x, y]` with different x values. Return `[gradient, distance]`, rounded to 2 decimals.
+'''
+starter_code = '''
+def line(p, q):
+    pass
+'''
+hints = ["dx = q[0] - p[0]", "distance = (dx*dx + dy*dy) ** 0.5"]
+solution = '''
+def line(p, q):
+    dx, dy = q[0] - p[0], q[1] - p[1]
+    return [round(dy / dx, 2), round((dx * dx + dy * dy) ** 0.5, 2)]
+'''
+
+[tests]
+function = "line"
+cases = [
+  { args = [[0, 0], [3, 4]], expect = [1.33, 5] },
+  { args = [[1, 5], [4, 5]], expect = [0, 3] },
+]

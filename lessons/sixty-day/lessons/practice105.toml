@@ -1,0 +1,36 @@
+id = "practice-fix-the-shared-default"
+title = "Practice: fix the shared default"
+unit = "Data Structures and Functions"
+order = 105
+type = "fix"
+
+explanation = '''
+A default list is created **once** and shared between calls.
+'''
+
+[exercise]
+task = '''
+`add(item)` should start a new list each time when none is given. Fix it.
+'''
+starter_code = '''
+def add(item, basket=[]):
+    basket.append(item)
+    return basket
+
+print(add('a'))
+print(add('b'))
+'''
+hints = ["Use basket=None.", "if basket is None: basket = []"]
+solution = '''
+def add(item, basket=None):
+    if basket is None:
+        basket = []
+    basket.append(item)
+    return basket
+
+print(add('a'))
+print(add('b'))
+'''
+
+[tests]
+expected_output = "['a']\n['b']"

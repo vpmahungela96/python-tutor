@@ -1,0 +1,27 @@
+id = "practice-practical-python-quiz"
+title = "Practice: practical Python quiz"
+unit = "Files and Practical Python"
+order = 109
+type = "quiz"
+
+explanation = '''
+Days 29 to 40.
+'''
+
+[[questions]]
+question = "Why use a virtual environment?"
+choices = ["To keep each project's packages apart", "To make code faster", "To hide code"]
+answer = 1
+explain = "Each project gets its own packages."
+
+[[questions]]
+question = "What does `assert` do when the condition is false?"
+choices = ["Nothing", "Raises AssertionError", "Prints False"]
+answer = 2
+explain = "That is how simple tests fail."
+
+[[questions]]
+question = "In a regular expression, `\\d` matches…"
+choices = ["a digit", "a dash", "any word"]
+answer = 1
+explain = "d for digit."

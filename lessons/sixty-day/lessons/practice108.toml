@@ -1,0 +1,36 @@
+id = "practice-fix-the-file-total"
+title = "Practice: fix the file total"
+unit = "Files and Practical Python"
+order = 108
+type = "fix"
+
+explanation = '''
+Lines from a file are text.
+'''
+
+[exercise]
+task = '''
+This should print `30`. It has **two** bugs.
+'''
+starter_code = '''
+with open("n.txt", "w") as f:
+    f.write("10\n20\n")
+total = ""
+with open("n.txt") as f:
+    for line in f:
+        total += line
+print(total)
+'''
+hints = ["Start the total at 0.", "Use int(line)."]
+solution = '''
+with open("n.txt", "w") as f:
+    f.write("10\n20\n")
+total = 0
+with open("n.txt") as f:
+    for line in f:
+        total += int(line)
+print(total)
+'''
+
+[tests]
+expected_output = "30"

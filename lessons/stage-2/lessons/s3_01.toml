@@ -1,0 +1,44 @@
+id = "building-html"
+title = "Building HTML"
+unit = "Web pages with Flask"
+order = 1
+
+explanation = '''
+A web page is text written in **HTML**: `<h1>` is a heading, `<p>` a paragraph.
+
+In a real Flask app (install `flask`, run it on your computer):
+
+```python
+from flask import Flask
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "<h1>Hello</h1>"
+
+app.run()
+```
+
+Here you practise the part you write: functions that **return the page**.
+'''
+
+[exercise]
+task = '''
+Write `page(title)` returning `<h1>title</h1>`.
+'''
+starter_code = '''
+def page(title):
+    pass
+'''
+hints = ["Use an f-string.", "return f\"<h1>{title}</h1>\""]
+solution = '''
+def page(title):
+    return f"<h1>{title}</h1>"
+'''
+
+[tests]
+function = "page"
+cases = [
+  { args = ["Home"], expect = "<h1>Home</h1>" },
+  { args = ["Marks"], expect = "<h1>Marks</h1>" },
+]

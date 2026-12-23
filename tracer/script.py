@@ -103,6 +103,11 @@ def global_trace(frame, event, arg):
 
 
 def main():
+    if FOLDER:                # a saved file: let it import and open its neighbours
+        import os
+        sys.path.insert(0, FOLDER)
+        sys.dont_write_bytecode = True
+        os.chdir(FOLDER)
     builtins.input = fake_input
     real_stdout = sys.stdout
     sys.stdout = out
@@ -146,9 +151,11 @@ main()
 '''
 
 
-def build_trace_script(code: str, inputs: list[str], token: str, max_steps: int) -> str:
+def build_trace_script(code: str, inputs: list[str], token: str, max_steps: int,
+                       folder: str | None = None) -> str:
     header = (f"CODE = {json.dumps(code)}\n"
               f"INPUTS = {json.dumps(list(inputs))}\n"
               f"TOKEN = {json.dumps(token)}\n"
-              f"MAX_STEPS = {int(max_steps)}\n")
+              f"MAX_STEPS = {int(max_steps)}\n"
+              f"FOLDER = {folder!r}\n")
     return header + inspect.getsource(user_traceback) + TRACE_BODY

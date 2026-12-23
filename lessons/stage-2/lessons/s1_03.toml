@@ -1,0 +1,29 @@
+id = "splitting-a-program"
+title = "Splitting a program"
+unit = "Your own modules"
+order = 3
+
+explanation = '''
+Put **logic** in one place and **printing** in another. Functions that return values are easy to reuse and test.
+'''
+
+[exercise]
+task = '''
+Write `vat(amount)` returning the amount plus 15%, rounded to 2 decimals.
+'''
+starter_code = '''
+def vat(amount):
+    pass
+'''
+hints = ["Multiply by 1.15.", "Use round(x, 2)."]
+solution = '''
+def vat(amount):
+    return round(amount * 1.15, 2)
+'''
+
+[tests]
+function = "vat"
+cases = [
+  { args = [100], expect = 115 },
+  { args = [19.99], expect = 22.99 },
+]

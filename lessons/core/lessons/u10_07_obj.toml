@@ -1,0 +1,46 @@
+id = "obj-inheritance"
+title = "Inheritance"
+unit = "Classes and objects"
+order = 7
+
+explanation = '''
+A class can **inherit** from another and replace some methods.
+
+```python
+class Cat(Animal):
+    def sound(self):
+        return "Meow"
+```
+'''
+
+[exercise]
+task = '''
+Make `Square` inherit from `Shape` and give it `area()`. The last line should print `Square: 9`.
+'''
+starter_code = '''
+class Shape:
+    def describe(self):
+        return f"{type(self).__name__}: {self.area()}"
+
+# class Square here
+
+print(Square(3).describe())
+'''
+hints = ["class Square(Shape):", "Save the side in __init__."]
+solution = '''
+class Shape:
+    def describe(self):
+        return f"{type(self).__name__}: {self.area()}"
+
+class Square(Shape):
+    def __init__(self, side):
+        self.side = side
+
+    def area(self):
+        return self.side * self.side
+
+print(Square(3).describe())
+'''
+
+[tests]
+expected_output = "Square: 9"

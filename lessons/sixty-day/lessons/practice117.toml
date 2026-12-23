@@ -1,0 +1,35 @@
+id = "practice-fix-the-menu"
+title = "Practice: fix the menu"
+unit = "Capstone"
+order = 117
+type = "fix"
+
+explanation = '''
+Check that a program can always **end**.
+'''
+
+[exercise]
+task = '''
+Typing `q` should print `Bye`. Fix the bug.
+'''
+starter_code = '''
+while True:
+    choice = input("> ")
+    if choice == "q":
+        continue
+    print("Unknown")
+print("Bye")
+'''
+hints = ["continue starts the loop again.", "Use break."]
+solution = '''
+while True:
+    choice = input("> ")
+    if choice == "q":
+        break
+    print("Unknown")
+print("Bye")
+'''
+
+[tests]
+inputs = ["x", "q"]
+expected_output = "> x\nUnknown\n> q\nBye"

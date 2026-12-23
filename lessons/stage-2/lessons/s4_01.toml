@@ -1,0 +1,42 @@
+id = "what-a-button-does"
+title = "What a button does"
+unit = "Desktop windows with tkinter"
+order = 1
+
+explanation = '''
+A window has **widgets**. A button calls a function when clicked. Keep the calculation in its own function.
+
+Windows apps use `tkinter` (run this in your Playground on a computer; it doesn't run in a browser):
+
+```python
+import tkinter as tk
+window = tk.Tk()
+label = tk.Label(window, text="Hello")
+label.pack()
+tk.Button(window, text="Go", command=lambda: label.config(text="Clicked")).pack()
+window.mainloop()
+```
+'''
+
+[exercise]
+task = '''
+Write `on_click(count)` that returns the label text, e.g. `Clicked 1 time` or `Clicked 3 times`.
+'''
+starter_code = '''
+def on_click(count):
+    pass
+'''
+hints = ["Use 'time' only when count is 1.", "An if, or a conditional expression."]
+solution = '''
+def on_click(count):
+    word = "time" if count == 1 else "times"
+    return f"Clicked {count} {word}"
+'''
+
+[tests]
+function = "on_click"
+cases = [
+  { args = [1], expect = "Clicked 1 time" },
+  { args = [3], expect = "Clicked 3 times" },
+  { args = [0], expect = "Clicked 0 times" },
+]

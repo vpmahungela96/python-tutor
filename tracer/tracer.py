@@ -95,12 +95,12 @@ class Tracer(QObject):
     def is_busy(self) -> bool:
         return self._runner.is_running()
 
-    def trace(self, code: str, inputs: list[str]) -> None:
+    def trace(self, code: str, inputs: list[str], folder: str | None = None) -> None:
         if self.is_busy():
             return
         self._out.clear()
         self._token = new_token()
-        self._runner.run(build_trace_script(code, inputs, self._token, MAX_STEPS))
+        self._runner.run(build_trace_script(code, inputs, self._token, MAX_STEPS, folder))
 
     def stop(self) -> None:
         self._runner.stop()

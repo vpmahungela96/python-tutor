@@ -1,0 +1,27 @@
+id = "practice-collections-quiz"
+title = "Practice: collections quiz"
+unit = "Data Structures and Functions"
+order = 106
+type = "quiz"
+
+explanation = '''
+Days 15 to 28.
+'''
+
+[[questions]]
+question = "Which can't be changed?"
+choices = ["list", "tuple", "dict"]
+answer = 2
+explain = "Tuples are immutable."
+
+[[questions]]
+question = "What does `*args` collect?"
+choices = ["Extra positional arguments", "Keyword arguments", "Errors"]
+answer = 1
+explain = "**kwargs collects keyword arguments."
+
+[[questions]]
+question = "What does `d.get(\"x\", 0)` give if \"x\" is missing?"
+choices = ["An error", "None", "0"]
+answer = 3
+explain = "The second value is the fallback."

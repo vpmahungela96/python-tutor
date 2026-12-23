@@ -1,0 +1,23 @@
+id = "practice-predict-types"
+title = "Practice: predict types"
+unit = "Foundations"
+order = 101
+type = "predict"
+
+explanation = '''
+Text and numbers behave differently.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+a = "4"
+b = 2
+print(a * b)
+print(int(a) * b)
+print(17 // 5, 17 % 5)
+'''
+hints = ["Text times 2 repeats the text.", "// is whole division, % the remainder."]
+
+[tests]
+expected_output = "44\n8\n3 2"

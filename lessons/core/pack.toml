@@ -1,7 +1,7 @@
 id = "core"
 name = "Python Basics"
 author = "Python Tutor"
-version = "1.1"
-description = "The built-in beginner course: from your first print() to your own functions, then working with text, handling errors and more tools."
+version = "1.2"
+description = "The built-in beginner course: from your first print() to your own functions, then working with text, handling errors more tools, files, classes and a final project."
 units = ["First steps", "Decisions", "Repetition", "Collections", "Functions",
-         "Working with text", "Handling errors", "More tools"]
+         "Working with text", "Handling errors", "More tools", "Files", "Classes and objects", "Final project"]

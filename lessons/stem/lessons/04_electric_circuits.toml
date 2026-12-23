@@ -1,0 +1,32 @@
+id = "electric-circuits"
+title = "Electric circuits"
+unit = "Maths and science"
+order = 4
+
+explanation = '''
+In **series**, R = R₁ + R₂ + …
+
+In **parallel**, 1/R = 1/R₁ + 1/R₂ + …
+'''
+
+[exercise]
+task = '''
+Write `parallel(resistors)` that returns the total resistance of a list in parallel, rounded to 2 decimals.
+'''
+starter_code = '''
+def parallel(resistors):
+    pass
+'''
+hints = ["Add up 1/r for each resistor.", "The answer is 1 divided by that sum."]
+solution = '''
+def parallel(resistors):
+    return round(1 / sum(1 / r for r in resistors), 2)
+'''
+
+[tests]
+function = "parallel"
+cases = [
+  { args = [[6, 3]], expect = 2 },
+  { args = [[10, 10, 10]], expect = 3.33 },
+]
+must_use = ["def"]

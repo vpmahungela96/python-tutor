@@ -243,6 +243,12 @@ async function loadImports(code) {
   }
 }
 
+// The .py files of the project other than the one being run (that one is the code itself).
+function projectSources(project) {
+  return Object.entries(project?.files || {})
+    .filter(([path]) => path !== project.path && /\.pyw?$/i.test(path)).map(([, text]) => text);
+}
+
 function send(text, kind) {
   postMessage({ type: "out", text, kind });
 }
@@ -272,8 +278,15 @@ self.onmessage = async (event) => {
     } else if (msg.type === "run") {
       if (shared) shared.interrupt[0] = 0;
       queuedInputs = [...(msg.inputs || [])];
-      await loadImports(msg.code);
-      const status = bridge.run(msg.code, send, readLine);
+      // Other files of the project may import NumPy or matplotlib too.
+      for (const source of [msg.code, ...projectSources(msg.project)]) await loadImports(source);
+      if (msg.project) bridge.open_project(JSON.stringify(msg.project));
+      let status;
+      try {
+        status = bridge.run(msg.code, send, readLine);
+      } finally {
+        if (msg.project) postMessage({ type: "files", files: JSON.parse(bridge.close_project()) });
+      }
       postMessage({ type: "result", id: msg.id, value: status });
     }
   } catch (err) {

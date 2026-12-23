@@ -1,0 +1,38 @@
+id = "obj-fix-the-bug-forgetting-self"
+title = "Fix the bug: forgetting self"
+unit = "Classes and objects"
+order = 9
+type = "fix"
+
+explanation = '''
+Inside a method, the object's data is reached through `self`.
+'''
+
+[exercise]
+task = '''
+This should print `Hi, Mo`. It has **two** bugs.
+'''
+starter_code = '''
+class Greeter:
+    def __init__(self, name):
+        name = name
+
+    def greet():
+        print("Hi,", self.name)
+
+Greeter("Mo").greet()
+'''
+hints = ["__init__ must store on self.", "Every method needs self as its first parameter."]
+solution = '''
+class Greeter:
+    def __init__(self, name):
+        self.name = name
+
+    def greet(self):
+        print("Hi,", self.name)
+
+Greeter("Mo").greet()
+'''
+
+[tests]
+expected_output = "Hi, Mo"

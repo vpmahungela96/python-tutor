@@ -1,0 +1,33 @@
+id = "never-trust-input"
+title = "Never trust input"
+unit = "Web pages with Flask"
+order = 4
+
+explanation = '''
+Text from a visitor could contain HTML or scripts. `html.escape` makes it harmless.
+'''
+
+[exercise]
+task = '''
+Write `comment(text)` returning the escaped text inside `<p>`.
+'''
+starter_code = '''
+import html
+
+def comment(text):
+    pass
+'''
+hints = ["html.escape(text)", "f\"<p>{...}</p>\""]
+solution = '''
+import html
+
+def comment(text):
+    return f"<p>{html.escape(text)}</p>"
+'''
+
+[tests]
+function = "comment"
+cases = [
+  { args = ["Hi"], expect = "<p>Hi</p>" },
+  { args = ["<b>x</b>"], expect = "<p>&lt;b&gt;x&lt;/b&gt;</p>" },
+]

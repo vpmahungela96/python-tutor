@@ -1,0 +1,31 @@
+id = "obj-predict-two-counters"
+title = "Predict: two counters"
+unit = "Classes and objects"
+order = 8
+type = "predict"
+
+explanation = '''
+Each object has its **own** data.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+class Counter:
+    def __init__(self):
+        self.n = 0
+
+    def click(self):
+        self.n += 1
+
+a = Counter()
+b = Counter()
+a.click()
+a.click()
+b.click()
+print(a.n, b.n)
+'''
+hints = ["a and b are separate.", "Count the clicks on each."]
+
+[tests]
+expected_output = "2 1"

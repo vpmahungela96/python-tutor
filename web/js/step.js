@@ -10,7 +10,7 @@ import { escapeHtml, highlightLines } from "./highlight.js";
 const PLAY_INTERVAL_MS = 800;
 const $ = (sel, root) => root.querySelector(sel);
 
-export async function openStepView(code, defaultInputs, { openModal, askForInputs, codeSize = 14 }) {
+export async function openStepView(code, defaultInputs, { openModal, askForInputs, codeSize = 14, project = null }) {
   if (!code.trim() || python.isBusy()) return;
   let inputs = [];
   if (/\binput\s*\(/.test(code)) {
@@ -21,11 +21,12 @@ export async function openStepView(code, defaultInputs, { openModal, askForInput
     });
     if (inputs === null) return;
   }
-  new StepView(code, inputs, openModal, codeSize);
+  new StepView(code, inputs, openModal, codeSize, project);
 }
 
 class StepView {
-  constructor(code, inputs, openModal, codeSize) {
+  constructor(code, inputs, openModal, codeSize, project) {
+    this.project = project;
     this.code = code;
     this.trace = null;
     this.index = 0;
@@ -88,7 +89,7 @@ class StepView {
   async _load(code, inputs) {
     let trace;
     try {
-      trace = await python.call("trace", code, inputs);
+      trace = await python.call("trace", code, inputs, this.project ? JSON.stringify(this.project) : "");
     } catch (err) {
       trace = { failed: "The program couldn't be traced. " + err.message };
     }

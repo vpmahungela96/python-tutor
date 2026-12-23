@@ -1,0 +1,26 @@
+id = "practice-predict-class-attributes"
+title = "Practice: predict class attributes"
+unit = "Object-Oriented Programming"
+order = 110
+type = "predict"
+
+explanation = '''
+A class attribute is shared until an object gets its own.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+class Box:
+    size = 1
+
+a = Box()
+b = Box()
+Box.size = 5
+a.size = 9
+print(a.size, b.size, Box.size)
+'''
+hints = ["b has no size of its own.", "a got its own."]
+
+[tests]
+expected_output = "9 5 5"

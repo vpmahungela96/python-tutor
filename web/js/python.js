@@ -66,6 +66,7 @@ class PythonWorker {
       case "progress": this.onProgress(msg.text); break;
       case "ready": this.data = msg.data; resolveReady(msg.data); break;
       case "out": this.handlers.onOutput?.(msg.text, msg.kind); break;
+      case "files": this.handlers.onFiles?.(msg.files); break;      // written by the program
       case "loading":                      // downloading NumPy or matplotlib: not part of the time limit
         if (this.busy) clearTimeout(this.busy.timer);
         this.onLoading(msg.text);
@@ -174,7 +175,8 @@ class PythonWorker {
     await this.ready;
     this.handlers = handlers;
     const { reason, value } = await this._send(
-      { type: "run", code, inputs: handlers.inputs || [] }, handlers.timeLimit ?? RUN_TIME_LIMIT_S);
+      { type: "run", code, inputs: handlers.inputs || [], project: handlers.project || null },
+      handlers.timeLimit ?? RUN_TIME_LIMIT_S);
     return reason || value;
   }
 

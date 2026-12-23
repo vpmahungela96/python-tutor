@@ -1,0 +1,27 @@
+id = "practice-finishing-a-project"
+title = "Practice: finishing a project"
+unit = "Capstone"
+order = 118
+type = "quiz"
+
+explanation = '''
+Good habits.
+'''
+
+[[questions]]
+question = "What should you build first?"
+choices = ["The smallest working version", "Every feature", "The colours"]
+answer = 1
+explain = "Get it working, then grow it."
+
+[[questions]]
+question = "A README explains…"
+choices = ["what the project does and how to run it", "your password", "Python"]
+answer = 1
+explain = "It is the front page of a project."
+
+[[questions]]
+question = "When should you test?"
+choices = ["Only at the end", "After each small change", "Never"]
+answer = 2
+explain = "Bugs are easiest to find early."

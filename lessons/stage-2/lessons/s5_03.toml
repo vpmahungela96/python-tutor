@@ -1,0 +1,21 @@
+id = "keeping-secrets-out"
+title = "Keeping secrets out"
+unit = "Git and GitHub"
+order = 3
+type = "quiz"
+
+explanation = '''
+Some files must never be uploaded.
+'''
+
+[[questions]]
+question = "What does `.gitignore` do?"
+choices = ["Lists files Git should skip", "Deletes files", "Hides GitHub"]
+answer = 1
+explain = "Put passwords and keys there."
+
+[[questions]]
+question = "You pushed a password by mistake. What first?"
+choices = ["Change the password", "Just delete the file", "Nothing"]
+answer = 1
+explain = "Old commits still hold it, so change it at once."

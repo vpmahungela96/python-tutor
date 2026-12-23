@@ -1,0 +1,39 @@
+id = "files-saving-data-as-json"
+title = "Saving data as JSON"
+unit = "Files"
+order = 6
+
+explanation = '''
+**JSON** saves lists and dictionaries so you can load them back unchanged.
+
+```python
+import json
+with open("d.json", "w") as f:
+    json.dump({"score": 5}, f)
+with open("d.json") as f:
+    data = json.load(f)
+```
+'''
+
+[exercise]
+task = '''
+Save the dictionary to `scores.json`, load it again and print Sam's score.
+'''
+starter_code = '''
+scores = {"Ana": 14, "Sam": 17}
+# save, load, print
+'''
+hints = ["json.dump writes, json.load reads.", "The loaded value is a dictionary again."]
+solution = '''
+import json
+scores = {"Ana": 14, "Sam": 17}
+with open("scores.json", "w") as f:
+    json.dump(scores, f)
+with open("scores.json") as f:
+    loaded = json.load(f)
+print(loaded["Sam"])
+'''
+
+[tests]
+expected_output = "17"
+must_use = ["dump", "load"]

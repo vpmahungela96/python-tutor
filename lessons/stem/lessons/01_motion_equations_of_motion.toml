@@ -1,0 +1,37 @@
+id = "motion-equations-of-motion"
+title = "Motion: equations of motion"
+unit = "Maths and science"
+order = 1
+
+explanation = '''
+For constant acceleration:
+
+- v = u + at
+- s = ut + ½at²
+
+Take one direction as positive and keep to it.
+'''
+
+[exercise]
+task = '''
+Write `motion(u, a, t)` that returns `[v, s]`, each rounded to 2 decimals.
+'''
+starter_code = '''
+def motion(u, a, t):
+    pass
+'''
+hints = ["v = u + a * t", "s = u * t + 0.5 * a * t ** 2"]
+solution = '''
+def motion(u, a, t):
+    v = u + a * t
+    s = u * t + 0.5 * a * t ** 2
+    return [round(v, 2), round(s, 2)]
+'''
+
+[tests]
+function = "motion"
+cases = [
+  { args = [0, 9.8, 2], expect = [19.6, 19.6] },
+  { args = [20, -5, 4], expect = [0, 40] },
+]
+must_use = ["def"]

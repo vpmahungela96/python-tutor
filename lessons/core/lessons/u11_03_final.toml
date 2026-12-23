@@ -1,0 +1,34 @@
+id = "final-mark-book-the-report"
+title = "Mark book: the report"
+unit = "Final project"
+order = 3
+
+explanation = '''
+Step 3: turn marks into a report, best first.
+'''
+
+[exercise]
+task = '''
+Write `report(marks)` that returns a list such as `["Ben 75 pass", "Ann 20 fail"]`, highest mark first. 30 or more is a pass.
+'''
+starter_code = '''
+def report(marks):
+    pass
+'''
+hints = ["sorted(marks, key=marks.get, reverse=True)", "\"pass\" if marks[name] >= 30 else \"fail\""]
+solution = '''
+def report(marks):
+    lines = []
+    for name in sorted(marks, key=marks.get, reverse=True):
+        result = "pass" if marks[name] >= 30 else "fail"
+        lines.append(f"{name} {marks[name]} {result}")
+    return lines
+'''
+
+[tests]
+function = "report"
+cases = [
+  { args = [{ "Ann" = 20, "Ben" = 75 }], expect = ["Ben 75 pass", "Ann 20 fail"] },
+  { args = [{  }], expect = [] },
+  { args = [{ "Zed" = 30 }], expect = ["Zed 30 pass"] },
+]

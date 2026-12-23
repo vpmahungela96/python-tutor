@@ -1,0 +1,34 @@
+id = "files-writing-a-file"
+title = "Writing a file"
+unit = "Files"
+order = 1
+
+explanation = '''
+A **file** keeps data after the program ends. `open(name, "w")` opens a file for **writing** (it replaces what was there). `with` closes it for you.
+
+```python
+with open("note.txt", "w") as f:
+    f.write("Hello\n")
+```
+
+`\n` starts a new line.
+'''
+
+[exercise]
+task = '''
+Write `Python is fun` into `message.txt`. Then read the file and print what is in it.
+'''
+starter_code = '''
+# write the file, then read it
+'''
+hints = ["Open with \"w\" to write and \"r\" to read.", "f.read() gives the whole file as text."]
+solution = '''
+with open("message.txt", "w") as f:
+    f.write("Python is fun\n")
+with open("message.txt") as f:
+    print(f.read().strip())
+'''
+
+[tests]
+expected_output = "Python is fun"
+must_use = ["open", "write", "read"]

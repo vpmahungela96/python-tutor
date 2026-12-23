@@ -1,0 +1,43 @@
+id = "making-a-module"
+title = "Making a module"
+unit = "Your own modules"
+order = 1
+
+explanation = '''
+A **module** is just a `.py` file that other files import. In the Playground you make it in a second **tab** of your project folder. Here your program writes the file first.
+
+```python
+# tools.py
+def double(n):
+    return n * 2
+
+# main.py
+import tools
+print(tools.double(4))
+```
+'''
+
+[exercise]
+task = '''
+The starter code writes `shapes.py`. Import its `area` function and print `area(3, 4)`.
+'''
+starter_code = '''
+import sys
+sys.path.append(".")      # let Python look in this folder
+with open("shapes.py", "w") as f:
+    f.write("def area(w, h):\n    return w * h\n")
+
+# import and use it
+'''
+hints = ["from shapes import area", "Then print(area(3, 4))."]
+solution = '''
+import sys
+sys.path.append(".")      # let Python look in this folder
+with open("shapes.py", "w") as f:
+    f.write("def area(w, h):\n    return w * h\n")
+from shapes import area
+print(area(3, 4))
+'''
+
+[tests]
+expected_output = "12"

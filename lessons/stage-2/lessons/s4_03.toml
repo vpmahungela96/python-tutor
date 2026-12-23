@@ -1,0 +1,39 @@
+id = "remembering-state"
+title = "Remembering state"
+unit = "Desktop windows with tkinter"
+order = 3
+
+explanation = '''
+Apps remember things between clicks. A class is a tidy way.
+'''
+
+[exercise]
+task = '''
+Make `TodoList` with `add(task)` (ignore blank text) and `count()`. Add `read`, a blank, and `mark`, then print the count.
+'''
+starter_code = '''
+class TodoList:
+    def __init__(self):
+        self.tasks = []
+'''
+hints = ["task.strip() is empty for blank text.", "len(self.tasks)"]
+solution = '''
+class TodoList:
+    def __init__(self):
+        self.tasks = []
+
+    def add(self, task):
+        if task.strip():
+            self.tasks.append(task.strip())
+
+    def count(self):
+        return len(self.tasks)
+
+t = TodoList()
+for x in ["read", "  ", "mark"]:
+    t.add(x)
+print(t.count())
+'''
+
+[tests]
+expected_output = "2"

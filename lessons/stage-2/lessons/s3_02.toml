@@ -1,0 +1,30 @@
+id = "lists-on-a-page"
+title = "Lists on a page"
+unit = "Web pages with Flask"
+order = 2
+
+explanation = '''
+`<ul>` is a list and each `<li>` is one item.
+'''
+
+[exercise]
+task = '''
+Write `html_list(items)` returning the whole list on one line.
+'''
+starter_code = '''
+def html_list(items):
+    pass
+'''
+hints = ["Make each <li> and join them.", "\"\".join(f\"<li>{x}</li>\" for x in items)"]
+solution = '''
+def html_list(items):
+    inner = "".join(f"<li>{x}</li>" for x in items)
+    return f"<ul>{inner}</ul>"
+'''
+
+[tests]
+function = "html_list"
+cases = [
+  { args = [["a", "b"]], expect = "<ul><li>a</li><li>b</li></ul>" },
+  { args = [[]], expect = "<ul></ul>" },
+]

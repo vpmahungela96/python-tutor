@@ -1,0 +1,33 @@
+id = "sequences-and-series"
+title = "Sequences and series"
+unit = "Maths and science"
+order = 7
+
+explanation = '''
+Arithmetic series: Sₙ = n/2 [2a + (n − 1)d]. Here you will check the formula with a loop.
+'''
+
+[exercise]
+task = '''
+Write `series_sum(a, d, n)` using a **for loop**, adding the first n terms.
+'''
+starter_code = '''
+def series_sum(a, d, n):
+    pass
+'''
+hints = ["The terms are a, a+d, a+2d, …", "Term number i is a + i*d for i in range(n)."]
+solution = '''
+def series_sum(a, d, n):
+    total = 0
+    for i in range(n):
+        total += a + i * d
+    return total
+'''
+
+[tests]
+function = "series_sum"
+cases = [
+  { args = [2, 3, 5], expect = 40 },
+  { args = [1, 1, 100], expect = 5050 },
+]
+must_use = ["for"]

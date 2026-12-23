@@ -1,0 +1,39 @@
+id = "files-reading-line-by-line"
+title = "Reading line by line"
+unit = "Files"
+order = 2
+
+explanation = '''
+Looping over a file gives one **line** at a time. Each line ends with `\n`, so use `.strip()` to remove it.
+
+```python
+with open("names.txt") as f:
+    for line in f:
+        print(line.strip())
+```
+'''
+
+[exercise]
+task = '''
+The starter code makes `marks.txt`. Read it line by line and print the **total** of the marks.
+'''
+starter_code = '''
+with open("marks.txt", "w") as f:
+    f.write("67\n82\n45\n")
+
+# add up the marks
+'''
+hints = ["Start with total = 0.", "int(line) turns a line into a number."]
+solution = '''
+with open("marks.txt", "w") as f:
+    f.write("67\n82\n45\n")
+total = 0
+with open("marks.txt") as f:
+    for line in f:
+        total += int(line)
+print(total)
+'''
+
+[tests]
+expected_output = "194"
+must_use = ["for", "open"]

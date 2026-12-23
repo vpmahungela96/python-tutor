@@ -59,16 +59,26 @@ class CodeRunner(QObject):
     def is_running(self) -> bool:
         return self._process is not None and self._process.state() != QProcess.NotRunning
 
-    def run(self, code: str) -> None:
+    def run(self, code: str, path: Path | None = None) -> None:
+        """Run code. With a path (a saved file), run that file from its folder, so it
+        can import the files next to it and open them by name."""
         if self.is_running():
             return
 
         # Looked up on every run: installing a first package changes it.
         self.python_exe = self._fixed_python or default_python()
 
-        self._temp_dir = Path(tempfile.mkdtemp(prefix="pytutor_"))
-        script = self._temp_dir / "main.py"
-        script.write_text(code, encoding="utf-8")
+        if path is None:
+            self._temp_dir = Path(tempfile.mkdtemp(prefix="pytutor_"))
+            script, folder = self._temp_dir / "main.py", self._temp_dir
+            script.write_text(code, encoding="utf-8")
+            options = ["-I"]
+        else:
+            script = Path(path).resolve()
+            folder = script.parent
+            # Not -I: that would stop the file importing its neighbours.
+            # -B: no __pycache__ folders in the learner's project.
+            options = ["-E", "-s", "-B"]
         # Tracebacks name this temporary file; show learners "your code" instead.
         self._script_ref = f'File "{script}"'
 
@@ -77,7 +87,7 @@ class CodeRunner(QObject):
         self._err_decoder = codecs.getincrementaldecoder("utf-8")(errors="replace")
 
         proc = QProcess(self)
-        proc.setWorkingDirectory(str(self._temp_dir))
+        proc.setWorkingDirectory(str(folder))
         proc.readyReadStandardOutput.connect(self._read_stdout)
         proc.readyReadStandardError.connect(self._read_stderr)
         proc.finished.connect(self._on_finished)
@@ -87,7 +97,7 @@ class CodeRunner(QObject):
         # -I  isolated: ignore user site-packages and PYTHON* settings
         # -u  unbuffered: print() output shows up immediately
         # -X utf8: consistent text encoding on Windows
-        proc.start(self.python_exe, ["-I", "-u", "-X", "utf8", str(script)])
+        proc.start(self.python_exe, [*options, "-u", "-X", "utf8", str(script)])
         self._restart_timer()
         self.started.emit()
 

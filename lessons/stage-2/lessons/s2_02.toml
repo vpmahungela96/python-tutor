@@ -1,0 +1,35 @@
+id = "safe-values-with"
+title = "Safe values with ?"
+unit = "Databases with SQLite"
+order = 2
+
+explanation = '''
+Never build SQL from input with f-strings. Use `?` and pass the values separately, so input can't change your command.
+
+```python
+db.execute("INSERT INTO pet VALUES (?, ?)", (name, age))
+```
+'''
+
+[exercise]
+task = '''
+Insert all three learners using `?`, then print how many rows there are.
+'''
+starter_code = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE learner (name TEXT, mark INTEGER)")
+people = [("Ann", 45), ("O'Neil", 80), ("Zed", 28)]
+'''
+hints = ["db.executemany(sql, people)", "SELECT COUNT(*) then .fetchone()[0]"]
+solution = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE learner (name TEXT, mark INTEGER)")
+people = [("Ann", 45), ("O'Neil", 80), ("Zed", 28)]
+db.executemany("INSERT INTO learner VALUES (?, ?)", people)
+print(db.execute("SELECT COUNT(*) FROM learner").fetchone()[0])
+'''
+
+[tests]
+expected_output = "3"

@@ -1,0 +1,27 @@
+id = "practice-oop-quiz"
+title = "Practice: OOP quiz"
+unit = "Object-Oriented Programming"
+order = 112
+type = "quiz"
+
+explanation = '''
+Days 41 to 48.
+'''
+
+[[questions]]
+question = "What does `@property` allow?"
+choices = ["Calling a method like an attribute", "Making a class private", "Copying objects"]
+answer = 1
+explain = "No brackets needed."
+
+[[questions]]
+question = "What does `@dataclass` write for you?"
+choices = ["__init__ and more", "A database", "Tests"]
+answer = 1
+explain = "It writes __init__, __repr__ and __eq__."
+
+[[questions]]
+question = "Polymorphism means…"
+choices = ["many classes, same method name", "many files", "many loops"]
+answer = 1
+explain = "Each class answers in its own way."

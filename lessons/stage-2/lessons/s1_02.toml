@@ -1,0 +1,32 @@
+id = "the-main-guard"
+title = "The main guard"
+unit = "Your own modules"
+order = 2
+type = "fix"
+
+explanation = '''
+Code under `if __name__ == "__main__":` runs only when the file is run directly, not when another file imports it.
+'''
+
+[exercise]
+task = '''
+Printing should happen when this file is run. The guard has a mistake: fix it.
+'''
+starter_code = '''
+def greet(name):
+    return f"Hello, {name}"
+
+if __name__ == "main":
+    print(greet("you"))
+'''
+hints = ["The value has two underscores on each side.", "\"__main__\""]
+solution = '''
+def greet(name):
+    return f"Hello, {name}"
+
+if __name__ == "__main__":
+    print(greet("you"))
+'''
+
+[tests]
+expected_output = "Hello, you"

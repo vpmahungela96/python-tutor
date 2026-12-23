@@ -1,0 +1,43 @@
+id = "practice-fix-the-inheritance"
+title = "Practice: fix the inheritance"
+unit = "Object-Oriented Programming"
+order = 111
+type = "fix"
+
+explanation = '''
+A child's `__init__` should call the parent's.
+'''
+
+[exercise]
+task = '''
+This should print `Ann 11`. Fix the bug.
+'''
+starter_code = '''
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+class Learner(Person):
+    def __init__(self, name, grade):
+        self.grade = grade
+
+s = Learner('Ann', 11)
+print(s.name, s.grade)
+'''
+hints = ["name is never saved.", "super().__init__(name)"]
+solution = '''
+class Person:
+    def __init__(self, name):
+        self.name = name
+
+class Learner(Person):
+    def __init__(self, name, grade):
+        super().__init__(name)
+        self.grade = grade
+
+s = Learner('Ann', 11)
+print(s.name, s.grade)
+'''
+
+[tests]
+expected_output = "Ann 11"

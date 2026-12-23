@@ -1,0 +1,32 @@
+id = "statistics-standard-deviation"
+title = "Statistics: standard deviation"
+unit = "Maths and science"
+order = 9
+
+explanation = '''
+σ = √( Σ(x − mean)² / n ). It shows how spread out the data is.
+'''
+
+[exercise]
+task = '''
+Write `spread(data)` returning `[mean, standard deviation]`, each rounded to 2 decimals.
+'''
+starter_code = '''
+def spread(data):
+    pass
+'''
+hints = ["Find the mean first.", "Average the squared differences, then take ** 0.5."]
+solution = '''
+def spread(data):
+    mean = sum(data) / len(data)
+    variance = sum((x - mean) ** 2 for x in data) / len(data)
+    return [round(mean, 2), round(variance ** 0.5, 2)]
+'''
+
+[tests]
+function = "spread"
+cases = [
+  { args = [[2, 4, 4, 4, 5, 5, 7, 9]], expect = [5, 2] },
+  { args = [[10, 10, 10]], expect = [10, 0] },
+]
+must_use = ["def"]

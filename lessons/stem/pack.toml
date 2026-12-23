@@ -1,0 +1,6 @@
+id = "maths-science"
+name = "Maths and Science with Python"
+author = "Python Tutor"
+version = "1.0"
+description = "Python for Grade 10-12 maths and physical sciences."
+units = ["Maths and science"]

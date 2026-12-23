@@ -1,0 +1,31 @@
+id = "choosing-and-sorting-rows"
+title = "Choosing and sorting rows"
+unit = "Databases with SQLite"
+order = 3
+
+explanation = '''
+`WHERE` filters rows and `ORDER BY` sorts them. `DESC` means highest first.
+'''
+
+[exercise]
+task = '''
+Print the names of learners with 30 or more, highest mark first.
+'''
+starter_code = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE learner (name TEXT, mark INTEGER)")
+db.executemany("INSERT INTO learner VALUES (?, ?)", [("Ann", 45), ("Bo", 80), ("Zed", 28)])
+'''
+hints = ["WHERE mark >= 30", "ORDER BY mark DESC"]
+solution = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE learner (name TEXT, mark INTEGER)")
+db.executemany("INSERT INTO learner VALUES (?, ?)", [("Ann", 45), ("Bo", 80), ("Zed", 28)])
+for (name,) in db.execute("SELECT name FROM learner WHERE mark >= 30 ORDER BY mark DESC"):
+    print(name)
+'''
+
+[tests]
+expected_output = "Bo\nAnn"

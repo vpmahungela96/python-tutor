@@ -17,8 +17,11 @@ worker.js calls the functions at the bottom. Results go back to JavaScript as JS
 
 import builtins
 import contextlib
+import importlib
 import io
 import json
+import os
+import shutil
 import sys
 import time
 from dataclasses import asdict
@@ -41,6 +44,9 @@ from tracer.script import build_trace_script
 ROOT = Path("/tutor")
 PACKS = Path("/packs")
 FILENAME = "<your code>"
+PROJECT = Path("/tmp/project")     # the Playground's files, while a program uses them
+MAX_FILE_BYTES = 500_000           # the same as web/js/project.js
+_project = None                    # {"files", "folder", "cwd", ...} while one is open
 _lessons = {}           # key -> Lesson (variant 0)
 _pending = None         # the import the learner is being asked about
 
@@ -163,10 +169,14 @@ def solution_lines(key: str, variant: int) -> str:
 MAX_STEPS = 1000        # the same as the desktop app (tracer/tracer.py)
 
 
-def trace(code: str, inputs: list) -> str:
+def trace(code: str, inputs: list, project: str = "") -> str:
     """Run the code under the desktop app's trace script: every line, with the variables."""
     token = new_token()
-    script = build_trace_script(code, [str(i) for i in inputs], token, MAX_STEPS)
+    cwd = os.getcwd()
+    if project:
+        open_project(project)
+    script = build_trace_script(code, [str(i) for i in inputs], token, MAX_STEPS,
+                                _project["folder"] if _project else None)
     out = io.StringIO()
     real_stdout, real_stdin, real_input = sys.__stdout__, sys.stdin, builtins.input
     sys.__stdout__ = out                      # the script writes its result line here
@@ -179,6 +189,9 @@ def trace(code: str, inputs: list) -> str:
     finally:
         sys.settrace(None)
         sys.__stdout__, sys.stdin, builtins.input = real_stdout, real_stdin, real_input
+        if project:
+            close_project()                   # stepping never changes the learner's files
+            os.chdir(cwd)
     text = out.getvalue()
     pos = text.rfind(token)
     if pos < 0:
@@ -241,6 +254,75 @@ class _Stream(io.TextIOBase):
         self.last = time.monotonic()
 
 
+def open_project(data: str) -> None:
+    """Write the Playground's files out, so the program can import and open them."""
+    global _project
+    data = json.loads(data)
+    shutil.rmtree(PROJECT, ignore_errors=True)
+    PROJECT.mkdir(parents=True)
+    for name in data.get("folders", []):
+        (PROJECT / name).mkdir(parents=True, exist_ok=True)
+    for name, text in data["files"].items():
+        path = PROJECT / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8", errors="replace"))
+    folder = str((PROJECT / data["path"]).parent.resolve())
+    _project = {"files": data["files"], "folder": folder, "cwd": os.getcwd(),
+                "bytecode": sys.dont_write_bytecode}
+    os.chdir(folder)
+    sys.path.insert(0, folder)
+    sys.dont_write_bytecode = True
+    importlib.invalidate_caches()
+
+
+def close_project() -> str:
+    """Tidy up, and return the text files the program created or changed."""
+    global _project
+    changed = {}
+    if _project is None:
+        return json.dumps(changed)
+    root = PROJECT.resolve()
+    for path in sorted(root.rglob("*")):
+        if not path.is_file() or path.stat().st_size > MAX_FILE_BYTES or "__pycache__" in path.parts:
+            continue
+        try:
+            text = path.read_bytes().decode("utf-8")
+        except UnicodeDecodeError:
+            continue                        # pictures and other non-text files
+        name = path.relative_to(root).as_posix()
+        if _project["files"].get(name) != text and len(changed) < 50:
+            changed[name] = text
+    # Forget the project's modules, so the next run reads the files again.
+    for name, module in list(sys.modules.items()):
+        places = [getattr(module, "__file__", None) or "", *list(getattr(module, "__path__", []))]
+        if any(str(p).startswith(str(root)) for p in places):
+            del sys.modules[name]
+    os.chdir(_project["cwd"])
+    if _project["folder"] in sys.path:
+        sys.path.remove(_project["folder"])
+    sys.dont_write_bytecode = _project["bytecode"]
+    shutil.rmtree(root, ignore_errors=True)
+    _project = None
+    return json.dumps(changed)
+
+
+def _where_in_project(exc: BaseException) -> str:
+    """"The problem is in helper.py, line 2." when the error happened in another file."""
+    if _project is None:
+        return ""
+    root = str(PROJECT.resolve()) + "/"
+    found = ""
+    tb = exc.__traceback__
+    while tb is not None:
+        filename = tb.tb_frame.f_code.co_filename
+        if filename.startswith(root):
+            found = f"The problem is in {filename[len(root):]}, line {tb.tb_lineno}.\n"
+        tb = tb.tb_next
+    if isinstance(exc, SyntaxError) and str(exc.filename).startswith(root):
+        found = f"The problem is in {exc.filename[len(root):]}, line {exc.lineno}.\n"
+    return found
+
+
 def run(code: str, send, read_line) -> str:
     """Run learner code. send(text, kind) shows output; read_line(prompt) waits for typed input.
 
@@ -274,6 +356,9 @@ def run(code: str, send, read_line) -> str:
             out.flush()
             text = user_traceback(exc, code)        # Python's own words first
             send(text, "error")
+            where = _where_in_project(exc)
+            if where:
+                send(where, "error")
             info = parse_traceback(text)
             if info:
                 for part, kind in reading_guide(info, code, text):   # how to read it, what it means

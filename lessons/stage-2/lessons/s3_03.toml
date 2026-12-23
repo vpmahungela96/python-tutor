@@ -1,0 +1,46 @@
+id = "routes"
+title = "Routes"
+unit = "Web pages with Flask"
+order = 3
+
+explanation = '''
+A **route** links an address to a function. Underneath, it is like a dictionary from path to function.
+
+In a real Flask app (install `flask`, run it on your computer):
+
+```python
+from flask import Flask
+app = Flask(__name__)
+
+@app.route("/")
+def home():
+    return "<h1>Hello</h1>"
+
+app.run()
+```
+
+Here you practise the part you write: functions that **return the page**.
+'''
+
+[exercise]
+task = '''
+Write `respond(path)`: `/` gives `Home`, `/about` gives `About`, anything else `404`.
+'''
+starter_code = '''
+def respond(path):
+    pass
+'''
+hints = ["A dictionary works well.", "pages.get(path, \"404\")"]
+solution = '''
+def respond(path):
+    pages = {"/": "Home", "/about": "About"}
+    return pages.get(path, "404")
+'''
+
+[tests]
+function = "respond"
+cases = [
+  { args = ["/"], expect = "Home" },
+  { args = ["/about"], expect = "About" },
+  { args = ["/x"], expect = "404" },
+]

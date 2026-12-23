@@ -1,0 +1,26 @@
+id = "files-predict-write-or-append"
+title = "Predict: write or append?"
+unit = "Files"
+order = 7
+type = "predict"
+
+explanation = '''
+`"w"` replaces the file. `"a"` adds to it.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+with open("x.txt", "w") as f:
+    f.write("A")
+with open("x.txt", "w") as f:
+    f.write("B")
+with open("x.txt", "a") as f:
+    f.write("C")
+with open("x.txt") as f:
+    print(f.read())
+'''
+hints = ["The second \"w\" throws away what was there.", "Then C is added."]
+
+[tests]
+expected_output = "BC"

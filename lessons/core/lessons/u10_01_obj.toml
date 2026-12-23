@@ -1,0 +1,37 @@
+id = "obj-classes-and-objects"
+title = "Classes and objects"
+unit = "Classes and objects"
+order = 1
+
+explanation = '''
+A **class** is a plan; an **object** is one thing made from it.
+
+```python
+class Dog:
+    pass
+
+rex = Dog()
+rex.name = "Rex"
+print(rex.name)
+```
+'''
+
+[exercise]
+task = '''
+Make a class `Book`. Create one object, give it `title` = `"Maths"`, and print the title.
+'''
+starter_code = '''
+# your class here
+'''
+hints = ["class Book: then an indented pass.", "Set it with book.title = ..."]
+solution = '''
+class Book:
+    pass
+
+book = Book()
+book.title = "Maths"
+print(book.title)
+'''
+
+[tests]
+expected_output = "Maths"

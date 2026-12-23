@@ -1,0 +1,23 @@
+id = "practice-predict-json"
+title = "Practice: predict JSON"
+unit = "Files and Practical Python"
+order = 107
+type = "predict"
+
+explanation = '''
+JSON turns dictionary keys into **text**.
+'''
+
+[exercise]
+task = "What will this program print? Type the output exactly, then check."
+code = '''
+import json
+data = {1: 'one', 2: 'two'}
+back = json.loads(json.dumps(data))
+print(list(back))
+print(1 in back)
+'''
+hints = ["Keys come back as strings.", "1 and '1' are different."]
+
+[tests]
+expected_output = "['1', '2']\nFalse"

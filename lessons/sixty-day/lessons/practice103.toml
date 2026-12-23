@@ -1,0 +1,27 @@
+id = "practice-foundations-quiz"
+title = "Practice: foundations quiz"
+unit = "Foundations"
+order = 103
+type = "quiz"
+
+explanation = '''
+Days 1 to 14.
+'''
+
+[[questions]]
+question = "What does `range(2, 8, 2)` give?"
+choices = ["2, 4, 6", "2, 4, 6, 8", "2, 8"]
+answer = 1
+explain = "The end is not included."
+
+[[questions]]
+question = "What does `break` do?"
+choices = ["Skips one pass", "Leaves the loop", "Ends the program"]
+answer = 2
+explain = "continue skips; break leaves."
+
+[[questions]]
+question = "What is `\"Python\"[-1]`?"
+choices = ["P", "n", "An error"]
+answer = 2
+explain = "-1 is the last letter."

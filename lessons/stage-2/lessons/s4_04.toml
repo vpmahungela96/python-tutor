@@ -1,0 +1,32 @@
+id = "quick-check-windows"
+title = "Quick check: windows"
+unit = "Desktop windows with tkinter"
+order = 4
+type = "quiz"
+
+explanation = '''
+tkinter basics.
+
+Windows apps use `tkinter` (run this in your Playground on a computer; it doesn't run in a browser):
+
+```python
+import tkinter as tk
+window = tk.Tk()
+label = tk.Label(window, text="Hello")
+label.pack()
+tk.Button(window, text="Go", command=lambda: label.config(text="Clicked")).pack()
+window.mainloop()
+```
+'''
+
+[[questions]]
+question = "What does `mainloop()` do?"
+choices = ["Keeps the window open and waits for clicks", "Closes the window", "Repeats your code 10 times"]
+answer = 1
+explain = "It waits for events."
+
+[[questions]]
+question = "`command=save` or `command=save()`?"
+choices = ["command=save", "command=save()", "Either"]
+answer = 1
+explain = "Pass the function; don't call it yet."

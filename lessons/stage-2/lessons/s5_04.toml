@@ -1,0 +1,31 @@
+id = "good-commit-messages"
+title = "Good commit messages"
+unit = "Git and GitHub"
+order = 4
+
+explanation = '''
+A message says **what changed**, briefly.
+'''
+
+[exercise]
+task = '''
+Write `good_message(text)` returning `True` if it has at least 10 characters after stripping and isn't just `update` or `changes`.
+'''
+starter_code = '''
+def good_message(text):
+    pass
+'''
+hints = ["Strip first.", "text.lower() not in (\"update\", \"changes\")"]
+solution = '''
+def good_message(text):
+    text = text.strip()
+    return len(text) >= 10 and text.lower() not in ("update", "changes")
+'''
+
+[tests]
+function = "good_message"
+cases = [
+  { args = ["Fix average of empty list"], expect = true },
+  { args = ["update"], expect = false },
+  { args = ["   hi   "], expect = false },
+]

@@ -42,7 +42,8 @@ app/                 the window and its screens
   main_window.py     switches screens, import/remove packs
   home_screen.py     progress, Continue, lesson list
   lesson_screen.py   all exercise kinds, Check / Hint / Next, practice, Ask AI tab
-  playground.py      free coding with Open/Save, AI side panel
+  playground.py      small IDE: file tabs, project folder, AI side panel
+  project_panel.py   the files of the open folder (new, rename, delete)
   workspace.py       editor + find bar + output + runner (shared)
   exercise_panels.py order list, quiz questions, prediction box
   step_view.py       step through code line by line, watching variables
@@ -66,8 +67,10 @@ tracer/              records a program step by step (for the step view)
 course/              lesson format, validation, library, pack import,
                      answer checking (quiz, predict), lesson verification
 progress/            SQLite store: progress, practice schedule, daily activity
-lessons/core/        the built-in course (80 lessons, 8 units)
-lessons/sixty-day/   the 60-Day Python Plan (60 lessons, 6 units), on its own Home tab
+lessons/core/        the built-in course (103 lessons, 11 units)
+lessons/sixty-day/   the 60-Day Python Plan and practice (78 lessons, 6 units), on its own Home tab
+lessons/stage-2/     Stage 2: real projects (24 lessons, 6 units)
+lessons/stem/        maths and science with Python (10 lessons)
 examples/            an example lesson pack
 docs/                guides for lesson authors and AI setup
 tools/make_pack.py   validate + build .pypack files
@@ -106,7 +109,9 @@ node web/tests/find.test.mjs          # Find / Replace in the web editor
 - NumPy and matplotlib (used by the 60-day plan) are copied into `site/pyodide/`, but a device
   only downloads them the first time code imports them (`worker.js`, `loadImports`).
 - **⌨ Terminal** (both apps) runs Python line by line and takes `pip install`, `pip uninstall` and `pip list`
-  (`terminal_repl.py`). The web Playground opens and saves `.py` files.
+  (`terminal_repl.py`).
+- The Playground has file tabs and a project panel. The web version has no folder to open, so
+  its project files are kept in the browser (`js/project.js`); Open adds files, Save downloads one.
 - **📦 Packages** (both apps) searches popular packages, looks up any exact name on PyPI and installs it.
   The web version installs pure-Python packages and those built for Pyodide.
   Hover help uses `completion.describe_word`, so it says the same as the desktop app.

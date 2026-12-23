@@ -1,0 +1,36 @@
+id = "a-settings-file"
+title = "A settings file"
+unit = "Finishing your app"
+order = 2
+
+explanation = '''
+Good apps remember settings, and still work when the file is missing or damaged.
+'''
+
+[exercise]
+task = '''
+Write `load_settings(name)` returning the JSON from the file, or `{"theme": "light"}` if it's missing or damaged.
+'''
+starter_code = '''
+import json
+
+def load_settings(name):
+    pass
+'''
+hints = ["Two things can go wrong.", "except (FileNotFoundError, json.JSONDecodeError):"]
+solution = '''
+import json
+
+def load_settings(name):
+    try:
+        with open(name) as f:
+            return json.load(f)
+    except (FileNotFoundError, json.JSONDecodeError):
+        return {"theme": "light"}
+'''
+
+[tests]
+function = "load_settings"
+cases = [
+  { args = ["none.json"], expect = { "theme" = "light" } },
+]

@@ -1,0 +1,42 @@
+id = "final-mark-book-save-and-load"
+title = "Mark book: save and load"
+unit = "Final project"
+order = 2
+
+explanation = '''
+Step 2: keep the marks in a file with `json`.
+'''
+
+[exercise]
+task = '''
+Write `save(marks, name)` and `load(name)`. `load` returns `{}` if the file is missing. Save `{"Ann": 60}` and print what you load.
+'''
+starter_code = '''
+import json
+
+marks = {"Ann": 60}
+'''
+hints = ["json.dump(marks, f) and json.load(f)", "Catch FileNotFoundError."]
+solution = '''
+import json
+
+marks = {"Ann": 60}
+
+def save(marks, name):
+    with open(name, "w") as f:
+        json.dump(marks, f)
+
+def load(name):
+    try:
+        with open(name) as f:
+            return json.load(f)
+    except FileNotFoundError:
+        return {}
+
+save(marks, "book.json")
+print(load("book.json"))
+'''
+
+[tests]
+expected_output = "{'Ann': 60}"
+must_use = ["try", "def"]

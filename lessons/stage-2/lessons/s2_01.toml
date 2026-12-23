@@ -1,0 +1,38 @@
+id = "your-first-table"
+title = "Your first table"
+unit = "Databases with SQLite"
+order = 1
+
+explanation = '''
+**SQLite** is a database in one file, built into Python. SQL is its language. `":memory:"` makes a temporary database.
+
+```python
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE pet (name TEXT, age INTEGER)")
+db.execute("INSERT INTO pet VALUES ('Tom', 3)")
+for row in db.execute("SELECT * FROM pet"):
+    print(row)
+```
+'''
+
+[exercise]
+task = '''
+Make a table `learner(name TEXT, mark INTEGER)`, insert Ayanda with 72, and print every row.
+'''
+starter_code = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+'''
+hints = ["CREATE TABLE, then INSERT, then SELECT *.", "Loop over db.execute(...)."]
+solution = '''
+import sqlite3
+db = sqlite3.connect(":memory:")
+db.execute("CREATE TABLE learner (name TEXT, mark INTEGER)")
+db.execute("INSERT INTO learner VALUES ('Ayanda', 72)")
+for row in db.execute("SELECT * FROM learner"):
+    print(row)
+'''
+
+[tests]
+expected_output = "('Ayanda', 72)"

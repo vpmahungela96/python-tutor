@@ -1,0 +1,44 @@
+id = "checking-a-text-box"
+title = "Checking a text box"
+unit = "Desktop windows with tkinter"
+order = 2
+
+explanation = '''
+A text box always gives **text**, and users type anything.
+
+Windows apps use `tkinter` (run this in your Playground on a computer; it doesn't run in a browser):
+
+```python
+import tkinter as tk
+window = tk.Tk()
+label = tk.Label(window, text="Hello")
+label.pack()
+tk.Button(window, text="Go", command=lambda: label.config(text="Clicked")).pack()
+window.mainloop()
+```
+'''
+
+[exercise]
+task = '''
+Write `convert(text)`: Celsius text to `77.0 F`, or `Enter a number` if it isn't one.
+'''
+starter_code = '''
+def convert(text):
+    pass
+'''
+hints = ["float(text) inside try.", "F = C * 9 / 5 + 32"]
+solution = '''
+def convert(text):
+    try:
+        c = float(text)
+    except ValueError:
+        return "Enter a number"
+    return f"{c * 9 / 5 + 32} F"
+'''
+
+[tests]
+function = "convert"
+cases = [
+  { args = ["25"], expect = "77.0 F" },
+  { args = ["abc"], expect = "Enter a number" },
+]

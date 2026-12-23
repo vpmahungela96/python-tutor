@@ -1,0 +1,6 @@
+id = "stage-2"
+name = "Stage 2: Real Projects"
+author = "Python Tutor"
+version = "1.0"
+description = "Modules, databases, web pages, windows, Git and finishing an app."
+units = ["Your own modules", "Databases with SQLite", "Web pages with Flask", "Desktop windows with tkinter", "Git and GitHub", "Finishing your app"]

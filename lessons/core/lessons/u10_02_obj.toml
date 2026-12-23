@@ -1,0 +1,39 @@
+id = "obj-setting-up-with-init"
+title = "Setting up with __init__"
+unit = "Classes and objects"
+order = 2
+
+explanation = '''
+`__init__` runs when an object is made. `self` means **this object**.
+
+```python
+class Dog:
+    def __init__(self, name):
+        self.name = name
+
+print(Dog("Rex").name)
+```
+'''
+
+[exercise]
+task = '''
+Make `Learner(name, grade)`. Create `Learner("Zola", 11)` and print `Zola is in Grade 11`.
+'''
+starter_code = '''
+class Learner:
+    pass
+'''
+hints = ["__init__(self, name, grade)", "Save both on self, then use an f-string."]
+solution = '''
+class Learner:
+    def __init__(self, name, grade):
+        self.name = name
+        self.grade = grade
+
+z = Learner("Zola", 11)
+print(f"{z.name} is in Grade {z.grade}")
+'''
+
+[tests]
+expected_output = "Zola is in Grade 11"
+must_use = ["def"]

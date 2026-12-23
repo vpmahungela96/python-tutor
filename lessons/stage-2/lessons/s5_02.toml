@@ -1,0 +1,24 @@
+id = "the-everyday-steps"
+title = "The everyday steps"
+unit = "Git and GitHub"
+order = 2
+type = "order"
+
+explanation = '''
+First choose files (`add`), then save a snapshot (`commit`), then send it online (`push`). Here each step is a `print`.
+'''
+
+[exercise]
+task = '''
+Put the Git steps in the usual order.
+'''
+hints = ["You start a repository once.", "add comes before commit."]
+solution = '''
+print("git init")
+print("git add .")
+print("git commit -m 'First version'")
+print("git push")
+'''
+
+[tests]
+expected_output = "git init\ngit add .\ngit commit -m 'First version'\ngit push"

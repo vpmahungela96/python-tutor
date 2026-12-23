@@ -84,14 +84,16 @@ class MainWindow(QMainWindow):
         self.lesson_screen.set_code_size(s.code_font_size)
         self.playground.workspace.set_font_size(s.code_font_size)
         for workspace in (self.lesson_screen.workspace, self.playground.workspace):
-            workspace.editor.set_completion_enabled(s.suggestions)
-            workspace.editor.set_live_checks_enabled(s.live_checks)
-            workspace.editor.hover_help_enabled = s.hover_help
+            for editor in workspace.editors():
+                editor.set_completion_enabled(s.suggestions)
+                editor.set_live_checks_enabled(s.live_checks)
+                editor.hover_help_enabled = s.hover_help
         self.lesson_screen.set_text_size(s.text_font_size)
         if hasattr(self, "reference"):
             self.reference.set_text_size(s.text_font_size)
         self.lesson_screen.set_ai(s)
         self.playground.set_ai(s)
+        self.playground.apply_file_types()
 
     def _settings_changed(self) -> None:
         self._apply_settings()
