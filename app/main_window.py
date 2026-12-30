@@ -2,9 +2,9 @@
 
 from pathlib import Path
 
-from PySide6.QtCore import QUrl
+from PySide6.QtCore import Qt, QUrl
 from PySide6.QtGui import QAction, QDesktopServices, QKeySequence
-from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox, QStackedWidget
+from PySide6.QtWidgets import QApplication, QFileDialog, QMainWindow, QMessageBox, QSplitter, QStackedWidget
 
 import paths
 import settings as app_settings
@@ -22,7 +22,7 @@ from .packages_dialog import PackagesDialog
 from .playground import PlaygroundScreen
 from .reference_window import ReferenceWindow
 from .settings_dialog import THEMES, SettingsDialog
-from .terminal_window import TerminalWindow
+from .terminal_panel import TerminalPanel
 from .theme import theme
 
 APP_NAME = "Python Tutor"
@@ -47,13 +47,23 @@ class MainWindow(QMainWindow):
         self.stack = QStackedWidget()
         for screen in (self.home, self.lesson_screen, self.playground):
             self.stack.addWidget(screen)
-        self.setCentralWidget(self.stack)
+        self.terminal = TerminalPanel()        # under every screen, hidden until asked for
+        self.terminal.hide()
+        self.terminal.close_requested.connect(self.hide_terminal)
+        self.terminal.maximize_toggled.connect(self.maximize_terminal)
+        self.splitter = QSplitter(Qt.Vertical)
+        self.splitter.addWidget(self.stack)
+        self.splitter.addWidget(self.terminal)
+        self.splitter.setStretchFactor(0, 1)
+        self.splitter.setChildrenCollapsible(False)
+        self.setCentralWidget(self.splitter)
+        self._terminal_sized = False
 
         self.home.open_lesson.connect(self.open_lesson)
         self.home.open_playground.connect(self.show_playground)
         self.home.packages_requested.connect(self.show_packages)
         self.home.terminal_requested.connect(self.show_terminal)
-        self.terminal: TerminalWindow | None = None
+        self.playground.terminal_requested.connect(self._terminal_button)
         self.home.practice_requested.connect(self.start_practice)
         self.home.import_requested.connect(self.import_lessons)
         self.home.remove_pack_requested.connect(self.remove_pack)
@@ -88,6 +98,7 @@ class MainWindow(QMainWindow):
                 editor.set_completion_enabled(s.suggestions)
                 editor.set_live_checks_enabled(s.live_checks)
                 editor.hover_help_enabled = s.hover_help
+        self.terminal.set_font_size(s.code_font_size)
         self.lesson_screen.set_text_size(s.text_font_size)
         if hasattr(self, "reference"):
             self.reference.set_text_size(s.text_font_size)
@@ -141,8 +152,8 @@ class MainWindow(QMainWindow):
         packages_act = QAction("P&ackages…", self)
         packages_act.triggered.connect(self.show_packages)
         go_menu.addAction(packages_act)
-        terminal_act = QAction("&Terminal", self)
-        terminal_act.triggered.connect(self.show_terminal)
+        terminal_act = QAction("&Terminal", self, shortcut=QKeySequence("Ctrl+`"))
+        terminal_act.triggered.connect(self.toggle_terminal)
         go_menu.addAction(terminal_act)
 
         view_menu = self.menuBar().addMenu("&View")
@@ -191,11 +202,13 @@ class MainWindow(QMainWindow):
     # ----- navigation -------------------------------------------------
 
     def show_home(self):
+        self.maximize_terminal(False)
         self.lesson_screen.leave()
         self.home.refresh(self.library, self.progress)
         self.stack.setCurrentWidget(self.home)
 
     def show_playground(self):
+        self.maximize_terminal(False)
         self.lesson_screen.leave()
         self.stack.setCurrentWidget(self.playground)
         self.playground.workspace.editor.setFocus()
@@ -203,17 +216,52 @@ class MainWindow(QMainWindow):
     def show_packages(self) -> None:
         PackagesDialog(self).exec()
 
+    # ----- terminal ---------------------------------------------------
+
     def show_terminal(self) -> None:
-        if self.terminal is None:          # kept, so its variables survive closing the window
-            self.terminal = TerminalWindow(self)
+        first = not self._terminal_sized
         self.terminal.show()
-        self.terminal.raise_()
-        self.terminal.entry.setFocus()
+        if first:
+            height = self.splitter.height() or self.height()
+            self.splitter.setSizes([height * 3 // 5, height * 2 // 5])
+            self._terminal_sized = True
+        self.terminal.start(self.playground.terminal_folder())
+        self.terminal.focus_terminal()
+        self.playground.set_terminal_shown(True)
+
+    def hide_terminal(self) -> None:
+        self.maximize_terminal(False)
+        self.terminal.hide()
+        self.playground.set_terminal_shown(False)
+        if self.stack.currentWidget() is self.playground:
+            self.playground.workspace.editor.setFocus()
+
+    def toggle_terminal(self) -> None:
+        """Ctrl+`, as in VS Code: show and go to the terminal; press again to hide it."""
+        if self.terminal.isHidden():
+            self.show_terminal()
+        elif self.terminal.has_terminal_focus():
+            self.hide_terminal()
+        else:
+            self.show_terminal()
+
+    def _terminal_button(self) -> None:
+        if self.terminal.isHidden():
+            self.show_terminal()
+        else:
+            self.hide_terminal()
+
+    def maximize_terminal(self, maximized: bool) -> None:
+        self.stack.setVisible(not maximized)
+        self.terminal.show_maximized_state(maximized)
+        if maximized:
+            self.terminal.focus_terminal()
 
     def open_lesson(self, key: str):
         lesson = self.library.find(key)
         if lesson is None:
             return
+        self.maximize_terminal(False)
         self.progress.set_last_lesson(key)
         self.lesson_screen.show_lesson(lesson)
         self.stack.setCurrentWidget(self.lesson_screen)
@@ -231,6 +279,7 @@ class MainWindow(QMainWindow):
                 return
             due = [k for k in self.progress.least_recently_practised() if self.library.find(k)]
         if self.lesson_screen.start_practice(due[:PRACTICE_SIZE]):
+            self.maximize_terminal(False)
             self.stack.setCurrentWidget(self.lesson_screen)
 
     def _practice_finished(self, right: int, total: int):
@@ -333,7 +382,6 @@ class MainWindow(QMainWindow):
             event.ignore()
             return
         self.playground.workspace.stop()
-        if self.terminal is not None:
-            self.terminal.shutdown()
+        self.terminal.shutdown()
         self.progress.close()
         event.accept()

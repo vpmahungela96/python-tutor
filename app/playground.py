@@ -33,6 +33,7 @@ def _inside(path: Path, other: Path) -> bool:
 class PlaygroundScreen(QWidget):
     go_home = Signal()
     reference_requested = Signal()
+    terminal_requested = Signal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -86,6 +87,10 @@ class PlaygroundScreen(QWidget):
         toolbar.addAction(self.stop_act)
         toolbar.addAction(self.step_act)
         toolbar.addAction(action("Clear output", self.workspace.output.clear))
+        self.terminal_act = action("⌨ Terminal", self.terminal_requested.emit,
+                                   tip="Show or hide Command Prompt below (Ctrl+`)")
+        self.terminal_act.setCheckable(True)
+        toolbar.addAction(self.terminal_act)
         toolbar.addAction(action("📖 Reference", lambda: self.reference_requested.emit(), None,
                                  "Cheat sheet of everything you've learned (F1)"))
         toolbar.addSeparator()
@@ -151,6 +156,17 @@ class PlaygroundScreen(QWidget):
         self.run_act.setEnabled(not running)
         self.stop_act.setEnabled(running)
         self.step_act.setEnabled(not running)
+
+    # ----- terminal ---------------------------------------------------
+
+    def terminal_folder(self) -> Path | None:
+        """Where a new terminal starts: the project folder, else the current file's."""
+        if self.project.folder:
+            return self.project.folder
+        return self.current_file.parent if self.current_file else None
+
+    def set_terminal_shown(self, shown: bool) -> None:
+        self.terminal_act.setChecked(shown)
 
     # ----- running ----------------------------------------------------
 
