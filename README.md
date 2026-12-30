@@ -13,6 +13,15 @@ python main.py
 
 Progress, settings and imported packs are stored in `%APPDATA%\PythonTutor`.
 
+## Terminal (desktop)
+
+**Ctrl+`**, the ⌨ Terminal button or Go → Terminal opens Command Prompt in a panel at the bottom of the
+window, on every screen. It is the real `cmd.exe` in a Windows console (ConPTY), so `cd`, `dir`, Tab,
+arrow-key history, Ctrl+C and interactive programs work as usual. `python` and `pip` are the ones ▶ Run
+uses. A new terminal starts in the Playground's project folder (or the current file's folder, or your
+user folder). ▲ Maximize fills the window; ✕ hides the panel and keeps it running; 🗑 stops it.
+It needs `pywinpty` and `pyte` (in `requirements.txt`).
+
 ## Run the tests
 
 ```
@@ -43,6 +52,9 @@ app/                 the window and its screens
   home_screen.py     progress, Continue, lesson list
   lesson_screen.py   all exercise kinds, Check / Hint / Next, practice, Ask AI tab
   playground.py      small IDE: file tabs, project folder, AI side panel
+  terminal_panel.py  the Command Prompt panel at the bottom (buttons, maximize)
+  terminal_view.py   draws the console screen; keys, mouse, copy and paste
+  console_process.py runs cmd.exe in a real console (ConPTY)
   project_panel.py   the files of the open folder (new, rename, delete)
   workspace.py       editor + find bar + output + runner (shared)
   exercise_panels.py order list, quiz questions, prediction box
@@ -108,8 +120,8 @@ node web/tests/find.test.mjs          # Find / Replace in the web editor
 - Each lesson pack has its own tab on Home, in both apps.
 - NumPy and matplotlib (used by the 60-day plan) are copied into `site/pyodide/`, but a device
   only downloads them the first time code imports them (`worker.js`, `loadImports`).
-- **⌨ Terminal** (both apps) runs Python line by line and takes `pip install`, `pip uninstall` and `pip list`
-  (`terminal_repl.py`).
+- **⌨ Terminal** in the web version runs Python line by line and takes `pip install`, `pip uninstall` and
+  `pip list` (`terminal_repl.py`). The desktop app has a real Command Prompt instead: see below.
 - The Playground has file tabs and a project panel. The web version has no folder to open, so
   its project files are kept in the browser (`js/project.js`); Open adds files, Save downloads one.
 - **📦 Packages** (both apps) searches popular packages, looks up any exact name on PyPI and installs it.

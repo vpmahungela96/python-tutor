@@ -1,14 +1,10 @@
-"""The terminal: Python one line at a time, plus a few pip commands (no Qt).
+"""The web version's terminal: Python one line at a time, plus a few pip commands.
 
-The web version imports Session. The desktop app runs this file as a separate
-program, so a stuck or crashing line can't take the app down with it.
+The desktop app has a real Command Prompt instead (app/terminal_panel.py).
 """
 
 import code
 import sys
-
-# Desktop only: what the program prints when it is ready for the next line.
-READY, MORE = "\x01>\x02", "\x01.\x02"
 
 HELP = """Type Python and press Enter. A block (if, for, def…) ends with an empty line.
   pip install NAME     install a package
@@ -56,19 +52,3 @@ class Session(code.InteractiveConsole):
             sys.stdout.write("(exit() isn't needed here: just leave the terminal.)\n")
             return False
 
-
-def main() -> None:
-    session = Session()
-    sys.stderr = sys.stdout          # one stream, so output stays in order
-    more = False
-    while True:
-        sys.stdout.write(MORE if more else READY)
-        sys.stdout.flush()
-        line = sys.stdin.readline()
-        if not line:
-            break
-        more = session.feed(line.rstrip("\r\n"))
-
-
-if __name__ == "__main__":
-    main()

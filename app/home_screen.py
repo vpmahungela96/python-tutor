@@ -55,7 +55,7 @@ class HomeScreen(QWidget):
         packages_btn.setToolTip("Search for and install Python packages")
         packages_btn.clicked.connect(self.packages_requested)
         terminal_btn = QPushButton("⌨ Terminal")
-        terminal_btn.setToolTip("Run Python line by line, and use pip")
+        terminal_btn.setToolTip("Open Command Prompt at the bottom of the window (Ctrl+`)")
         terminal_btn.clicked.connect(self.terminal_requested)
         import_btn = QPushButton("Import lessons…")
         import_btn.setToolTip("Add a lesson pack (.pypack) or a single lesson (.toml)")
