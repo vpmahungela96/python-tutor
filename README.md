@@ -129,6 +129,14 @@ node web/tests/find.test.mjs          # Find / Replace in the web editor
   Hover help uses `completion.describe_word`, so it says the same as the desktop app.
 - Not in the web version yet: AI helper, spaced practice.
 
+## Android app
+
+`android/` wraps the web screens in an app and runs Python natively with
+[Chaquopy](https://chaquo.com/chaquopy/), so programs can work with files on the
+phone (after you allow "All files access"). `.github/workflows/android.yml`
+builds the APK and puts it on the **android-latest** release.
+Packages can't be installed inside the Android app yet; NumPy and matplotlib are included.
+
 ## Build stages
 
 1. Skeleton: editor, Run/Stop, live output, input(), time limit  ✅

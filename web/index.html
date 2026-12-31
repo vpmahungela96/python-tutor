@@ -45,6 +45,10 @@
     // first visit the page reloads once, after the service worker takes over.
     (async () => {
       const start = () => import("./js/app.js");
+      if (window.AndroidPython) {       // the Android app: files are built in, Python is native
+        document.getElementById("loading-tip").hidden = true;
+        return start();
+      }
       if (!("serviceWorker" in navigator) || !window.isSecureContext) return start();
       try {
         await navigator.serviceWorker.register("./sw.js");

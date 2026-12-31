@@ -20,6 +20,38 @@ const RUN_TIME_LIMIT_S = 30;     // like the desktop app: restarts whenever the 
 const CHECK_TIME_LIMIT_S = 20;
 const TRACE_TIME_LIMIT_S = 20;   // like the desktop app's 👣 Step
 
+// The Android app (android/) runs Python natively instead of in worker.js. This
+// stands in for the Worker: same messages, sent through window.AndroidPython.
+const android = globalThis.window?.AndroidPython || null;
+
+class AndroidWorker {
+  constructor() {
+    window.__nativeMessage = (text) => this.onmessage?.({ data: JSON.parse(text) });
+  }
+  postMessage(message) {
+    if (message.type === "import") {
+      let binary = "";
+      for (const byte of new Uint8Array(message.bytes)) binary += String.fromCharCode(byte);
+      message = { ...message, bytes: btoa(binary) };
+    }
+    android.post(JSON.stringify(message));
+  }
+  terminate() {
+    window.__nativeMessage = null;
+    android.terminate();
+  }
+}
+
+// A WebView can't download blob: links, so the app writes the file itself.
+if (android) {
+  const click = HTMLAnchorElement.prototype.click;
+  HTMLAnchorElement.prototype.click = function () {
+    if (!this.download || !this.href.startsWith("blob:")) return click.call(this);
+    const name = this.download;
+    fetch(this.href).then((r) => r.text()).then((text) => android.save(name, text));
+  };
+}
+
 class PythonWorker {
   constructor() {
     this.worker = null;
@@ -35,7 +67,7 @@ class PythonWorker {
   }
 
   get liveInput() {
-    return this.shared !== null;
+    return android !== null || this.shared !== null;
   }
 
   start(onProgress) {
@@ -52,7 +84,8 @@ class PythonWorker {
       data: new Uint8Array(this.shared.data),
       interrupt: new Uint8Array(this.shared.interrupt),
     } : null;
-    this.worker = new Worker(new URL("../worker.js", import.meta.url), { type: "module" });
+    this.worker = android ? new AndroidWorker()
+      : new Worker(new URL("../worker.js", import.meta.url), { type: "module" });
     this.ready = new Promise((resolve, reject) => {
       this.worker.onmessage = (e) => this._message(e.data, resolve, reject);
       this.worker.onerror = (e) => reject(new Error(e.message || "Python could not start."));
@@ -187,6 +220,11 @@ class PythonWorker {
   }
 
   sendInput(text) {
+    if (android) {
+      android.input(text);
+      this._restartTimer();
+      return;
+    }
     if (!this.views) return;
     const bytes = encoder.encode(text).slice(0, this.views.data.length);
     this.views.data.set(bytes);
@@ -203,10 +241,13 @@ class PythonWorker {
   _interrupt(reason) {
     if (!this.busy) return;
     this.busy.reason = reason;
-    if (this.views) {
-      this.views.interrupt[0] = 2;                        // raises KeyboardInterrupt in Python
-      Atomics.store(this.views.control, 0, 2);            // wakes a program waiting on input()
-      Atomics.notify(this.views.control, 0);
+    if (this.views || android) {
+      if (android) android.interrupt();
+      else {
+        this.views.interrupt[0] = 2;                      // raises KeyboardInterrupt in Python
+        Atomics.store(this.views.control, 0, 2);          // wakes a program waiting on input()
+        Atomics.notify(this.views.control, 0);
+      }
       const id = this.busy.id;
       setTimeout(() => { if (this.busy && this.busy.id === id) this._restart(); }, 2000);
     } else {
